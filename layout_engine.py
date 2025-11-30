@@ -1,0 +1,308 @@
+import json
+import os
+from PIL import Image, ImageDraw, ImageFont
+import argparse
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+def parse_points(points_str):
+    """
+    Parses a string of coordinates "x1,y1 x2,y2 ..." into a list of tuples [(x1, y1), (x2, y2), ...].
+    """
+    points = []
+    if not points_str:
+        return points
+    
+    pairs = points_str.strip().split(' ')
+    for pair in pairs:
+        try:
+            x, y = map(int, pair.split(','))
+            points.append((x, y))
+        except ValueError:
+            continue
+    return points
+
+def get_bounding_box(points):
+    """
+    Calculates the bounding box (min_x, min_y, max_x, max_y) from a list of points.
+    """
+    if not points:
+        return 0, 0, 0, 0
+    
+    xs = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    return min(xs), min(ys), max(xs), max(ys)
+
+def load_transcription(input_path, image_path=None):
+    """
+    Loads transcription from JSON or XML and extracts text lines with bounding boxes.
+    Returns:
+        lines_data: List of dicts {'text': str, 'bbox': (x, y, w, h), 'points': list}
+        canvas_size: (width, height) inferred from max coordinates
+    """
+    lines_data = []
+    max_x, max_y = 0, 0
+    
+    if input_path.endswith('.xml'):
+        # Parse XML (PAGE format)
+        tree = ET.parse(input_path)
+        root = tree.getroot()
+        # Namespace handling
+        ns = {'ns': 'http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15'}
+        
+        # Find all TextLines
+        # Note: Some XMLs might not use namespace if not strictly defined, but usually they do.
+        # Let's try finding with and without namespace or use wildcard.
+        # A robust way is to iterate all elements and check tag name.
+        
+        for text_line in root.findall('.//ns:TextLine', ns):
+            coords_elem = text_line.find('ns:Coords', ns)
+            text_equiv = text_line.find('ns:TextEquiv/ns:Unicode', ns)
+            
+            if coords_elem is not None and text_equiv is not None and text_equiv.text:
+                points_str = coords_elem.get('points')
+                text = text_equiv.text
+                
+                points = parse_points(points_str)
+                if not points:
+                    continue
+                    
+                min_x, min_y, max_x_line, max_y_line = get_bounding_box(points)
+                
+                max_x = max(max_x, max_x_line)
+                max_y = max(max_y, max_y_line)
+                
+                width = max_x_line - min_x
+                height = max_y_line - min_y
+                
+                lines_data.append({
+                    'text': text,
+                    'bbox': (min_x, min_y, width, height),
+                    'points': points,
+                    'center_x': min_x + width / 2, # Pre-calculate for sorting
+                    'center_y': min_y + height / 2
+                })
+                
+    else:
+        # Parse JSON
+        with open(input_path, 'r') as f:
+            data = json.load(f)
+        
+        # Handle both single object and list of objects (though sample showed single object in list?)
+        # Sample: {"text": "...", "regions": [...]} 
+        # But vrti_mvp_outputs.json showed a list. The sample file sp063...json was a single dict.
+        # We will assume the structure of the sample file we viewed: sp063-313-000_0004_1.json
+        
+        if isinstance(data, list):
+            # If it's a list, maybe take the first one or handle differently. 
+            # For now, let's assume the detailed JSON is a single dict as seen in step 25.
+            if len(data) > 0:
+                data = data[0] # simplistic fallback
+                
+        regions = data.get('regions', [])
+        for region in regions:
+            lines = region.get('lines', [])
+            for line in lines:
+                text = line.get('text', '')
+                coords_str = line.get('coords', {}).get('points', '')
+                points = parse_points(coords_str)
+                
+                if not points:
+                    continue
+                    
+                min_x, min_y, max_x_line, max_y_line = get_bounding_box(points)
+                
+                # Update global max dimensions
+                max_x = max(max_x, max_x_line)
+                max_y = max(max_y, max_y_line)
+                
+                width = max_x_line - min_x
+                height = max_y_line - min_y
+                
+                lines_data.append({
+                    'text': text,
+                    'bbox': (min_x, min_y, width, height),
+                    'points': points,
+                    'center_x': min_x + width / 2,
+                    'center_y': min_y + height / 2
+                })
+            
+    # Determine canvas size
+    found_image_path = None
+    
+    if image_path and os.path.exists(image_path):
+        found_image_path = image_path
+    else:
+        # Try to find the corresponding image automatically if not provided
+        input_path_obj = Path(input_path)
+        # Assumption: structure is .../json/filename.json and .../images/filename.jpg
+        # OR .../transcript/filename.xml and .../images/filename.jpg
+        
+        # Go up one level from 'json'/'transcript' dir to parent, then 'images'
+        image_dir = input_path_obj.parent.parent / "images"
+        image_stem = input_path_obj.stem
+        
+        # Look for common image extensions
+        for ext in ['.jpg', '.jpeg', '.png', '.tif', '.tiff']:
+            potential_path = image_dir / (image_stem + ext)
+            if potential_path.exists():
+                found_image_path = potential_path
+                break
+            
+    if found_image_path:
+        try:
+            with Image.open(found_image_path) as img:
+                canvas_size = img.size
+                print(f"Using dimensions from image: {found_image_path} {canvas_size}")
+        except Exception as e:
+            print(f"Warning: Could not read image dimensions from {found_image_path}: {e}")
+            # Fallback to A4 or max coords
+            canvas_size = (max(2480, max_x + 100), max(3508, max_y + 100))
+    else:
+        print(f"Warning: No source image found. Using inferred/A4 size.")
+        # Fallback
+        canvas_size = (max(2480, max_x + 100), max(3508, max_y + 100))
+    
+    return lines_data, canvas_size
+
+def sort_lines_by_column(lines_data):
+    """
+    Sorts lines based on a column-aware reading order (Top-Down per Column, Left-to-Right).
+    Uses dynamic X-binning to detect columns.
+    """
+    if not lines_data:
+        return []
+        
+    # Calculate center X for each line if not already present (legacy support)
+    for item in lines_data:
+        if 'center_x' not in item:
+            x, y, w, h = item['bbox']
+            item['center_x'] = x + w / 2
+            item['center_y'] = y + h / 2
+        
+    # Filter lines to find column structure (ignore wide headers/footers AND empty text/noise)
+    # Lower threshold to 1000 to exclude headers like "BLIN GAZETTE" (width ~1400)
+    narrow_lines = [item for item in lines_data if item['bbox'][2] < 1000 and item['text'].strip()]
+    
+    if not narrow_lines:
+        narrow_lines = lines_data
+
+    # Sort narrow lines by center X to find gaps
+    sorted_by_x = sorted(narrow_lines, key=lambda i: i['center_x'])
+    
+    gap_threshold = 100 # Pixels.
+    split_points = []
+    
+    for i in range(1, len(sorted_by_x)):
+        prev = sorted_by_x[i-1]
+        curr = sorted_by_x[i]
+        
+        diff = curr['center_x'] - prev['center_x']
+        if diff > gap_threshold:
+            # Found a gap, define a split point
+            split_point = (prev['center_x'] + curr['center_x']) / 2
+            split_points.append(split_point)
+            
+    # Validate split points: A true column split should not be crossed by many lines
+    # (Except headers/footers which are few)
+    valid_split_points = []
+    total_lines = len(lines_data)
+    
+    for split in split_points:
+        crossing_count = 0
+        for item in lines_data:
+            x, y, w, h = item['bbox']
+            if x < split < (x + w):
+                crossing_count += 1
+        
+        # If more than 25% of lines cross this point, it's likely not a column split
+        # (It's probably just a ragged edge in a single column layout)
+        if crossing_count < (total_lines * 0.25):
+            valid_split_points.append(split)
+            
+    split_points = valid_split_points
+            
+    # Bucket ALL lines into columns based on split points
+    columns = [[] for _ in range(len(split_points) + 1)]
+    
+    for item in lines_data:
+        cx = item['center_x']
+        placed = False
+        for i, split in enumerate(split_points):
+            if cx < split:
+                columns[i].append(item)
+                placed = True
+                break
+        if not placed:
+            columns[-1].append(item)
+            
+    # Sort each column by Y
+    final_order = []
+    for col in columns:
+        col_sorted = sorted(col, key=lambda i: i['bbox'][1])
+        final_order.extend(col_sorted)
+        
+    return final_order
+
+def draw_layout(lines_data, canvas_size, output_path):
+    """
+    Draws the text onto a white canvas based on the bounding boxes.
+    """
+    image = Image.new('RGB', canvas_size, 'white')
+    draw = ImageDraw.Draw(image)
+    
+    # Font setup: Times New Roman
+    font_path = "/System/Library/Fonts/Supplemental/Times New Roman.ttf"
+    if not os.path.exists(font_path):
+        font_path = "/Library/Fonts/Times New Roman.ttf"
+        if not os.path.exists(font_path):
+             font_path = "/System/Library/Fonts/Times.ttc"
+    
+    # Fixed font size as requested ("do not do that" to dynamic)
+    FIXED_FONT_SIZE = 32
+    try:
+        font = ImageFont.truetype(font_path, FIXED_FONT_SIZE)
+    except IOError:
+        font = ImageFont.load_default()
+    
+    for item in lines_data:
+        text = item['text']
+        x, y, w, h = item['bbox']
+        
+        # Handle non-text / empty regions (Logos/Graphics)
+        if not text.strip():
+            # Draw a placeholder box
+            draw.rectangle([x, y, x+w, y+h], outline="gray", width=2)
+            # Optional: Label it
+            # draw.text((x, y), "[Graphic]", fill="gray", font=font)
+            continue
+            
+        draw.text((x, y), text, fill="black", font=font)
+        
+    image.save(output_path)
+    print(f"Layout reconstructed and saved to {output_path}")
+
+def main():
+    parser = argparse.ArgumentParser(description="Reconstruct document layout from transcription JSON.")
+    parser.add_argument("input_json", help="Path to the input JSON file.")
+    parser.add_argument("output_image", help="Path to save the output image.")
+    parser.add_argument("--export-text", help="Path to save the reordered text.", default=None)
+    parser.add_argument("--image-path", help="Path to the source image for dimensions.", default=None)
+    
+    args = parser.parse_args()
+    
+    # print(f"Processing {args.input_json}...") 
+    lines_data, canvas_size = load_transcription(args.input_json, args.image_path)
+    
+    # Apply column-aware sorting
+    lines_data = sort_lines_by_column(lines_data)
+    
+    draw_layout(lines_data, canvas_size, args.output_image)
+    
+    if args.export_text:
+        with open(args.export_text, 'w') as f:
+            for line in lines_data:
+                f.write(line['text'] + "\n")
+
+if __name__ == "__main__":
+    main()
