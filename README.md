@@ -12,3 +12,4 @@ It would be good if these can be ignored (based on a closeness nearest-neighbour
 
 It is probably a good idea to view the bounding boxes without their associated text (using matplotlib or another visual tool) to see whether patterns emerge. 
 Differing heights of bounding boxes could lead to the ability to infer titles and subtitles.
+

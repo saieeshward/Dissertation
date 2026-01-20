@@ -1,0 +1,614 @@
+below is my report : 
+\documentclass[a4paper,oneside,12pt]{book}
+
+%----------------------------------------------------------------------------------------
+%	README!
+%   Welcome. It's worth having a read through this file
+%   to set up the broad parameters, such as the name of
+%   the degree, the school/department, the type of work
+%   (dissertation/Final Year Project/report, etc. as well
+%   as your own details. 
+%   Adapted from Temaplte posted by Prof Naomi Harte
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+%	COVER PAGE
+%   The cover page is laid out in title/title.tex. You can choose a colour
+%   or black and white logo
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+%	THESIS INFORMATION
+%   Put title, author name, supervisor name, degree, type of work, school, department in here
+%   It will be used for the title page and for the embedded PDF information
+%----------------------------------------------------------------------------------------
+
+\newcommand{\thesistitle}{Geometric Layout Analysis for Historical Document Transcription} % Your thesis title, this is used in the title and abstract
+\newcommand{\degree}{M.Sc. Computer Science} % Replace with your degree name, this is used in the title page and abstract
+\newcommand{\typeofthesis}{Research Plan} % dissertation, Final Year Project, report, etc.
+\newcommand{\authorname}{Sai Eeshwar Divaakar} % Your name, this is used in the title page and PDF stuff
+%% Do not put your Student ID in the document, as TCD will not publish
+%% documents that contain both your name and your Student ID.
+\newcommand{\supervisor}{Declan O'Sullivan} % replace with the name of your supervisor
+%\newcommand{\cosupervisor}{Dr XYX} % replace with the name of your co-supervisor if you have one
+\newcommand{\keywords}{Historical Layout Analysis, OCR, LLM Post-processing} % Replace with keywords for your thesis
+\newcommand{\school}{\href{https://www.tcd.ie/scss/}{School of Computer Science and Statistics}} % Your school's name and URL, this is used in the title page
+%Edited by DL for SCSS
+
+%% Comment out the next line if you don't want a department to appear
+%\newcommand{\department}{\href{http://researchgroup.university.com}{Department Name}} % Your research group's name and URL, this is used in the title page
+
+
+%% Language and font encodings
+\usepackage[T1]{fontenc} 
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+%% Bibliographical stuff
+\usepackage[]{cite}
+%% Document size
+% include showframe as an option if you want to see the boxes
+\usepackage[a4paper,top=2.54cm,bottom=2.54cm,left=2.54cm,right=2.54cm,headheight=16pt]{geometry}
+\setlength{\marginparwidth}{2cm}
+%% Useful packages
+\usepackage{amsmath}
+\usepackage[autostyle=true]{csquotes} % Required to generate language-dependent quotes in the bibliography
+\usepackage[pdftex]{graphicx}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage[colorlinks=true, allcolors=black]{hyperref}
+\usepackage{hyperxmp}
+\usepackage{caption} % if no caption, no colon
+\usepackage{sfmath} %use sans-serif in the maths sections too
+\usepackage[parfill]{parskip}    % Begin paragraphs with an empty line rather than an indent
+\usepackage{setspace} % to permit one-and-a-half or double spacing
+\usepackage{enumerate} % fancy enumerations like (i) (ii) or (a) (b) and suchlike
+\usepackage{booktabs} % To thicken table lines
+\usepackage{fancyhdr}
+\usepackage{xcolor} % to get TCD colour on headings
+\numberwithin{equation}{chapter} %HS edit for (chapter.equation)
+\pagestyle{plain} % Embrace simplicity!
+
+\definecolor{tcd_blue}{RGB}{5, 105, 185}
+
+%% It's personal taste but...
+%% Uncomment the following block if you want your name and ID at the top of
+%% (almost) every page.
+
+%\pagestyle{fancy}
+%\fancyhf{} % sets both header and footer to nothing
+%\renewcommand{\headrulewidth}{0pt}
+%\cfoot{\thepage}
+%\ifdefined\authorid
+%\chead{\it \authorname\ (\authorid)}
+%\else
+%\chead{\it \authorname}
+%\fi
+%% End of block
+
+%% It is good practise to make your font sans-serif to improve the accessibility of your document.  Comment out the following line to disable it (but you really should not)
+\renewcommand{\familydefault}{\sfdefault} %use the sans-serif font as default
+
+%% If you insist on not using sans-serif (please don't), consider using Palatino instead of the LaTeX standard
+%\usepackage{mathpazo} % Use the Palatino font by default if you prefer it to Computer Modern
+
+
+%% Format Chapter headings appropriately
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\normalfont\huge\bfseries\color{tcd_blue}}{\thechapter}{1cm}{}{}
+
+\title{\thesistitle}
+\author{\authorname}
+
+
+\hypersetup{
+   pdftitle=\thesistitle, % Set the PDF's title to your title
+   pdfauthor=\authorname, % Set the PDF's author to your name
+   pdfkeywords=\keywords, % Set the PDF's keywords to your keywords
+   pdfsubject=\degree, % Set the PDF's keywords to your keywords
+   pdfinfo={
+     pdfsupervisor=\supervisor, % Set the PDF's supervisor to your supervisor
+     %pdfcosupervisor=\cosupervisor, % Set the PDF's cosupervisor to your cosupervisor if using
+   }
+}
+
+
+\frontmatter
+\begin{document}
+\input{title/title.tex}
+\pagenumbering{roman}
+\section*{\Huge\textcolor{tcd_blue}{Declaration}}
+%for final dissertation replace with declaration from course handbook
+\vspace{1cm}
+I have read and I understand the plagiarism provisions in the General Regulations of the University Calendar for the current year, found at \url{http://www.tcd.ie/calendar}.
+\vspace{1cm}
+
+
+\vspace{3cm}
+
+Signed:~\rule{5cm}{0.3pt}\hfill Date:~\rule{5cm}{0.3pt}
+
+\newpage
+\onehalfspacing\raggedright %\raggedright turns off justification and hyphenation
+
+\tableofcontents
+%for full dissertation uncomment next two lines to include generated to figures and of tables
+%\listoffigures
+%\listoftables
+\newpage
+
+\mainmatter
+% maintaining separate .tex files for each chapter is good practice, but for this short summary for CS7CS6 individual assignment just use this file
+
+\chapter{Research Topic Summary}
+%content of this chapter work 50 percent of assignment mark
+
+\section{Motivation for Research Topic}
+The digitization of the "Virtual Treasury" of historical Irish records is a monumental task involving millions of pages. However, this effort is currently hindered by the critical limitations of standard Handwritten Text Recognition (HTR) platforms like Transkribus when applied to complex, historical multi-column layouts. While these tools achieve high accuracy on simple, single-column documents, they frequently fail on 2-column or 3-column prints, which are common in historical legal and administrative records. The core technical failure is the inability to correctly identify the "reading order"—often reading across columns (Line 1 Col A $\rightarrow$ Line 1 Col B) rather than down them. This results in "broken" segmentation and jumbled text streams that are semantically nonsensical. Consequently, the digitized output is unusable for historians who need to read the text continuously, and it completely breaks downstream Natural Language Processing (NLP) tasks like Named Entity Recognition (NER). There is a critical, unmet need for a robust post-processing pipeline that can intelligently repair these geometric layout errors to produce "pristine" structural data, thereby unlocking the value of these archives for future research. This project addresses this gap by proposing a geometry-first approach.
+
+\section{Research Question}
+How can a post-processing pipeline utilizing geometric heuristics and Large Language Models (LLMs) improve the segmentation and reading order of historical multi-column OCR outputs compared to standard Transkribus baselines?
+
+\subsection{List of Research Objectives}
+
+\begin{enumerate}
+\item \textbf{Develop a Geometric Layout Engine:} Design and implement a Python-based coordinate sorting algorithm to correctly resolve reading order in 1, 2, and 3-column historical documents by October 2025.
+\item \textbf{Integrate Human-in-the-Loop Verification:} Create an intermediate output format (HTML/TEI-XML) that allows for human annotation and correction of the geometric layout before final text processing by November 2025.
+\item \textbf{Benchmark Performance:} Quantify improvements in Reading Order Accuracy and Character Error Rate (CER) against raw Transkribus output using a dataset of representative historical pages by December 2025.
+\end{enumerate}
+
+\subsection{Approach/Methods Planned to Achieve Research Objectives}
+
+\begin{enumerate}
+\item \textbf{Data Ingestion:} Parse raw OCR outputs (PageXML/ALTO) from Transkribus to extract bounding box coordinates and text lines.
+\item \textbf{Geometric Correction:} Apply a custom Python algorithm to re-sort text regions based on spatial heuristics (XY-cut, column projection profiles) to establish the correct reading order.
+\item \textbf{Human-in-the-Loop (HITL):} Export the re-ordered layout to a visualizable format (HTML/TEI-XML) for manual verification. This step ensures "pristine" structure before text correction.
+\item \textbf{Text Refinement:} (Optional/Future Work) Apply LLM-based post-processing to correct transcription errors within the verified layout blocks.
+\end{enumerate}
+
+\subsection{Summary of Evaluation}
+The evaluation strategy will be a rigorous, quantitative comparison between the \textbf{Raw Transkribus Output} (Baseline) and the \textbf{Refined Pipeline Output} (Proposed Solution). To facilitate this, a "Ground Truth" dataset will be created by manually annotating the correct reading order and layout of 50 representative multi-column pages from the Virtual Treasury corpus. 
+
+The primary metric will be \textbf{Reading Order Accuracy (ROA)}, calculated as the percentage of text regions (lines or blocks) that are serialized in the correct semantic sequence relative to the total number of regions. 
+A secondary metric will be the \textbf{Levenshtein Distance} (Edit Distance) measured on the final, serialized text stream. This will quantify how much the "jumbled" text of the baseline has been corrected solely by fixing the layout, without changing the character recognition itself.
+Finally, a qualitative evaluation will be performed involving a "Human-in-the-Loop" pilot, where a small group of historians will rate the usability of the re-ordered text for reading comprehension. This mixed-method approach ensures both technical precision and practical utility, and statistical significance tests (t-tests) will be applied to validate the improvements.
+
+\subsection{Anticipated Contributions}
+This research will contribute a robust, open-source pipeline for correcting layout errors in historical OCR, significantly reducing the manual effort required by historians. By producing "pristine" structural data, it unlocks the potential for advanced NLP analysis on the Virtual Treasury corpus, benefiting digital humanists, archivists, and the wider public interested in Irish history.
+
+\chapter{Literature Review Plan Summary}
+% Content of this chapter worth 30 percent of assignment mark 
+% List the key concepts of your research topic you will use for your literature search
+Concepts for literature review:
+\begin{enumerate}[(a)]
+\item \textbf{Handwritten Text Recognition (HTR):} The core technology for digitizing historical scripts.
+\item \textbf{Document Layout Analysis (DLA):} Identifying regions of interest (text, columns) in document images.
+\item \textbf{Geometric vs. Semantic Segmentation:} Approaches based on spatial coordinates vs. content meaning.
+\item \textbf{Human-in-the-Loop (HITL) Workflows:} Integrating human expertise into automated pipelines.
+\end{enumerate}
+
+\section{Keyword Search Summary}
+\subsection{Keyword Search Results}
+Seven references resulting from the keyword search, and their anticipated relevance, are:
+\begin{enumerate} [(i)]
+\item \cite{muehlberger2019transkribus} \textbf{Transkribus Platform:} This paper describes the baseline system used by the Virtual Treasury. It is highly relevant for understanding the current architectural limitations of the HTR engine that my project aims to improve.
+\item \cite{kiessling2019kraken} \textbf{Kraken:} As a leading open-source alternative, this reference is crucial for comparing different segmentation engines. It provides a benchmark for "trainable" layout analysis versus Transkribus's "black box" approach.
+\item \cite{puigcerver2017multidimensional} \textbf{PyLaia:} This paper establishes the theoretical basis for the CNN/LSTM baselines used in many HTR tools. It is relevant for justifying the use of Deep Learning in the proposed pipeline.
+\item \cite{binmakhashen2019document} \textbf{DLA Survey:} This comprehensive survey provides the taxonomy of layout analysis techniques (XY-cut, Voronoi). It is essential for selecting the specific geometric heuristics to implement in the Python engine.
+\item \cite{baron2008vard} \textbf{VARD:} A seminal tool for post-processing spelling variation. While my focus is layout, this reference is relevant as a precedent for "post-processing pipelines" in Digital Humanities.
+\item \cite{wick2018calamari} \textbf{CalamariOCR:} This framework is relevant for understanding the training pipelines of modern OCR engines, specifically how they handle line segmentation during training.
+\item \cite{smith2007tesseract} \textbf{Tesseract:} Useful for comparing performance on printed vs. handwritten historical sections. It serves as a secondary baseline for the "printed" components of the multi-column documents.
+\end{enumerate}
+
+\subsection{Keyword Search Approach}
+The keyword search was conducted primarily using \textbf{Google Scholar} and the \textbf{TCD Library Stella Search}. The core search string was iteratively refined. 
+\textit{Iteration 1:} "OCR error correction" (Too broad, returned mostly spell-checkers).
+\textit{Iteration 2:} "Historical Document Layout Analysis" (Better, but missed specific tools).
+\textit{Final String:} \textit{"Historical Document Layout Analysis" AND ("Transkribus" OR "Kraken" OR "PyLaia") AND "Post-OCR Correction"}.
+
+\textbf{Exclusion Criteria:}
+I applied strict exclusion criteria to ensure relevance and authority:
+1.  \textbf{Date:} Excluded papers published before 2015, unless they were seminal citations (like VARD), to focus on modern Deep Learning and Transformer-based approaches.
+2.  \textbf{Modality:} Explicitly excluded papers focusing on "Speech-to-Text" or "Audio Processing" (e.g., Fish Speech), as the project is strictly visual/textual.
+3.  \textbf{Venue:} Prioritized results from top-tier conferences (ICDAR, DAS, CVPR) to ensure the credibility of the technical methods.
+This rigorous filtering process ensured that the resulting seven references were highly relevant to the specific engineering challenge of layout segmentation.
+
+\section{AI Search Summary}
+\subsection{AI Search Results}
+Seven references resulting from the keyword search,and thier anticipated relevance, are:
+\begin{enumerate} [(i)]
+\item \cite{li2023trocr} \textbf{TrOCR:} This seminal paper represents the state-of-the-art shift from CNNs to Transformers in HTR. It is critically relevant for the "LLM Post-processing" objective, providing the architectural foundation for the proposed text refinement stage. Understanding TrOCR's end-to-end image-to-text capabilities helps in designing a robust LLM-based correction mechanism that can leverage visual context, potentially even for re-segmentation if the geometric engine provides sufficient cues.
+\item \cite{xu2020layoutlm} \textbf{LayoutLM:} This is the foundational paper for multimodal (text + layout) document understanding, integrating visual and textual features. It is directly relevant as a potential model to be fine-tuned for verifying the reading order output by the geometric engine. LayoutLM's ability to understand document structure from both content and spatial information makes it a strong candidate for a "smart" validation layer, potentially reducing the burden on human annotators in the HITL workflow.
+\item \cite{bai2023qwen} \textbf{Qwen-VL:} As a modern Multimodal Large Language Model, Qwen-VL's relevance lies in its ability to "see" and interpret document layouts, offering a novel way to validate segmentation and reading order without requiring extensive custom model training from scratch. Its general-purpose visual understanding capabilities could be leveraged to provide high-level structural checks or even suggest corrections to the geometric engine's output, acting as an intelligent assistant in the HITL process.
+\item \cite{dubey2024llama} \textbf{Llama 3:} This paper on Llama 3 is relevant for evaluating the capabilities of general-purpose LLMs on text correction tasks, particularly for fixing "jumbled" text resulting from incorrect reading order. It will serve as a strong baseline for the "Text Refinement" stage to assess whether generic, powerful LLMs can effectively reconstruct coherent narratives from semantically broken text streams, even without explicit layout awareness, once the geometric structure is largely corrected.
+\item \cite{vaswani2017attention} \textbf{Attention is All You Need:} This fundamental paper introduced the Transformer architecture and the attention mechanism, which underpins all modern LLMs and many advanced HTR systems. It is critically relevant for the "Methodology" section to explain the core mechanism of the LLMs being considered for post-processing. A deep understanding of attention is essential for appreciating how these models process sequential and contextual information, which is vital for text refinement.
+\item \cite{davis2019deep} \textbf{Deep Learning for Historical Docs:} This survey specifically focuses on the application of Deep Learning methods to historical documents. It complements the general DLA survey by providing a focused overview of neural approaches tailored to the unique challenges of archival materials (e.g., degradation, varied scripts). It is highly relevant for the "Literature Review" chapter, helping to contextualize the proposed deep learning components within the specific domain of Digital Humanities.
+\item \cite{garncarek2020lambert} \textbf{Lambert:} Lambert represents an alternative layout-aware language model, similar in spirit to LayoutLM but with potentially different architectural nuances or performance characteristics. Its inclusion is relevant for comparison with LayoutLM to ensure a robust selection of the best architecture for the project's multimodal understanding tasks. Evaluating Lambert provides a broader perspective on the landscape of layout-aware LLMs and helps in making an informed decision about the most suitable model for integration.
+\end{enumerate}
+
+\subsection{AI Search Approach}
+The AI search was conducted using \textbf{Perplexity AI} and \textbf{Consensus}, leveraging their ability to synthesize information across multiple sources.
+\textit{Prompt Engineering:} I used a "Chain of Thought" prompting strategy.
+\textit{Initial Prompt:} "How to fix OCR errors?" (Too generic).
+\textit{Refined Prompt:} "Act as a Senior Computer Science Researcher. Identify seminal papers on \textbf{Transformer-based Document Layout Analysis} and \textbf{Multimodal LLMs} for OCR post-processing. Focus on architectures like TrOCR and LayoutLM. Exclude Speech/Audio models."
+
+\textbf{Verification & Exclusion:}
+I manually verified every AI-generated citation against Google Scholar to ensure they were real papers (avoiding "hallucinations") and checked their citation counts (>50) as a proxy for authority. I explicitly excluded results related to "Fish Speech" or "CosyVoice" which the AI initially suggested, as they are irrelevant to document image analysis. This "Human-in-the-Loop" verification step was crucial to filter out domain-irrelevant suggestions.
+
+\section{Comparison/Reflection}
+Comparing the two search methods reveals distinct and complementary strengths. The \textbf{Keyword Search} (Google Scholar) was superior for finding specific \textit{tools and platforms} (Transkribus, Kraken) that are practically used in the Digital Humanities field. It gave a "bottom-up" view of the software landscape, highlighting established methods and existing baselines. However, it struggled to surface cross-disciplinary methods (e.g., applying Computer Vision transformers to text) or cutting-edge research that hasn't yet permeated the DH community.
+
+In contrast, the \textbf{AI Search} (Perplexity) excelled at identifying \textit{concepts and architectures} (TrOCR, LayoutLM, Multimodal LLMs) that represent the bleeding edge of Computer Science. It provided a "top-down" view of the state-of-the-art, effectively connecting the specific problem of "layout analysis" to the broader field of "Vision-Language Models" and advanced deep learning. This approach was particularly effective in uncovering novel algorithmic solutions that might not be immediately apparent through traditional keyword searches.
+
+\textbf{Confidence:} I have higher confidence in the Keyword Search for finding "what works now" (reliability) and understanding the current limitations of existing tools. Conversely, I have higher confidence in the AI Search for finding "what is next" (innovation) and identifying potential breakthroughs that could significantly enhance the project's capabilities.
+\textbf{Complementarity:} For the full dissertation, these approaches will be used in tandem: Keyword Search to establish the baseline, understand the dataset constraints, and identify existing solutions, and AI Search to discover novel algorithmic solutions to solve those constraints and push the boundaries of what's possible. This dual approach ensures the project is grounded in reality but aims for innovation, leveraging both established practices and emerging technologies to achieve its objectives.
+
+
+\chapter{Supporting Information}
+%content of this chapter worth 20 percent of assignment mark
+\section{Research Ethics Considerations}
+This dissertation research \textbf{does not require a School Ethics Application}.
+\textbf{Reasoning:} The research involves the processing of historical documents that are in the \textbf{public domain} (Virtual Treasury). There are no living human subjects, no personal data processing, and no interventions involved. The data is purely archival.
+
+\section{Technology Ethics Considerations}
+While the historical data is in the public domain, significant ethical issues arise regarding the \textbf{integrity and authenticity of the historical record}. The proposed solution involves using automated algorithms (Geometric Sorting and LLMs) to "reconstruct" the document. There is a tangible risk that the model might "hallucinate" a reading order that makes semantic sense to a modern reader but violates the original archival intent (e.g., merging distinct marginalia into the main text). 
+Furthermore, "correcting" spelling variations using LLMs could inadvertently erase valuable linguistic data (historical dialects), effectively "modernizing" history. This could harm stakeholders such as historians, linguists, and genealogists who rely on the \textit{exact} transcription. To mitigate this, the project strictly enforces a "Human-in-the-Loop" workflow, ensuring that the AI serves as an \textit{assistant} to the archivist, not a replacement.
+
+\section{Skills you aim to Acquire through Dissertation Research}
+Through this dissertation research, I aim to acquire a robust set of both technical and research skills.
+\textbf{Technical Skills:} I will gain advanced proficiency in \textbf{Python} for Computer Vision, specifically using \textbf{OpenCV} for geometric analysis and contour detection. I will also master the handling of complex XML/JSON data structures (PageXML, ALTO) which are standard in digital archiving. Furthermore, I will gain hands-on experience with \textbf{Deep Learning frameworks} (PyTorch, Hugging Face), specifically in fine-tuning and implementing Multimodal Transformers (like LayoutLM).
+\textbf{Research Skills:} I aim to develop the ability to design rigorous \textbf{ablation studies} to isolate the performance of specific pipeline components. I will also learn to conduct formal \textbf{quantitative evaluations} using standard metrics (CER, WER, IoU) and to write high-quality academic papers that bridge the gap between Computer Science and Digital Humanities.
+
+\section{Workplan}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Month} & \textbf{Activity} & \textbf{Status} \\ \hline
+Sept 2025 & Literature Review \& State of the Art Analysis & Completed \\ \hline
+Oct 2025 & Develop Geometric Layout Engine (Python) & In Progress \\ \hline
+Nov 2025 & Integrate Human-in-the-Loop Verification & Planned \\ \hline
+Nov 2025 & LLM Post-processing Experiments & Planned \\ \hline
+Dec 2025 & Final Benchmarking \& Dissertation Write-up & Planned \\ \hline
+\end{tabular}
+\caption{Project Gantt Chart / Timeline}
+\end{table}
+
+\section{Pivots in Research Plan}
+\begin{enumerate}
+    \item \textbf{From Text Correction to Layout Analysis:} Initially, the focus was on correcting spelling errors in the transcription. Feedback from the supervisor revealed that "broken" reading order in multi-column documents makes text correction impossible. The plan pivoted to prioritize fixing the geometric segmentation first.
+    \item \textbf{From Fully Automated to Human-in-the-Loop:} Initially, the goal was a fully automated "black box" pipeline. Recognizing the high variability of historical layouts, the plan pivoted to incorporate an intermediate step where the corrected layout is output in an annotatable format (HTML/TEI-XML) for human verification before the final text correction pass.
+\end{enumerate}
+
+%---------END OF CS7CS6 Assignment Content---------------
+
+%\input{introduction/introduction.tex}
+%\input{background/background.tex}
+%\input{project/project.tex}
+%\input{evaluation/evaluation.tex}
+%\input{conclusion/conclusion.tex}
+
+% note that your supervisor may have a strong opinion on the style of referencing you use. Some background is available at https://www.overleaf.com/learn/latex/Bibtex_bibliography_styles
+\bibliographystyle{IEEEtran} %Changed to IEEETran by HS
+%\bibliographystyle{unsrt}
+
+\bibliography{bibs/sample}
+%\appendix
+%\renewcommand{\thechapter}{A\arabic{chapter}}
+%\input{appendix/appendix.tex}
+
+
+\end{document}
+
+notes for meetings: 
+Dissertation 
+
+Declan o Sullivan 
+
+Problem statement :
+The goal is to explore if this selective re-transcription is better served by large language models (LLMs) or traditional convolutional neural networks (CNNs)
+
+Possible solutions : 
+In-house LLM (possibly trained with Historical data)for word prediction 
+Traditional CNN
+Better alternatives for CNNs (CNN hybrids)
+Using a transformer model 
+Combining all the predictions and predicting based on highest probabilities
+
+
+
+NOTES :
+25-09-2025
+State of the art 
+Human in the loop 
+Vard
+
+05-10-2025
+benchmarks like IAM and Rimes datasets,
+
+09-10-25
+Papers around trankribus
+Pipeline to improve the outputs of transcribes
+Find similar problems and how they improved 
+Send anything Declan wants to read beforehand
+
+
+
+
+
+Fish Speech V1.5: Known for exceptional multilingual accuracy with a word error rate (WER)
+of around 3.5%. It excels in multilingual transcription tasks with low error rates.
+CosyVoice2-0.5B: Noted for ultra-low latency streaming around 150ms, making it ideal for real-time transcription applications.
+IndexTTS-2: Provides advanced zero-shot duration control, useful for precise speech generation and control.
+Canary Qwen 2.5B by Nvidia: An open-source speech-to-text model with a WER of 5.63%, noted for blazing fast speed and a hybrid architecture.
+Granite Speech 3.3 by IBM: Another strong open-source model with a 5.85% WER.
+Parakeet TDT 0.6B V2 by Nvidia: An open-source model with a 6.05% WER.
+Whisper Large V3 Turbo (OpenAI): Popular, with around 10-12% WER.
+Newly introduced OpenAI models like gpt-4o-transcribe and gpt-4o-mini-transcribe have improved WERs and language recognition compared to Whisper.
+
+Open source :
+KRaken, PyLaia
+
+
+VARD : Variant Detector - best for post transcription normalisation 
+
+
+
+CTC ( Connectionist Temporal Classification)
+
+Model/Approach
+Type
+Key Strengths
+CER Example (on IAM/Rimes)
+Suitable for Project?
+TrOCR/DTrOCR
+Transformer (LLM)
+Pre-trained on synthetics; handles handwriting variability
+2.4-2.9%
+Yes, for LLM comparison; context-aware re-transcription
+PyLaia
+LSTM/CTC (CNN hybrid)
+Trainable on small datasets; efficient for historical scripts
+~1.5-3% with LM
+Yes, as CNN baseline; finetunable for bounding boxes
+Titan
+Pre-trained Transformer
+Out-of-the-box accuracy on Latin; integrates with Transkribus
+0.82% with LM
+Yes, for quick prototyping in VRTI workflows
+IDA/HTR+
+Conformer/Convolutional
+Strong on complex symbols/abbreviations
+2.92-9.29% on non-Latin
+Yes, for challenging historical errors
+Qwen2.5-VL/Llama 3.2
+Multimodal LLM
+Versatile for images/text; vision integration
+Varies, ~2-5% on benchmarks
+Yes, for exploring LLM vs. CNN in re-transcription
+VARD
+Normalization Tool
+Post-HTR spelling correction; semi-automatic
+N/A (post-processing)
+Yes, for cleaning "dirty" outputs downstream
+
+OCR models : https://www.beam.cloud/blog/best-ocr-models
+
+primary:
+improving transcription
+format ( columns ) ( data in single column, two column, multi )
+model use by transkribus - titan x
+nlp - to check the misspelled words due to handwriting change (s- f , t - b, etc) - spell check correction?? 
+
+get samples from Eamond 
+image - xml and json and possiubky html
+4x5images
+
+
+spacy
+scikit learn
+
+try transkribus
+
+what I think of the dataset
+
+ENGAGE WITH THE PROBLEM
+
+
+
+
+Questions for Meeting :
+Is the reading order left to right? Or is there some other way? Mostly for multicolumn pages
+What languages are going to be involved in the transcription?
+Will I have GPU access for better compute?
+Is PAGE XML being used? 
+How do I handle the noise? 
+For hand written text, the darkness of the writing will be a challenge, even cursive-ity? 
+
+For Later in the project : 
+Any specifics on output format?
+Will I get more data or is the shared file the maximum? Mostly yes
+Technologies discovered :
+Name
+What it does / Why useful
+License / Self-host?
+Link
+PyLaia - cancel
+A toolkit for handwritten document analysis (HTR, CNN/LSTM/CTC). Very useful for the “traditional CNN baseline” you plan. 
+MIT license. Open-source. Can be self-hosted (CPU/GPU) on your laptop or workstation.
+https://github.com/jpuigcerver/PyLaia
+Kraken
+Open-source OCR/HTR engine, supports historical scripts. Good for training custom models.
+Open-source (MIT/other). Self-hostable.
+https://github.com/mittagessen/kraken
+CalamariOCR
+Another open-source HTR/ocr framework. Example project shows training pipeline. 
+Open-source. Self-hostable.
+https://github.com/CalamariOCR/Calamari
+Transkribus
+A platform specifically for historical document transcription, structure recognition and layout. Good reference/benchmark though may have hosted/paid components. 
+Freemium / hosted; some features may require subscription. But useful to compare.
+https://readcoop.eu/transkribus/
+eScriptorium
+Open-source research environment for manuscript transcription and layout segmentation. Integrates HTR engines like Kraken.
+Open-source; can run locally (depending on setup) or via hosted instance.
+https://escriptorium.app/
+Tesseract
+Well-known open-source OCR engine (primarily for printed text). Useful for printed or semi-printed historical docs. 
+Apache 2.0 license; self-hostable, CPU only.
+https://github.com/tesseract-ocr/tesseract
+welch English Irish Spanish German and latin 
+Look for noise reduction papers or tools
+Explore the bounding boxes in order to pages - for one column first 
+HTML tables (json - html tables)
+
+look at the API for transkribus - can we get page XML out from it 
+Mail Dave about school cluster of resources 
+help@rt.scss.tcd.ie
+
+
+
+Points for meeting : 26-11-25
+Have to get the cluster details, slipped my mind.
+Do I output to an A4 sheet? What are the sizes of the documents?  (It shows the dimensions of the image, but what is the dimension of the original document)
+I need to figure out how to distinguish between Title, Heading, Normal text
+I have been able to put the texts in order, now have to transcribe in the correct reading order. 
+R&I we have to make a literature review and can I use that for my writing in dissertation? 
+
+Identify cmd tool
+Teixml 
+—————————————
+
+Research Progress Report & Gap Analysis
+1. Summary of Progress
+Quantitative Status
+The project has successfully established a baseline pipeline for processing historical document transcriptions.
+Input Data Ingested:
+~62 Source Files: A mix of 16 JSON and 46 XML files across One-Column, Two-Column, and Three-Column datasets.
+Coverage: Includes handwritten and printed text from various historical periods (e.g., 1663, 1954).
+Processing Pipeline Output:
+39 Documents Fully Processed: The batch processor has successfully generated outputs for 39 unique documents.
+78 Output Files:
+39 Reconstructed Layout Images (.png): Visual verification of bounding boxes.
+39 Extracted Text Files (
+.txt
+): Plain text ordered by the current column-sorting logic.
+Technical Achievements
+Core Layout Engine: Implemented a Python-based engine (
+layout_engine.py
+) that parses both Transkribus JSON and PAGE XML formats.
+Geometric Sorting: Developed a heuristic-based column detection algorithm using dynamic X-coordinate binning and gap detection (threshold: 100px).
+Visualization: Created a rendering module to reconstruct document layouts on a white canvas for visual debugging.
+Batch Processing: Established a robust 
+batch_processor.py
+ to recursively handle nested directory structures and match transcriptions with source images.
+
+2. Research Gaps & Problem Domains
+Problem 1: Reading Order Reconstruction
+Current State: The system uses a simple "gap detection" heuristic (sorting by X, finding gaps > 100px). Research Gaps:
+Fragility: The fixed 100px threshold is brittle. It fails on documents with narrow gutters or variable column widths.
+Complex Topologies: It cannot handle "spanning elements" (e.g., a title spanning two columns) or non-rectangular layouts (e.g., L-shaped text blocks).
+Inter-Column Bleed: Mis-ordered reading flow often occurs when text from the left column physically overlaps into the right column's bounding box zone due to skew or handwriting tails.
+Problem 2: Text-Type Determination
+Current State: All content is treated uniformly as generic "text". Research Gaps:
+Semantic Blindness: The system cannot distinguish between a Title, Header, Footer, Marginalia, or Main Body.
+Noise Retention: Spurious elements like page numbers, archival stamps, and dates are mixed into the reading stream, disrupting downstream NLP tasks.
+Feature Engineering: No utilization of font size, bounding box aspect ratios, or spatial position (e.g., top 10% of page = header) for classification.
+Problem 3: Context for Text Correction
+Current State: Transcription is taken "as-is" from the OCR/HTR engine. Research Gaps:
+Lack of Context: No language model is used to validate the coherence of the reconstructed text.
+Error Propagation: OCR errors (e.g., s vs f, t vs b) remain uncorrected.
+Disjointed Flow: Without context awareness, it's impossible to automatically detect when a reading order jump has resulted in a nonsensical sentence.
+
+3. Proposed Refinements
+Short-Term Engineering Fixes (Immediate)
+Adaptive Column Detection: Replace the fixed 100px threshold with a dynamic histogram analysis of X-coordinates (Projection Profile) to automatically find column gutters per page.
+Heuristic Classification: Implement rule-based tagging:
+Header: Top 10% of page Y-coordinates.
+Footer: Bottom 10% of page Y-coordinates.
+Title: Centered X-alignment + Height > 1.5x average line height.
+Long-Term Research Contributions (Dissertation Core)
+A. Advanced Geometric Reasoning (Reading Order)
+XY-Cut Algorithm: Implement the recursive XY-cut algorithm to segment pages into blocks hierarchically, handling complex nested layouts better than simple sorting.
+Voronoi Diagrams: Use Voronoi tessellation around text centroids to define natural reading neighborhoods, robust to skew and irregular spacing.
+B. Context-Aware Correction with LLMs (User Requested)
+LLM Integration: Integrate a Large Language Model (e.g., Llama 3, GPT-4o) as a post-processing agent.
+Input: The raw, potentially disordered text chunks.
+Task: "Reorder these chunks to form coherent sentences" and "Correct OCR-specific typos based on historical context."
+Benefit: The LLM uses semantic probability to resolve reading order ambiguity that geometry alone cannot solve (e.g., does the sentence continue to the next column or the next page?).
+C. Human-in-the-Loop Workflow
+Confidence Scoring: Calculate a "Layout Confidence Score" based on the regularity of column gaps. Low-confidence pages are flagged for human review.
+Interactive Correction: A simple UI (or CLI) where the user can confirm: "Is this a 2-column page?" before the heavy processing starts.
+the dimensions of the page in xml are the dimensions of the image or the original transcript?
+to fix the reading order of the batch_output in the text files, we can maybe have a logic and then to add the human in the loop we can ask them to annotate. for this purpose i want you to explore TEIXML or HTML, which can be used to refine the outputs right now and then the human can just change the tag of soething that is not in its place. 
+
+
+
+
+assignment instructions: 
+Individual Assignment, 40% Module Mark
+
+Produce report using LaTEX using Overleaf web application:
+https://www.overleaf.com/edu/tcd
+Recommend also for producing final dissertation
+Submit PDF Generated by Overleaf via Blackboard by 17th Dec
+Three parts:
+Research Topic Summary (50% of assignment)
+Literature Review Plan Summary (30%)
+Supporting Information (20%)
+
+Research Topic Summary Consists of:
+Motivation for Research Topic: 150-200 words max
+Research Question: a single, clear, testable research question
+List of Research Objectives: Aim to use SMART objective statements: i.e. Specific, Measurable, Achievable, Relevant, and Time-bound 
+Approach/Methods Planned to Achieve Research Objectives: List one or more steps you will follow to achieve your objectives and any specific methods to be followed in each step. 
+Summary of Evaluation: Summarise the evaluation strategy for your dissertation, e.g.type of evaluation, use of specific tests or benchmarks, 150 to 200 word max
+Anticipated Contributions: Summarise the contribution that you anticipate that your completed research dissertation would make to the field, including any potential benefits toreal-world stakeholders from beyond the research field, 50-100 words max
+
+Literature Review Plan Summary Consists of:
+List the key concepts of your research topic you will use for your literature search
+Keyword Search Summary:
+Keyword Search Results: Seven references resulting from the keyword search, and their anticipated relevance.
+Keyword Search Approach: Present the keyword search string used for this search and the search engine used, e.g. Google Scholar or TCD Stella Search. Describe any exclusion criteria your applied to get the above results, including consideration of credibility and authoritativeness of the source and authors (you can illustrate by citing some excluded items). Describe any iterations undertaken in arriving at this search string and why. 150-200 words max
+AI Search Summary:
+AI Search Results: Seven references resulting from the keyword search, and their anticipated relevance - (YOUR VIEW not just from AI generated summary)
+AI Search Approach: Present the prompt and the AI-engine used for to obtain these AI search results. Describe any verification checks undertaken of provided references and exclusion criteria you applied to get the above results, including considerations of credibility and authoritativeness of the source and authors (you can illustrate by citing some excluded items). Describe any iteration undertaken in arriving at this prompt and why. 150-200 words max
+Comparison/Reflection: Draw a comparison between the results from the keyword search and the AI search, noting similarities and differences in the results. Reflect:
+on why you think these occur;
+on the relative levels of confidence you would have in using either approach; and 
+on how they might compliment each other in conducting literature research for your full dissertation, and why. 
+150-200 words max 
+
+Supporting Information Consists of:
+Research Ethics Considerations
+State whether your dissertation research would require School Ethic Application or not, and provide your reasons why.
+Technology Ethics Considerations
+Describe any ethical issues that may arise if the contribution you anticipate for your research were realised. In particular, consider the potential harms to different stakeholders. Consider using the Ethic Canvas to brainstorm for this section (but don't submit the canvas in this report) 100-150 word max
+Skills -you aim to Acquire through Dissertation Research
+Describe the Skills you aim to Acquire through your Dissertation Research. Coverboth the technical skills and the research skill you hope to acquire. 150-200 words max
+Workplan:
+Provide a Gannt chart that breaks down anticipated research steps, including dissertation report write up, from start of semester 1 to your submission date, indicating any completed steps 
+Pivots in Research Plan
+Describe at least two pivots to this plan that resulted from feedback from received from your student peers, TA or supervisor.
+
+help me modify my report according to the instructions.txt and also the Assignment instructions and meeting notes. 
+
+
+the original project idea: 
+[ALLOCATED] 25/26 PROJECT #7: Improvement of Image to Transcription process for Historical Documents
+3 September 2025 Declan O'Sullivan (email | all projects)
+With tools such as Transkribus (https://www.transkribus.org/) and eScriptorium (https://www.sofer.info/), AI-based image processing techniques are unblocking what has been a hugely expensive and time-intensive process of turning historical documents into machine readable transcriptions, in a manner that enables a scaling up of the process. However such processes are not error-free (for example due to handwriting mis-transcribing the word ‘billing’ into ‘killing’) resulting in parts of transcriptions being ‘dirty’ or of poor quality. This naturally creates problems further down the pipeline in the embeddings space – meaning and search.
+
+The Virtual Record Treasury of Ireland (virtualtreasury.ie) is a major government-funded initiative making historical records available to researchers and public in a manner that easily navigated and searched.
+
+The idea of this project would be to extend an existing tool developed and used within VRTI (called Bookworm) that shows a historian the image of a page of a document and the output of the transcription tool side by side. The extension would allow the user to identify a part of the image (e.g. using a bounding box) and ask for that part to be re-transcribed. The challenge will be to explore whether this limited re-transcription process would be better implemented using a LLM or a more traditional CNN model).
+
+This project provides a rich opportunity both to research current state of art approaches to user interface development and Image to Text based techniques
+
+This project is suitable as a Final Year Project or MSc Dissertation project, with the challenge scope and ambition being tailored accordingly. The research will be co-supervised by Pallavit Aggarwal (a member of the VRTI Technical Team) and undertaken in collaboration with an expert on the data from the School of History
+
+KEYWORDS:User Interface, Image to Text techniques
+
+PREREQUISITES: No prerequisite per se, but definitely helpful to have interest/experience in Image to Text techniques and web-based User Interface design/development
+
+Post navigation

@@ -1,0 +1,79 @@
+\chapter{Supporting Information}
+%content of this chapter worth 20 percent of assignment mark
+\section{Research Ethics Considerations}
+This dissertation research \textbf{requires a School Ethics Application}.
+
+\textbf{Reasoning:} While the research involves the processing of historical documents that are in the \textbf{public domain} (Virtual Treasury), the proposed solution will be verified by \textbf{historians} as part of the evaluation process. This constitutes human participant involvement and therefore requires appropriate ethical approval.
+
+\textbf{Evaluation Methodology:} The evaluation approach combines both automated and human verification:
+\begin{itemize}
+    \item \textbf{Technical Benchmarks:} Reading Order Accuracy (ROA), Character Error Rate (CER), and Word Error Rate (WER) are computed against ground truth annotations.
+    \item \textbf{Human Verification:} Historians will assess the usability and accuracy of the pipeline output to ensure the system serves archival research needs appropriately.
+\end{itemize}
+Ethical approval will be sought from the School Ethics Committee prior to conducting any evaluation involving historian participants.
+
+\section{Technology Ethics Considerations}
+While the historical data is in the public domain, significant ethical issues arise regarding the \textbf{integrity and authenticity of the historical record}. The proposed solution involves using automated algorithms (Geometric Sorting and LLMs) to "reconstruct" the document. There is a tangible risk that the model might "hallucinate" a reading order that makes semantic sense to a modern reader but violates the original archival intent (e.g., merging distinct marginalia into the main text). 
+Furthermore, "correcting" spelling variations using LLMs could inadvertently erase valuable linguistic data (historical dialects), effectively "modernizing" history. This could harm stakeholders such as historians, linguists, and genealogists who rely on the \textit{exact} transcription. To mitigate this, the project strictly enforces a "Human-in-the-Loop" workflow, ensuring that the AI serves as an \textit{assistant} to the archivist, not a replacement.
+
+\section{Skills to be Acquired through Dissertation Research}
+Through this dissertation research, a robust set of both technical and research skills will be acquired.
+\textbf{Technical Skills:} Advanced proficiency in \textbf{Python} for Computer Vision will be gained, specifically using \textbf{OpenCV} for geometric analysis and contour detection. Expertise in handling complex XML/JSON data structures (PageXML, ALTO), which are standard in digital archiving, will also be developed. Furthermore, hands-on experience with \textbf{Deep Learning frameworks} (PyTorch, Hugging Face) will be obtained, specifically in fine-tuning and implementing Multimodal Transformers (like LayoutLM).
+\textbf{Research Skills:} The ability to design rigorous \textbf{ablation studies} to isolate the performance of specific pipeline components will be developed. Skills in conducting formal \textbf{quantitative evaluations} using standard metrics (CER, WER, IoU) and writing high-quality academic papers that bridge the gap between Computer Science and Digital Humanities will also be acquired.
+
+\section{Workplan}
+
+\begin{center}
+\begin{ganttchart}[
+    vgrid,
+    hgrid,
+    x unit=0.9cm,
+    y unit chart=0.6cm,
+    time slot format=isodate-yearmonth,
+    time slot unit=month,
+    title/.style={draw=none, fill=none},
+    title label font=\bfseries\footnotesize,
+    bar/.style={fill=tcd_blue},
+    bar height=0.6,
+    group right shift=0,
+    group top shift=0.7,
+    group height=.3,
+    group peaks width={0.2},
+    link/.style={-latex, line width=1.5pt},
+    link label font=\scriptsize\bfseries,
+    milestone/.style={circle, fill=red, inner sep=0pt, minimum size=4pt}
+    ]{2025-09}{2026-08}
+\gantttitlecalendar{year, month=shortname} \\
+
+% Group 1: Preparation
+\ganttgroup{Phase 1: Preparation}{2025-09}{2025-10} \\
+\ganttbar{Literature Review}{2025-09}{2025-10} \\
+\ganttbar{Benchmarking (IAM/Rimes)}{2025-10}{2025-10} \\
+
+% Group 2: Layout Engine
+\ganttgroup{Phase 2: Layout Engine}{2025-11}{2025-12} \\
+\ganttbar{Cluster Access}{2025-11}{2025-11} \\
+\ganttbar{Geometric Dev (Python)}{2025-11}{2025-12} \\
+\ganttbar{Research Plan Report}{2025-12}{2025-12} \\
+
+% Group 3: Advanced Methods
+\ganttgroup{Phase 3: Methods}{2026-01}{2026-03} \\
+\ganttbar{HITL Integration}{2026-01}{2026-02} \\
+\ganttbar{LLM Experiments}{2026-02}{2026-03} \\
+
+% Group 4: Write-up & Dissertation
+\ganttgroup{Phase 4: Write-up}{2026-04}{2026-08} \\
+\ganttbar{Thesis Writing}{2026-04}{2026-06} \\
+\ganttbar{Historian Evaluation}{2026-05}{2026-06} \\
+\ganttbar{Revisions \& Editing}{2026-07}{2026-08} \\
+\ganttmilestone{Final Submission}{2026-08}
+\end{ganttchart}
+\end{center}
+
+\captionof{figure}{Project Development Timeline (Sept 2025 - Aug 2026)}
+
+\section{Pivots in Research Plan}
+\begin{enumerate}
+    \item \textbf{From "Bookworm" Interface to Geometric Backend:} The original project scope proposed extending the "Bookworm" tool to allow users to re-transcribe specific bounding boxes via a UI. However, early analysis revealed that standard HTR tools fundamentally fail to establish the correct reading order in multi-column documents. Without a correct layout, localized re-transcription is impossible. The project therefore pivoted from a focus on User Interface development to building a robust \textbf{Geometric Layout Analysis} backend as the necessary prerequisite.
+    \item \textbf{From Fully Automated to Human-in-the-Loop:} Initially, the goal was a fully automated "black box" pipeline. However, the high variability of historical layouts (e.g., L-shaped text blocks, marginalia) makes fully automated segmentation brittle. Recognizing this, the methodology pivoted to incorporate a "Human-in-the-Loop" workflow, using standard formats (TEI-XML) to allow historians to verify the geometric sorting before any text correction is attempted.
+\end{enumerate}

@@ -1,0 +1,37 @@
+\chapter{Research Topic Summary}
+%content of this chapter work 50 percent of assignment mark
+
+\section{Motivation for Research Topic}
+The digitization of the "Virtual Treasury" of historical Irish records is a monumental task involving millions of pages. However, this effort is currently hindered by the critical limitations of standard Handwritten Text Recognition (HTR) platforms. The challenges are two-fold. 
+First, there is a fundamental failure in geometric analysis: standard tools like Transkribus frequently fail on 2-column or 3-column prints, misidentifying the "reading order" and creating jumbled text streams (Line 1 Col A $\rightarrow$ Line 1 Col B).
+Second, and equally critical, are the inevitable \textbf{transcription errors} inherent in processing historical scripts. Even when the layout is correct, the raw OCR output is plagued by misrecognition of similar-looking characters (e.g., \textit{o/a}, \textit{rn/m}, \textit{1/7}), incorrect word boundaries, and confusion caused by irregular spacing, smudges, or cursive connections. For example, the word "billing" might be transcribed as "killing" due to visual similarities, altering the semantic meaning entirely.
+There is a critical, unmet need for a robust post-processing pipeline that can not only repair the geometric layout but also intelligently correct these textual errors. This project addresses this gap by proposing a pipeline that combines geometric heuristics with Large Language Models (LLMs) to provide the necessary \textbf{context} for correction.
+
+\section{Research Question}
+How can a post-processing pipeline utilizing geometric heuristics for layout recovery and Large Language Models (LLMs) for context-aware error correction improve the accuracy and readability of historical multi-column OCR outputs?
+
+\subsection{List of Research Objectives}
+
+\begin{enumerate}
+\item \textbf{Conduct a Comprehensive Literature Review:} Perform a systematic review of existing research on document layout analysis, Handwritten Text Recognition (HTR) systems, and LLM-based post-processing to identify gaps and inform the proposed methodology.
+\item \textbf{Develop a Geometric Layout Engine:} Design and implement a custom coordinate sorting algorithm to correctly resolve reading order in 1, 2, and 3-column historical documents.
+\item \textbf{Context-Aware Text Correction:} Implement an LLM-based post-processing module that uses semantic context to identify and correct common transcription errors (e.g., \textit{o/a} substitution) that simple spell-checkers miss.
+\item \textbf{Benchmark Performance:} Quantify improvements in both Reading Order Accuracy and Character Error Rate (CER) against raw baselines using a set of representative historical pages.
+\end{enumerate}
+
+\subsection{Approach/Methods Planned to Achieve Research Objectives}
+
+\begin{enumerate}
+\item \textbf{Geometric Correction:} Apply a custom algorithm to re-sort text regions based on spatial heuristics (Projection Profiles) to establish the correct reading order. This ensures the text stream is coherent before correction.
+\item \textbf{LLM Integration:} Utilize a Large Language Model to process the re-ordered text. The LLM will be prompted to act as a "contextual proofreader," fixing specific OCR-style errors (like \textit{rn} vs \textit{m}) based on the surrounding sentence meaning.
+\item \textbf{Human-in-the-Loop (HITL):} Export the layout and text to a visualizable format for manual verification. This step ensures that the automated corrections do not alter the historical record inappropriately.
+\end{enumerate}
+
+\subsection{Summary of Evaluation}
+The evaluation strategy will be a rigorous, quantitative comparison between the \textbf{Raw Baseline Output} and the \textbf{Refined Pipeline Output}. To facilitate this, a "Ground Truth" dataset will be manually annotated.
+The primary metric for layout will be \textbf{Reading Order Accuracy (ROA)}. 
+For text correction, the metric will be \textbf{Character Error Rate (CER)} and \textbf{Word Error Rate (WER)}, specifically focusing on the reduction of OCR-specific confusion pairs (e.g., count of \textit{o} vs \textit{a} errors).
+Finally, a qualitative evaluation will be performed involving a "Human-in-the-Loop" pilot where historians rate the usability of the output.
+
+\subsection{Anticipated Contributions}
+This research will contribute a robust pipeline for correcting both layout and transcription errors in historical OCR. By producing "pristine" structural and textual data, it unlocks the potential for advanced NLP analysis on the Virtual Treasury corpus.

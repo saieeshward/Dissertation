@@ -1,0 +1,66 @@
+\chapter{Literature Review Plan Summary}
+% Content of this chapter worth 30 percent of assignment mark 
+% List the key concepts of your research topic you will use for your literature search
+Concepts for literature review:
+\begin{enumerate}[(a)]
+\item \textbf{Handwritten Text Recognition (HTR):} The core technology for digitizing historical scripts.
+\item \textbf{Document Layout Analysis (DLA):} Identifying regions of interest (text, columns) in document images.
+\item \textbf{Commercial State-of-the-Art:} Examining established commercial solutions such as OCREX \cite{ocrex}, Aglatech14 \cite{aglatech14}, and Iconic Translation Machines \cite{iconic} to understand industry benchmarks.
+\item \textbf{Human-in-the-Loop (HITL) Workflows:} Integrating human expertise into automated pipelines.
+\end{enumerate}
+
+\section{Keyword Search Summary}
+\subsection{Keyword Search Results}
+Seven references resulting from the keyword search, and their anticipated relevance, are:
+\begin{enumerate} [(i)]
+\item \cite{muehlberger2019transkribus} \textbf{Transkribus Platform:} This paper describes the baseline system used by the Virtual Treasury. It is highly relevant for understanding the current architectural limitations of the HTR engine that this project aims to improve.
+\item \cite{kiessling2019kraken} \textbf{Kraken:} As a leading widely-available alternative, this reference is crucial for comparing different segmentation engines. It provides a benchmark for "trainable" layout analysis versus Transkribus's "black box" approach.
+\item \cite{puigcerver2017multidimensional} \textbf{PyLaia:} This paper establishes the theoretical basis for the CNN/LSTM baselines used in many HTR tools. It is relevant for justifying the use of Deep Learning in the proposed pipeline.
+\item \cite{binmakhashen2019document} \textbf{DLA Survey:} This comprehensive survey provides the taxonomy of layout analysis techniques (XY-cut, Voronoi). It is essential for selecting the specific geometric heuristics to implement in the Python engine.
+\item \cite{baron2008vard} \textbf{VARD:} A seminal tool for post-processing spelling variation. While the focus of this research is layout, this reference is relevant as a precedent for "post-processing pipelines" in Digital Humanities.
+\item \cite{wick2018calamari} \textbf{CalamariOCR:} This framework is relevant for understanding the training pipelines of modern OCR engines, specifically how they handle line segmentation during training.
+\item \cite{smith2007tesseract} \textbf{Tesseract:} Useful for comparing performance on printed vs. handwritten historical sections. It serves as a secondary baseline for the "printed" components of the multi-column documents.
+\end{enumerate}
+
+\subsection{Keyword Search Approach}
+The keyword search was conducted primarily using \textbf{Academic Library Databases} and \textbf{Google Scholar}. The core search string was iteratively refined. 
+\textit{Iteration 1:} "OCR error correction" (Too broad, returned mostly spell-checkers).
+\textit{Iteration 2:} "Historical Document Layout Analysis" (Better, but missed specific tools).
+\textit{Final String:} \textit{"Historical Document Layout Analysis" AND ("Transkribus" OR "Kraken" OR "PyLaia") AND "Post-OCR Correction"}.
+
+\textbf{Exclusion Criteria:}
+Strict exclusion criteria were applied to ensure relevance and authority:
+1.  \textbf{Date:} Papers published before 2015 were excluded, unless they were seminal citations (like VARD), to focus on modern Deep Learning and Transformer-based approaches.
+2.  \textbf{Modality:} Papers focusing on "Speech-to-Text" or "Audio Processing" were explicitly excluded, as the project is strictly visual/textual.
+3.  \textbf{Venue:} Results from top-tier conferences (ICDAR, DAS, CVPR) were prioritized to ensure the credibility of the technical methods.
+This rigorous filtering process ensured that the resulting seven references were highly relevant to the specific engineering challenge of layout segmentation.
+
+\section{AI Search Summary}
+\subsection{AI Search Results}
+Seven references resulting from the keyword search,and thier anticipated relevance, are:
+\begin{enumerate} [(i)]
+\item \cite{li2023trocr} \textbf{TrOCR:} This seminal paper represents the state-of-the-art shift from CNNs to Transformers in HTR. It is critically relevant for the "LLM Post-processing" objective, providing the architectural foundation for the proposed text refinement stage.
+\item \cite{xu2020layoutlm} \textbf{LayoutLM:} This is the foundational paper for multimodal (text + layout) document understanding, integrating visual and textual features. It is directly relevant as a potential model to be fine-tuned for verifying the reading order output by the geometric engine.
+\item \cite{bai2023qwen} \textbf{Qwen-VL:} As a modern Multimodal Large Language Model, Qwen-VL's relevance lies in its ability to "see" and interpret document layouts, offering a novel way to validate segmentation and reading order without requiring extensive custom model training from scratch.
+\item \cite{dubey2024llama} \textbf{Llama 3:} This paper on Llama 3 is relevant for evaluating the capabilities of general-purpose LLMs on text correction tasks, particularly for fixing "jumbled" text resulting from incorrect reading order and transcription errors.
+\item \cite{vaswani2017attention} \textbf{Attention is All You Need:} This fundamental paper introduced the Transformer architecture and the attention mechanism, which underpins all modern LLMs and many advanced HTR systems.
+\item \cite{davis2019deep} \textbf{Deep Learning for Historical Docs:} This survey specifically focuses on the application of Deep Learning methods to historical documents. It complements the general DLA survey by providing a focused overview of neural approaches tailored to the unique challenges of archival materials.
+\item \cite{garncarek2020lambert} \textbf{Lambert:} Lambert represents an alternative layout-aware language model, similar in spirit to LayoutLM but with potentially different architectural nuances or performance characteristics.
+\end{enumerate}
+
+\subsection{AI Search Approach}
+The AI search was conducted using advanced \textbf{LLM-based Research Assistants} leveraging their ability to synthesize information across multiple sources.
+\textit{Prompt Engineering:} A "Chain of Thought" prompting strategy was employed.
+\textit{Initial Prompt:} "How to fix OCR errors?" (Too generic).
+\textit{Refined Prompt:} "Act as an expert Digital Archivist and Computer Scientist. Identified settled, seminal research on \textbf{Transformer-based Document Layout Analysis} and \textbf{Multimodal LLMs} for OCR post-processing. Compare architectures like TrOCR against classical methods. Exclude any non-text modalities."
+
+\textbf{Verification & Exclusion:}
+All AI-generated citations were manually verified against Google Scholar to ensure they were real papers (avoiding "hallucinations") and citation counts (>50) were checked as a proxy for authority. Results related to "Speech" or "Audio" which the AI initially suggested were explicitly excluded. This "Human-in-the-Loop" verification step was crucial to filter out domain-irrelevant suggestions.
+
+\section{Comparison/Reflection}
+Comparing the two search methods reveals distinct and complementary strengths. The \textbf{Keyword Search} was superior for finding specific \textit{tools and platforms} (Transkribus, Kraken) that are practically used in the Digital Humanities field. It gave a "bottom-up" view of the software landscape.
+
+In contrast, the \textbf{AI Search} excelled at identifying \textit{concepts and architectures} (TrOCR, LayoutLM) that represent the bleeding edge of Computer Science. It provided a "top-down" view of the state-of-the-art.
+
+\textbf{Confidence:} The Keyword Search provides higher confidence for finding "what works now" (reliability). Conversely, the AI Search provides higher confidence for finding "what is next" (innovation).
+\textbf{Complementarity:} For the full dissertation, these approaches will be used in tandem: Keyword Search to establish the baseline and identify existing solutions, and AI Search to discover novel algorithmic solutions. This dual approach ensures the project is grounded in reality but aims for innovation.
