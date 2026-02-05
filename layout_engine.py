@@ -230,21 +230,78 @@ def sort_lines_by_column(lines_data):
         placed = False
         for i, split in enumerate(split_points):
             if cx < split:
+                item['column'] = i  # Track column assignment
                 columns[i].append(item)
                 placed = True
                 break
         if not placed:
+            item['column'] = len(split_points)  # Last column
             columns[-1].append(item)
             
-    # Sort each column by Y
+    # Sort each column by Y and assign reading order
     final_order = []
+    reading_order = 1
     for col in columns:
         col_sorted = sorted(col, key=lambda i: i['bbox'][1])
+        for item in col_sorted:
+            item['reading_order'] = reading_order
+            reading_order += 1
         final_order.extend(col_sorted)
         
     return final_order
 
-def draw_layout(lines_data, canvas_size, output_path):
+# Color palette for columns (up to 6 columns supported)
+COLUMN_COLORS = [
+    (65, 105, 225),   # Royal Blue
+    (34, 139, 34),    # Forest Green
+    (220, 20, 60),    # Crimson
+    (255, 140, 0),    # Dark Orange
+    (148, 0, 211),    # Dark Violet
+    (0, 139, 139),    # Dark Cyan
+]
+
+def draw_boxes_on_image(image, lines_data, show_numbers=True):
+    """
+    Draws bounding boxes on an image, color-coded by column with optional reading order numbers.
+    Modifies the image in-place.
+    """
+    draw = ImageDraw.Draw(image)
+    
+    # Try to load a font for labels
+    try:
+        font_path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
+        if not os.path.exists(font_path):
+            font_path = "/System/Library/Fonts/Helvetica.ttc"
+        label_font = ImageFont.truetype(font_path, 20)
+    except:
+        label_font = ImageFont.load_default()
+    
+    for item in lines_data:
+        x, y, w, h = item['bbox']
+        column = item.get('column', 0)
+        reading_order = item.get('reading_order', 0)
+        
+        # Get color for this column
+        color = COLUMN_COLORS[column % len(COLUMN_COLORS)]
+        
+        # Draw rectangle with semi-transparency effect (thicker border)
+        draw.rectangle([x, y, x + w, y + h], outline=color, width=3)
+        
+        # Draw reading order number in a small badge
+        if show_numbers and reading_order > 0:
+            badge_size = 24
+            badge_x = x - 5
+            badge_y = y - 5
+            # Draw badge background
+            draw.ellipse([badge_x, badge_y, badge_x + badge_size, badge_y + badge_size], 
+                        fill=color, outline='white', width=2)
+            # Draw number
+            text = str(reading_order)
+            draw.text((badge_x + 6, badge_y + 2), text, fill='white', font=label_font)
+    
+    return image
+
+def draw_layout(lines_data, canvas_size, output_path, show_boxes=False):
     """
     Draws the text onto a white canvas based on the bounding boxes.
     """
@@ -278,6 +335,10 @@ def draw_layout(lines_data, canvas_size, output_path):
             continue
             
         draw.text((x, y), text, fill="black", font=font)
+    
+    # Optionally draw bounding boxes on output
+    if show_boxes:
+        draw_boxes_on_image(image, lines_data, show_numbers=True)
         
     image.save(output_path)
     print(f"Layout reconstructed and saved to {output_path}")
@@ -288,16 +349,44 @@ def main():
     parser.add_argument("output_image", help="Path to save the output image.")
     parser.add_argument("--export-text", help="Path to save the reordered text.", default=None)
     parser.add_argument("--image-path", help="Path to the source image for dimensions.", default=None)
+    parser.add_argument("--show-boxes", action="store_true", 
+                        help="Draw bounding boxes color-coded by column with reading order numbers.")
     
     args = parser.parse_args()
     
-    # print(f"Processing {args.input_json}...") 
+    # Store found image path for overlay
+    found_image_path = args.image_path
+    
     lines_data, canvas_size = load_transcription(args.input_json, args.image_path)
     
     # Apply column-aware sorting
     lines_data = sort_lines_by_column(lines_data)
     
-    draw_layout(lines_data, canvas_size, args.output_image)
+    # If show_boxes is enabled and we have a source image, create input overlay
+    if args.show_boxes:
+        # Try to find the source image if not explicitly provided
+        if not found_image_path or not os.path.exists(found_image_path):
+            input_path_obj = Path(args.input_json)
+            image_dir = input_path_obj.parent.parent / "images"
+            image_stem = input_path_obj.stem
+            for ext in ['.jpg', '.jpeg', '.png', '.tif', '.tiff']:
+                potential_path = image_dir / (image_stem + ext)
+                if potential_path.exists():
+                    found_image_path = str(potential_path)
+                    break
+        
+        if found_image_path and os.path.exists(found_image_path):
+            # Create input image with boxes overlay
+            input_overlay = Image.open(found_image_path).convert('RGB')
+            draw_boxes_on_image(input_overlay, lines_data, show_numbers=True)
+            
+            # Save alongside output with _input_boxes suffix
+            output_path = Path(args.output_image)
+            input_overlay_path = output_path.parent / f"{output_path.stem}_input_boxes{output_path.suffix}"
+            input_overlay.save(input_overlay_path)
+            print(f"Input image with boxes saved to {input_overlay_path}")
+    
+    draw_layout(lines_data, canvas_size, args.output_image, show_boxes=args.show_boxes)
     
     if args.export_text:
         with open(args.export_text, 'w') as f:
@@ -306,3 +395,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
