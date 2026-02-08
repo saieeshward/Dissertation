@@ -57,6 +57,7 @@ def load_transcription(input_path, image_path=None):
         
         for text_line in root.findall('.//ns:TextLine', ns):
             coords_elem = text_line.find('ns:Coords', ns)
+            baseline_elem = text_line.find('ns:Baseline', ns)
             text_equiv = text_line.find('ns:TextEquiv/ns:Unicode', ns)
             
             if coords_elem is not None and text_equiv is not None and text_equiv.text:
@@ -66,6 +67,12 @@ def load_transcription(input_path, image_path=None):
                 points = parse_points(points_str)
                 if not points:
                     continue
+                
+                # Extract Baseline if available
+                baseline_points = []
+                if baseline_elem is not None:
+                    baseline_str = baseline_elem.get('points')
+                    baseline_points = parse_points(baseline_str)
                     
                 min_x, min_y, max_x_line, max_y_line = get_bounding_box(points)
                 
@@ -75,12 +82,20 @@ def load_transcription(input_path, image_path=None):
                 width = max_x_line - min_x
                 height = max_y_line - min_y
                 
+                # Calculate Baseline Y Average for sorting (Hybrid approach)
+                if baseline_points:
+                    avg_baseline_y = sum(p[1] for p in baseline_points) / len(baseline_points)
+                else:
+                    # Fallback to center Y or bottom Y of bbox
+                    avg_baseline_y = min_y + height / 2
+
                 lines_data.append({
                     'text': text,
                     'bbox': (min_x, min_y, width, height),
                     'points': points,
-                    'center_x': min_x + width / 2, # Pre-calculate for sorting
-                    'center_y': min_y + height / 2
+                    'baseline_points': baseline_points,
+                    'center_x': min_x + width / 2, # Pre-calculate for column detection
+                    'sort_y': avg_baseline_y      # Pre-calculate for reading order
                 })
                 
     else:
@@ -105,12 +120,17 @@ def load_transcription(input_path, image_path=None):
             for line in lines:
                 text = line.get('text', '')
                 coords_str = line.get('coords', {}).get('points', '')
+                baseline_str = line.get('baseline', {}).get('points', '')
+                
                 points = parse_points(coords_str)
                 
                 if not points:
                     continue
                     
                 min_x, min_y, max_x_line, max_y_line = get_bounding_box(points)
+                
+                # Parse Baseline
+                baseline_points = parse_points(baseline_str)
                 
                 # Update global max dimensions
                 max_x = max(max_x, max_x_line)
@@ -119,12 +139,19 @@ def load_transcription(input_path, image_path=None):
                 width = max_x_line - min_x
                 height = max_y_line - min_y
                 
+                # Calculate Baseline Y Average
+                if baseline_points:
+                    avg_baseline_y = sum(p[1] for p in baseline_points) / len(baseline_points)
+                else:
+                    avg_baseline_y = min_y + height / 2
+                
                 lines_data.append({
                     'text': text,
                     'bbox': (min_x, min_y, width, height),
                     'points': points,
+                    'baseline_points': baseline_points,
                     'center_x': min_x + width / 2,
-                    'center_y': min_y + height / 2
+                    'sort_y': avg_baseline_y
                 })
             
     # Determine canvas size
@@ -169,16 +196,23 @@ def sort_lines_by_column(lines_data):
     """
     Sorts lines based on a column-aware reading order (Top-Down per Column, Left-to-Right).
     Uses dynamic X-binning to detect columns.
+    Hybrid Approach: Uses BBox for columns, Baseline (sort_y) for vertical order.
+
+    lines_data: List of dicts
     """
     if not lines_data:
         return []
         
-    # Calculate center X for each line if not already present (legacy support)
+    # Calculate sort_y / center_x if not already present (legacy support)
     for item in lines_data:
         if 'center_x' not in item:
             x, y, w, h = item['bbox']
             item['center_x'] = x + w / 2
-            item['center_y'] = y + h / 2
+        
+        if 'sort_y' not in item:
+             # Default fallback if sort_y wasn't calculated in load
+             x, y, w, h = item['bbox']
+             item['sort_y'] = y + h / 2
         
     # Filter lines to find column structure (ignore wide headers/footers AND empty text/noise)
     # Lower threshold to 1000 to exclude headers like "BLIN GAZETTE" (width ~1400)
@@ -238,11 +272,11 @@ def sort_lines_by_column(lines_data):
             item['column'] = len(split_points)  # Last column
             columns[-1].append(item)
             
-    # Sort each column by Y and assign reading order
+    # Sort each column by sort_y (Baseline Y) and assign reading order
     final_order = []
     reading_order = 1
     for col in columns:
-        col_sorted = sorted(col, key=lambda i: i['bbox'][1])
+        col_sorted = sorted(col, key=lambda i: i['sort_y'])
         for item in col_sorted:
             item['reading_order'] = reading_order
             reading_order += 1
