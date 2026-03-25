@@ -247,7 +247,7 @@ def sort_lines_by_column(lines_data, num_columns=None):
                      If None, auto-detect columns using gap analysis.
     """
     if not lines_data:
-        return []
+        return [], {'num_columns': 1, 'auto_detected': True, 'split_points': [], 'page_min_x': 0, 'page_width': 0}
         
     # Calculate sort_y / center_x if not already present (legacy support)
     for item in lines_data:
