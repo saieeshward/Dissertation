@@ -256,10 +256,35 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         }}
         
         // --- SYNC CONTENT --- 
-        // Sync text between side-panel and overlay when typing
-        // (For simplicity, we'll just edit side-panel mostly, but ideally they sync)
-        // Implementing full sync is complex for 2-way contenteditable. 
-        // For MVP, we assume user edits in View Mode primarily.
+        function setupRealTimeSync() {{
+            const textLines = document.querySelectorAll('.line-content');
+            const overlayBoxes = document.querySelectorAll('.overlay-box');
+            
+            // Map for fast lookup
+            const textMap = {{}};
+            const boxMap = {{}};
+            
+            textLines.forEach(el => {{
+                const id = el.closest('.text-line').dataset.id;
+                textMap[id] = el;
+                
+                el.addEventListener('input', () => {{
+                    if (boxMap[id]) boxMap[id].innerHTML = el.innerHTML;
+                }});
+            }});
+            
+            overlayBoxes.forEach(el => {{
+                const id = el.dataset.id;
+                boxMap[id] = el;
+                
+                el.addEventListener('input', () => {{
+                    if (textMap[id]) textMap[id].innerHTML = el.innerHTML;
+                }});
+            }});
+        }}
+        
+        // Initialize Sync
+        setupRealTimeSync();
 
         // --- EXPORT XML ---
         function exportXML() {{
@@ -354,6 +379,8 @@ def main():
     parser.add_argument("input_file", help="Path to JSON or XML transcript")
     parser.add_argument("output_html", help="Path to save HTML file")
     parser.add_argument("--image-path", help="Path to original image", required=True)
+    parser.add_argument("--columns", type=int, default=None,
+                        help="Number of columns in the document (auto-detect if not specified).")
     
     args = parser.parse_args()
     
@@ -361,7 +388,7 @@ def main():
     lines_data, _ = load_transcription(args.input_file, args.image_path)
     
     # Sort first!
-    lines_data = sort_lines_by_column(lines_data)
+    lines_data = sort_lines_by_column(lines_data, num_columns=args.columns)
     
     print(f"Generating interface for {len(lines_data)} lines...")
     generate_html(lines_data, args.image_path, args.output_html, title=Path(args.input_file).name)
