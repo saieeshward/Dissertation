@@ -1,9 +1,53 @@
 import json
 import os
+import platform
 from PIL import Image, ImageDraw, ImageFont
 import argparse
 from pathlib import Path
 import xml.etree.ElementTree as ET
+
+
+def resolve_font(preferred_names, size, bold=False):
+    """
+    Resolves a TrueType font across macOS, Linux, and Windows.
+    Falls back to Pillow's built-in default with a warning.
+    """
+    candidates = []
+    system = platform.system()
+
+    for name in preferred_names:
+        bold_suffix = " Bold" if bold else ""
+        name_bold = name + bold_suffix
+
+        if system == "Darwin":
+            candidates.extend([
+                f"/System/Library/Fonts/Supplemental/{name_bold}.ttf",
+                f"/System/Library/Fonts/{name}.ttc",
+                f"/Library/Fonts/{name_bold}.ttf",
+            ])
+        elif system == "Linux":
+            candidates.extend([
+                f"/usr/share/fonts/truetype/msttcorefonts/{name_bold}.ttf",
+                f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if bold else ''}.ttf",
+                f"/usr/share/fonts/TTF/{name_bold}.ttf",
+                f"/usr/share/fonts/truetype/liberation/LiberationSerif-{'Bold' if bold else 'Regular'}.ttf",
+            ])
+        elif system == "Windows":
+            windir = os.environ.get("WINDIR", r"C:\Windows")
+            candidates.extend([
+                os.path.join(windir, "Fonts", f"{name_bold}.ttf"),
+                os.path.join(windir, "Fonts", f"{name}.ttf"),
+            ])
+
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except (IOError, OSError):
+                continue
+
+    print(f"Warning: No system font found for {preferred_names}. Using Pillow default.")
+    return ImageFont.load_default()
 
 def parse_points(points_str):
     """
@@ -332,14 +376,7 @@ def draw_boxes_on_image(image, lines_data, show_numbers=True):
     """
     draw = ImageDraw.Draw(image)
     
-    # Try to load a font for labels
-    try:
-        font_path = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-        if not os.path.exists(font_path):
-            font_path = "/System/Library/Fonts/Helvetica.ttc"
-        label_font = ImageFont.truetype(font_path, 20)
-    except:
-        label_font = ImageFont.load_default()
+    label_font = resolve_font(["Arial", "Helvetica", "DejaVuSans"], 20, bold=True)
     
     for item in lines_data:
         x, y, w, h = item['bbox']
@@ -373,19 +410,8 @@ def draw_layout(lines_data, canvas_size, output_path, show_boxes=False):
     image = Image.new('RGB', canvas_size, 'white')
     draw = ImageDraw.Draw(image)
     
-    # Font setup: Times New Roman
-    font_path = "/System/Library/Fonts/Supplemental/Times New Roman.ttf"
-    if not os.path.exists(font_path):
-        font_path = "/Library/Fonts/Times New Roman.ttf"
-        if not os.path.exists(font_path):
-             font_path = "/System/Library/Fonts/Times.ttc"
-    
-    # Fixed font size as requested ("do not do that" to dynamic)
     FIXED_FONT_SIZE = 32
-    try:
-        font = ImageFont.truetype(font_path, FIXED_FONT_SIZE)
-    except IOError:
-        font = ImageFont.load_default()
+    font = resolve_font(["Times New Roman", "Times", "LiberationSerif"], FIXED_FONT_SIZE)
     
     for item in lines_data:
         text = item['text']
