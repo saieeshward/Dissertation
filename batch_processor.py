@@ -7,8 +7,6 @@ def process_all_jsons(root_dir, output_dir):
     """
     Finds all JSON files in the root_dir (recursively) and runs layout_engine.py on them.
     """
-    # Output directory
-    output_dir = "batch_output"
     img_out_dir = os.path.join(output_dir, "images")
     txt_out_dir = os.path.join(output_dir, "text")
     
