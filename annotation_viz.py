@@ -2,6 +2,7 @@ import sys
 import os
 import argparse
 import base64
+import html as html_module
 from pathlib import Path
 from layout_engine import load_transcription, sort_lines_by_column
 
@@ -355,7 +356,7 @@ def generate_text_list(lines_data):
         <div class="text-line" data-id="{i}">
             <span class="line-num">{i+1}</span>
             <!-- Use P as default block, allow editing -->
-            <div class="line-content" contenteditable="true"><p>{line['text']}</p></div>
+            <div class="line-content" contenteditable="true"><p>{html_module.escape(line['text'])}</p></div>
         </div>
         '''
     return html
@@ -370,7 +371,7 @@ def generate_overlay_boxes(lines_data):
         html += f'''
         <div class="overlay-box" 
              style="left: {x}px; top: {y}px; width: {w}px; height: {h}px; font-size: {font_size}px; line-height: {h}px;"
-             contenteditable="true" data-id="{i}">{line['text']}</div>
+             contenteditable="true" data-id="{i}">{html_module.escape(line['text'])}</div>
         '''
     return html
 
