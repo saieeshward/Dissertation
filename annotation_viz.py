@@ -288,45 +288,55 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         setupRealTimeSync();
 
         // --- EXPORT XML ---
+        function escapeXml(str) {{
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }}
+
         function exportXML() {{
             const lines = document.querySelectorAll('.text-line');
-            let xmlContent = '<?xml version="1.0" encoding="UTF-8"?>\\n<PCGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15">\\n';
-            xmlContent += '  <Metadata>\\n';
-            xmlContent += '    <Creator>Annotation Interface</Creator>\\n';
-            xmlContent += '    <Created>' + new Date().toISOString() + '</Created>\\n';
-            xmlContent += '  </Metadata>\\n';
-            xmlContent += '  <Page imageFilename="{Path(image_path).name}" imageWidth="' + mainImage.naturalWidth + '" imageHeight="' + mainImage.naturalHeight + '">\\n';
-            
+            let xml = '<?xml version="1.0" encoding="UTF-8"?>\\n';
+            xml += '<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15"';
+            xml += ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
+            xml += ' xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15/pagecontent.xsd">\\n';
+            xml += '  <Metadata>\\n';
+            xml += '    <Creator>VRTI Annotation Interface</Creator>\\n';
+            xml += '    <Created>' + new Date().toISOString() + '</Created>\\n';
+            xml += '    <LastChange>' + new Date().toISOString() + '</LastChange>\\n';
+            xml += '  </Metadata>\\n';
+            xml += '  <Page imageFilename="{Path(image_path).name}" imageWidth="' + mainImage.naturalWidth + '" imageHeight="' + mainImage.naturalHeight + '">\\n';
+            xml += '    <TextRegion id="tr_1">\\n';
+
             lines.forEach((line, index) => {{
                 const id = line.dataset.id;
                 const contentDiv = line.querySelector('.line-content');
-                // Get innerHTML to enable rich text preservation if needed
-                // Standard PAGE XML uses just Unicode text. Rich text usually goes into attributes 
-                // or specific custom tags. Here we will save PLAIN TEXT to Unicode 
-                // and preserve HTML tags in a Custom attribute for future hydration.
-                
-                const plainText = contentDiv.innerText; 
-                const richText = contentDiv.innerHTML; // Contains <b>, <i> etc.
-                
+                const statusBadge = line.querySelector('.status-badge');
+                const status = statusBadge ? statusBadge.dataset.status : 'unreviewed';
+
+                const plainText = contentDiv.innerText;
+
                 const [x, y, w, h] = lineCoords[id];
                 const points = x + ',' + y + ' ' + (x+w) + ',' + y + ' ' + (x+w) + ',' + (y+h) + ' ' + x + ',' + (y+h);
-                
-                xmlContent += `    <TextLine id="l{{index}} custom="richText={{encodeURIComponent(richText)}}">\\n`;
-                xmlContent += `      <Coords points="{{points}}"/>\\n`;
-                xmlContent += `      <TextEquiv>\\n`;
-                xmlContent += `        <Unicode>{{plainText}}</Unicode>\\n`;
-                xmlContent += `      </TextEquiv>\\n`;
-                xmlContent += `    </TextLine>\\n`;
+
+                const customAttr = 'readingOrder {{index:' + index + ';}} correctionStatus {{value:' + status + ';}}';
+
+                xml += '      <TextLine id="l' + index + '" custom="' + escapeXml(customAttr) + '">\\n';
+                xml += '        <Coords points="' + points + '"/>\\n';
+                xml += '        <TextEquiv>\\n';
+                xml += '          <Unicode>' + escapeXml(plainText) + '</Unicode>\\n';
+                xml += '        </TextEquiv>\\n';
+                xml += '      </TextLine>\\n';
             }});
-            
-            xmlContent += '  </Page>\\n</PCGts>';
-            
+
+            xml += '    </TextRegion>\\n';
+            xml += '  </Page>\\n';
+            xml += '</PcGts>';
+
             // Trigger Download
-            const blob = new Blob([xmlContent], {{ type: 'text/xml' }});
+            const blob = new Blob([xml], {{ type: 'text/xml' }});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '{Path(image_path).stem}.xml'; // Use original logic name
+            a.download = '{Path(image_path).stem}.xml';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
