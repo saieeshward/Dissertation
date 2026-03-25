@@ -95,3 +95,6 @@ Points for meeting : 26-11-25
 - 
 
 
+
+
+python annotation_viz.py Two-Column-Print/transcript/DGZ_1800_7045_002.xml output/annotation_2col_page2.html --image-path Two-Column-Print/images/DGZ_1800_7045_002.jpg --columns 2

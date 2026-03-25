@@ -192,13 +192,15 @@ def load_transcription(input_path, image_path=None):
     
     return lines_data, canvas_size
 
-def sort_lines_by_column(lines_data):
+def sort_lines_by_column(lines_data, num_columns=None):
     """
     Sorts lines based on a column-aware reading order (Top-Down per Column, Left-to-Right).
-    Uses dynamic X-binning to detect columns.
     Hybrid Approach: Uses BBox for columns, Baseline (sort_y) for vertical order.
 
-    lines_data: List of dicts
+    Args:
+        lines_data: List of dicts with 'text', 'bbox', 'center_x', 'sort_y' etc.
+        num_columns: If provided, divide the page into this many equal-width columns.
+                     If None, auto-detect columns using gap analysis.
     """
     if not lines_data:
         return []
@@ -213,48 +215,77 @@ def sort_lines_by_column(lines_data):
              # Default fallback if sort_y wasn't calculated in load
              x, y, w, h = item['bbox']
              item['sort_y'] = y + h / 2
-        
-    # Filter lines to find column structure (ignore wide headers/footers AND empty text/noise)
-    # Lower threshold to 1000 to exclude headers like "BLIN GAZETTE" (width ~1400)
-    narrow_lines = [item for item in lines_data if item['bbox'][2] < 1000 and item['text'].strip()]
-    
-    if not narrow_lines:
-        narrow_lines = lines_data
 
-    # Sort narrow lines by center X to find gaps
-    sorted_by_x = sorted(narrow_lines, key=lambda i: i['center_x'])
-    
-    gap_threshold = 100 # Pixels.
-    split_points = []
-    
-    for i in range(1, len(sorted_by_x)):
-        prev = sorted_by_x[i-1]
-        curr = sorted_by_x[i]
+    # Determine page X extent from all lines
+    all_min_x = min(item['bbox'][0] for item in lines_data)
+    all_max_x = max(item['bbox'][0] + item['bbox'][2] for item in lines_data)
+    page_width = all_max_x - all_min_x
+
+    if num_columns and num_columns > 1:
+        # --- Explicit column count: divide into equal-width zones ---
+        col_width = page_width / num_columns
+        split_points = [all_min_x + col_width * (i + 1) for i in range(num_columns - 1)]
+    else:
+        # --- Auto-detect columns using improved gap analysis ---
+        # Filter noise: require text >= 3 chars AND width < 60% of page width
+        # (excludes full-width headers but keeps column-width lines)
+        max_narrow_width = page_width * 0.6
+        narrow_lines = [item for item in lines_data 
+                        if item['bbox'][2] < max_narrow_width and len(item['text'].strip()) >= 3]
         
-        diff = curr['center_x'] - prev['center_x']
-        if diff > gap_threshold:
-            # Found a gap, define a split point
-            split_point = (prev['center_x'] + curr['center_x']) / 2
-            split_points.append(split_point)
-            
-    # Validate split points: A true column split should not be crossed by many lines
-    # (Except headers/footers which are few)
-    valid_split_points = []
-    total_lines = len(lines_data)
-    
-    for split in split_points:
-        crossing_count = 0
-        for item in lines_data:
-            x, y, w, h = item['bbox']
-            if x < split < (x + w):
-                crossing_count += 1
+        if not narrow_lines:
+            narrow_lines = [item for item in lines_data if item['text'].strip()]
+        if not narrow_lines:
+            narrow_lines = lines_data
+
+        # Sort narrow lines by center X to find gaps
+        sorted_by_x = sorted(narrow_lines, key=lambda i: i['center_x'])
         
-        # If more than 25% of lines cross this point, it's likely not a column split
-        # (It's probably just a ragged edge in a single column layout)
-        if crossing_count < (total_lines * 0.25):
-            valid_split_points.append(split)
+        # Proportional gap threshold: 5% of page width (min 100px)
+        gap_threshold = max(100, page_width * 0.05)
+        split_points = []
+        
+        for i in range(1, len(sorted_by_x)):
+            prev = sorted_by_x[i-1]
+            curr = sorted_by_x[i]
             
-    split_points = valid_split_points
+            diff = curr['center_x'] - prev['center_x']
+            if diff > gap_threshold:
+                split_point = (prev['center_x'] + curr['center_x']) / 2
+                split_points.append(split_point)
+                
+        # Validate split points: count how many narrow lines are truly
+        # centered on the split (not just overlapping). A line "straddles"
+        # a split if its center_x is within 10% of page width from the split.
+        valid_split_points = []
+        narrow_count = len(narrow_lines)
+        straddle_zone = page_width * 0.10
+        
+        for split in split_points:
+            straddling = 0
+            for item in narrow_lines:
+                if abs(item['center_x'] - split) < straddle_zone:
+                    straddling += 1
+            
+            # If more than 25% of narrow lines are truly centered on the split,
+            # it's not a column boundary (it's within a column)
+            if narrow_count > 0 and straddling < (narrow_count * 0.25):
+                valid_split_points.append(split)
+                
+        split_points = valid_split_points
+        
+        # Merge nearby split points: if multiple splits are within 15% of page
+        # width of each other, merge them into one at their midpoint
+        if len(split_points) > 1:
+            merge_threshold = page_width * 0.15
+            merged = [split_points[0]]
+            for sp in split_points[1:]:
+                if sp - merged[-1] < merge_threshold:
+                    # Merge: replace last with average
+                    merged[-1] = (merged[-1] + sp) / 2
+                else:
+                    merged.append(sp)
+            split_points = merged
             
     # Bucket ALL lines into columns based on split points
     columns = [[] for _ in range(len(split_points) + 1)]
@@ -264,12 +295,12 @@ def sort_lines_by_column(lines_data):
         placed = False
         for i, split in enumerate(split_points):
             if cx < split:
-                item['column'] = i  # Track column assignment
+                item['column'] = i
                 columns[i].append(item)
                 placed = True
                 break
         if not placed:
-            item['column'] = len(split_points)  # Last column
+            item['column'] = len(split_points)
             columns[-1].append(item)
             
     # Sort each column by sort_y (Baseline Y) and assign reading order
@@ -385,6 +416,8 @@ def main():
     parser.add_argument("--image-path", help="Path to the source image for dimensions.", default=None)
     parser.add_argument("--show-boxes", action="store_true", 
                         help="Draw bounding boxes color-coded by column with reading order numbers.")
+    parser.add_argument("--columns", type=int, default=None,
+                        help="Number of columns in the document (auto-detect if not specified).")
     
     args = parser.parse_args()
     
@@ -394,7 +427,7 @@ def main():
     lines_data, canvas_size = load_transcription(args.input_json, args.image_path)
     
     # Apply column-aware sorting
-    lines_data = sort_lines_by_column(lines_data)
+    lines_data = sort_lines_by_column(lines_data, num_columns=args.columns)
     
     # If show_boxes is enabled and we have a source image, create input overlay
     if args.show_boxes:
