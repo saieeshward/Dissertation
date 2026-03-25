@@ -11,7 +11,7 @@ def image_to_base64(image_path):
     with open(image_path, "rb") as img_file:
         return base64.b64encode(img_file.read()).decode('utf-8')
 
-def generate_html(lines_data, image_path, output_path, title="Annotation Interface"):
+def generate_html(lines_data, image_path, output_path, title="Annotation Interface", column_info=None):
     """
     Generates an interactive HTML file with two modes:
     1. VIEW MODE: Side-by-Side (Image Left, Text Right)
@@ -23,9 +23,20 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
     img_ext = Path(image_path).suffix.replace('.', '')
     img_src = f"data:image/{img_ext};base64,{img_b64}"
     
-    # Calculate image dimensions logic (would need PIL, but simpler for now: let browser handle it)
-    # We'll use CSS to constrain width
-    
+    # Column detection info for the banner
+    if column_info is None:
+        column_info = {'num_columns': 1, 'auto_detected': True, 'split_points': [], 'page_min_x': 0, 'page_width': 1}
+
+    col_count = column_info['num_columns']
+    auto_detected = column_info['auto_detected']
+    detection_label = "auto-detected" if auto_detected else "set manually"
+
+    # Build column button HTML (1-4)
+    col_buttons = ""
+    for n in range(1, 5):
+        active = "active-col" if n == col_count else ""
+        col_buttons += f'<button class="col-btn {active}" onclick="reSort({n})">{n}</button> '
+
     html_content = f"""
 <!DOCTYPE html>
 <html lang="en">
@@ -77,6 +88,13 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         }}
 
         .view-mode #right-panel {{ flex: 1; overflow: auto; padding: 20px; }}
+
+        /* Column detection banner */
+        .col-banner {{ background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 0.9em; }}
+        .col-banner .label {{ color: #856404; }}
+        .col-btn {{ padding: 4px 10px !important; min-width: 32px; font-size: 0.85em !important; background: white !important; color: #333 !important; border: 1px solid #ccc !important; }}
+        .col-btn:hover {{ background: #e9ecef !important; }}
+        .col-btn.active-col {{ background: #007bff !important; color: white !important; border-color: #007bff !important; }}
         .text-line {{ margin-bottom: 8px; padding: 8px; border-bottom: 1px solid #eee; display: flex; gap: 10px; border-radius: 4px; transition: background 0.1s; }}
         /* .text-line:hover {{ background: #f0f8ff; }}  Moved to JS handling */
         .text-line.active-line {{ background: #e3f2fd; border-left: 4px solid #2196f3; }}
@@ -178,7 +196,13 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
 
         <!-- View Mode: Right Text -->
         <div id="right-panel">
+            <div class="col-banner">
+                <span class="label">{col_count} column{"s" if col_count != 1 else ""} ({detection_label}) &mdash; change:</span>
+                {col_buttons}
+            </div>
+            <div id="text-list">
             {generate_text_list(lines_data)}
+            </div>
         </div>
 
         <!-- Edit Mode: Overlay Container -->
@@ -205,6 +229,65 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         const lineCoords = {{
             {generate_js_coords(lines_data)}
         }};
+
+        // Sort data for client-side column re-sorting
+        const lineSortData = {{
+            {generate_js_sort_data(lines_data)}
+        }};
+
+        // --- CLIENT-SIDE COLUMN RE-SORT ---
+        function reSort(numCols) {{
+            // Compute page extent from all lines
+            let allMinX = Infinity, allMaxX = -Infinity;
+            const ids = Object.keys(lineCoords);
+            ids.forEach(id => {{
+                const [x, y, w, h] = lineCoords[id];
+                allMinX = Math.min(allMinX, x);
+                allMaxX = Math.max(allMaxX, x + w);
+            }});
+            const pageWidth = allMaxX - allMinX;
+
+            // Compute equal-width split points
+            const colWidth = pageWidth / numCols;
+            const splits = [];
+            for (let i = 1; i < numCols; i++) splits.push(allMinX + colWidth * i);
+
+            // Bucket each line into a column
+            const buckets = Array.from({{length: numCols}}, () => []);
+            ids.forEach(id => {{
+                const cx = lineSortData[id].cx;
+                let col = numCols - 1;
+                for (let i = 0; i < splits.length; i++) {{
+                    if (cx < splits[i]) {{ col = i; break; }}
+                }}
+                buckets[col].push(id);
+            }});
+
+            // Sort each bucket by sort_y, build final order
+            const newOrder = [];
+            buckets.forEach(bucket => {{
+                bucket.sort((a, b) => lineSortData[a].sy - lineSortData[b].sy);
+                newOrder.push(...bucket);
+            }});
+
+            // Reorder the DOM
+            const textList = document.getElementById('text-list');
+            newOrder.forEach((id, idx) => {{
+                const lineEl = textList.querySelector('[data-id="' + id + '"]');
+                if (lineEl) {{
+                    lineEl.querySelector('.line-num').textContent = idx + 1;
+                    textList.appendChild(lineEl);
+                }}
+            }});
+
+            // Update banner button active state
+            document.querySelectorAll('.col-btn').forEach(btn => btn.classList.remove('active-col'));
+            const clicked = document.querySelector('.col-btn:nth-child(' + (numCols + 1) + ')');
+            if (clicked) clicked.classList.add('active-col');
+            // Also update the label text
+            const label = document.querySelector('.col-banner .label');
+            if (label) label.innerHTML = numCols + ' column' + (numCols !== 1 ? 's' : '') + ' (set in browser) &mdash; change:';
+        }}
 
         rightPanel.addEventListener('mouseover', (e) => {{
             const line = e.target.closest('.text-line');
@@ -370,11 +453,19 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
     print(f"Annotation interface generated at: {output_path}")
 
 def generate_js_coords(lines_data):
-    # Generates a JS object string: '0': [10, 20, 100, 30], '1': ...
     js_parts = []
     for i, line in enumerate(lines_data):
         x, y, w, h = line['bbox']
         js_parts.append(f"'{i}': [{x}, {y}, {w}, {h}]")
+    return ",\n            ".join(js_parts)
+
+def generate_js_sort_data(lines_data):
+    """Generates JS object with center_x and sort_y per line for client-side re-sorting."""
+    js_parts = []
+    for i, line in enumerate(lines_data):
+        cx = line.get('center_x', line['bbox'][0] + line['bbox'][2] / 2)
+        sy = line.get('sort_y', line['bbox'][1] + line['bbox'][3] / 2)
+        js_parts.append(f"'{i}': {{cx: {cx}, sy: {sy}}}")
     return ",\n            ".join(js_parts)
 
 def generate_text_list(lines_data):
@@ -417,10 +508,10 @@ def main():
     lines_data, _ = load_transcription(args.input_file, args.image_path)
     
     # Sort first!
-    lines_data = sort_lines_by_column(lines_data, num_columns=args.columns)
-    
+    lines_data, column_info = sort_lines_by_column(lines_data, num_columns=args.columns)
+
     print(f"Generating interface for {len(lines_data)} lines...")
-    generate_html(lines_data, args.image_path, args.output_html, title=Path(args.input_file).name)
+    generate_html(lines_data, args.image_path, args.output_html, title=Path(args.input_file).name, column_info=column_info)
 
 if __name__ == "__main__":
     main()

@@ -356,8 +356,17 @@ def sort_lines_by_column(lines_data, num_columns=None):
             item['reading_order'] = reading_order
             reading_order += 1
         final_order.extend(col_sorted)
-        
-    return final_order
+
+    detected_columns = len(split_points) + 1
+    column_info = {
+        'num_columns': detected_columns,
+        'auto_detected': num_columns is None,
+        'split_points': split_points,
+        'page_min_x': all_min_x,
+        'page_width': page_width,
+    }
+
+    return final_order, column_info
 
 # Color palette for columns (up to 6 columns supported)
 COLUMN_COLORS = [
@@ -453,7 +462,7 @@ def main():
     lines_data, canvas_size = load_transcription(args.input_json, args.image_path)
     
     # Apply column-aware sorting
-    lines_data = sort_lines_by_column(lines_data, num_columns=args.columns)
+    lines_data, _column_info = sort_lines_by_column(lines_data, num_columns=args.columns)
     
     # If show_boxes is enabled and we have a source image, create input overlay
     if args.show_boxes:
