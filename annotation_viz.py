@@ -82,7 +82,13 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         .text-line.active-line {{ background: #e3f2fd; border-left: 4px solid #2196f3; }}
         
         .line-num {{ color: #888; font-size: 0.8em; min-width: 30px; user-select: none; padding-top: 4px; }}
-        
+
+        .status-badge {{ font-size: 0.7em; padding: 2px 8px; border-radius: 10px; cursor: pointer; user-select: none; white-space: nowrap; align-self: center; border: 1px solid transparent; }}
+        .status-badge[data-status="unreviewed"] {{ background: #e0e0e0; color: #666; }}
+        .status-badge[data-status="verified"] {{ background: #c8e6c9; color: #2e7d32; border-color: #a5d6a7; }}
+        .status-badge[data-status="corrected"] {{ background: #bbdefb; color: #1565c0; border-color: #90caf9; }}
+        .status-badge[data-status="uncertain"] {{ background: #ffe0b2; color: #e65100; border-color: #ffcc80; }}
+
         .line-content {{ flex: 1; font-family: 'Times New Roman', serif; font-size: 1.1em; outline: none; }}
         .line-content[contenteditable]:focus {{ background: #fffbe6; }}
 
@@ -256,7 +262,19 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
             }}
         }}
         
-        // --- SYNC CONTENT --- 
+        // --- CORRECTION STATUS ---
+        const STATUS_CYCLE = ['unreviewed', 'verified', 'corrected', 'uncertain'];
+        const STATUS_LABELS = {{'unreviewed': 'Unreviewed', 'verified': 'Verified', 'corrected': 'Corrected', 'uncertain': 'Uncertain'}};
+
+        function cycleStatus(badge) {{
+            const current = badge.dataset.status;
+            const nextIndex = (STATUS_CYCLE.indexOf(current) + 1) % STATUS_CYCLE.length;
+            const next = STATUS_CYCLE[nextIndex];
+            badge.dataset.status = next;
+            badge.textContent = STATUS_LABELS[next];
+        }}
+
+        // --- SYNC CONTENT ---
         function setupRealTimeSync() {{
             const textLines = document.querySelectorAll('.line-content');
             const overlayBoxes = document.querySelectorAll('.overlay-box');
@@ -360,16 +378,16 @@ def generate_js_coords(lines_data):
     return ",\n            ".join(js_parts)
 
 def generate_text_list(lines_data):
-    html = ""
+    result = ""
     for i, line in enumerate(lines_data):
-        html += f'''
+        result += f'''
         <div class="text-line" data-id="{i}">
             <span class="line-num">{i+1}</span>
-            <!-- Use P as default block, allow editing -->
+            <span class="status-badge" data-status="unreviewed" onclick="cycleStatus(this)">Unreviewed</span>
             <div class="line-content" contenteditable="true"><p>{html_module.escape(line['text'])}</p></div>
         </div>
         '''
-    return html
+    return result
 
 def generate_overlay_boxes(lines_data):
     html = ""
