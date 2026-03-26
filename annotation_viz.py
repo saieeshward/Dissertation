@@ -134,7 +134,7 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         .overlay-box {{
             position: absolute;
             background: rgba(255, 255, 255, 0.6);
-            border: 1px solid rgba(0, 0, 255, 0.3);
+            border: 2px solid rgba(0, 0, 255, 0.3);
             color: black;
             font-family: 'Times New Roman', serif;
             font-size: 14px;
@@ -145,7 +145,6 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         }}
         .overlay-box:hover {{
             background: rgba(255, 255, 255, 0.95);
-            border: 1px solid blue;
             z-index: 1000;
             overflow: visible;
             width: auto !important;
@@ -153,13 +152,28 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
         }}
         .overlay-box:focus {{
             background: white;
-            border: 2px solid green;
+            border-width: 3px;
             z-index: 1001;
             outline: none;
-            overflow: visible; 
+            overflow: visible;
             width: auto !important;
             white-space: normal;
         }}
+
+        /* Column colour coding */
+        .col-0 {{ border-color: rgba(65, 105, 225, 0.7); }}
+        .col-1 {{ border-color: rgba(34, 139, 34, 0.7); }}
+        .col-2 {{ border-color: rgba(220, 20, 60, 0.7); }}
+        .col-3 {{ border-color: rgba(255, 140, 0, 0.7); }}
+        .col-4 {{ border-color: rgba(148, 0, 211, 0.7); }}
+        .col-5 {{ border-color: rgba(0, 139, 139, 0.7); }}
+        /* View mode: left accent border on text lines */
+        .text-line.col-0 {{ border-left: 4px solid rgba(65, 105, 225, 0.5); }}
+        .text-line.col-1 {{ border-left: 4px solid rgba(34, 139, 34, 0.5); }}
+        .text-line.col-2 {{ border-left: 4px solid rgba(220, 20, 60, 0.5); }}
+        .text-line.col-3 {{ border-left: 4px solid rgba(255, 140, 0, 0.5); }}
+        .text-line.col-4 {{ border-left: 4px solid rgba(148, 0, 211, 0.5); }}
+        .text-line.col-5 {{ border-left: 4px solid rgba(0, 139, 139, 0.5); }}
 
     </style>
 </head>
@@ -252,8 +266,9 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
             const splits = [];
             for (let i = 1; i < numCols; i++) splits.push(allMinX + colWidth * i);
 
-            // Bucket each line into a column
+            // Bucket each line into a column, track assignment
             const buckets = Array.from({{length: numCols}}, () => []);
+            const colMap = {{}};
             ids.forEach(id => {{
                 const cx = lineSortData[id].cx;
                 let col = numCols - 1;
@@ -261,6 +276,7 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
                     if (cx < splits[i]) {{ col = i; break; }}
                 }}
                 buckets[col].push(id);
+                colMap[id] = col;
             }});
 
             // Sort each bucket by sort_y, build final order
@@ -270,13 +286,22 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
                 newOrder.push(...bucket);
             }});
 
-            // Reorder the DOM
+            // Reorder the DOM and update column classes
             const textList = document.getElementById('text-list');
             newOrder.forEach((id, idx) => {{
                 const lineEl = textList.querySelector('[data-id="' + id + '"]');
                 if (lineEl) {{
                     lineEl.querySelector('.line-num').textContent = idx + 1;
+                    // Update column class
+                    lineEl.className = lineEl.className.replace(/col-\\d+/g, '') + ' col-' + colMap[id];
+                    lineEl.dataset.column = colMap[id];
                     textList.appendChild(lineEl);
+                }}
+                // Update overlay box column class too
+                const overlayEl = document.querySelector('#overlay-container .overlay-box[data-id="' + id + '"]');
+                if (overlayEl) {{
+                    overlayEl.className = overlayEl.className.replace(/col-\\d+/g, '') + ' col-' + colMap[id];
+                    overlayEl.dataset.column = colMap[id];
                 }}
             }});
 
@@ -471,8 +496,9 @@ def generate_js_sort_data(lines_data):
 def generate_text_list(lines_data):
     result = ""
     for i, line in enumerate(lines_data):
+        col = line.get('column', 0)
         result += f'''
-        <div class="text-line" data-id="{i}">
+        <div class="text-line col-{col}" data-id="{i}" data-column="{col}">
             <span class="line-num">{i+1}</span>
             <span class="status-badge" data-status="unreviewed" onclick="cycleStatus(this)">Unreviewed</span>
             <div class="line-content" contenteditable="true"><p>{html_module.escape(line['text'])}</p></div>
@@ -481,18 +507,18 @@ def generate_text_list(lines_data):
     return result
 
 def generate_overlay_boxes(lines_data):
-    html = ""
+    result = ""
     for i, line in enumerate(lines_data):
         x, y, w, h = line['bbox']
-        # Font size approximation: 60% of box height
+        col = line.get('column', 0)
         font_size = max(10, int(h * 0.6))
-        
-        html += f'''
-        <div class="overlay-box" 
+
+        result += f'''
+        <div class="overlay-box col-{col}"
              style="left: {x}px; top: {y}px; width: {w}px; height: {h}px; font-size: {font_size}px; line-height: {h}px;"
-             contenteditable="true" data-id="{i}">{html_module.escape(line['text'])}</div>
+             contenteditable="true" data-id="{i}" data-column="{col}">{html_module.escape(line['text'])}</div>
         '''
-    return html
+    return result
 
 def main():
     parser = argparse.ArgumentParser(description="Generate HTML Annotation Interface")
