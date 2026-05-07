@@ -1,13 +1,8 @@
 __pycache__/
 *.pyc
 
-batch_output/
-One-Column-Handwritten/
-One-Column-Print/
+data/
 output/
-Three-Column-Print/
-Two-Column-Print/
-Two-Column-Print_new/
 
 .DS_Store
 meetingNotes.txt

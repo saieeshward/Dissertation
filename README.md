@@ -11,12 +11,25 @@ Historical documents — newspapers, ledgers, registers — are transcribed line
 3. **Visualises the layout** as a reconstructed image with colour-coded column boxes
 4. **Generates an interactive annotation interface** (HTML) for human correction and PAGE XML export
 
-## Dataset Structure
+## Repository Structure
+
+```
+.
+├── layout_engine.py       core library + CLI
+├── annotation_viz.py      HTML annotation interface generator
+├── batch_processor.py     batch runner
+├── data/                  datasets (gitignored)
+│   ├── One-Column-Handwritten/
+│   ├── One-Column-Print/
+│   ├── Two-Column-Print_new/
+│   └── Three-Column-Print/
+└── output/                generated images and text (gitignored)
+```
 
 Each dataset folder follows this layout:
 
 ```
-<DatasetName>/
+data/<DatasetName>/
   images/       original scans (.jpg)
   json/         Transkribus JSON transcriptions
   transcript/   Transkribus PAGE XML transcriptions
@@ -43,6 +56,12 @@ python layout_engine.py <input.json|xml> <output.png> \
   [--columns N] \
   [--show-boxes] \
   [--export-text output.txt]
+
+# Example
+python layout_engine.py \
+  data/Two-Column-Print_new/DGZ_1800_7045/transcript/DGZ_1800_7045_001.xml \
+  output/DGZ_1800_7045_001.png \
+  --show-boxes
 ```
 
 - `--columns N` — override auto-detection; divide page into N equal-width columns
@@ -57,6 +76,12 @@ Generates a self-contained HTML annotation interface embedding the scan image an
 python annotation_viz.py <input.json|xml> <output.html> \
   --image-path path/to/scan.jpg \
   [--columns N]
+
+# Example
+python annotation_viz.py \
+  data/Two-Column-Print_new/DGZ_1800_7045/transcript/DGZ_1800_7045_001.xml \
+  output/annotation.html \
+  --image-path data/Two-Column-Print_new/DGZ_1800_7045/images/DGZ_1800_7045_001.jpg
 ```
 
 The interface supports:
@@ -70,7 +95,10 @@ The interface supports:
 Runs `layout_engine` over all JSON and XML files under a directory:
 
 ```bash
-python batch_processor.py [--root .] [--output batch_output]
+python batch_processor.py [--root data] [--output output]
+
+# Example — process the two-column dataset
+python batch_processor.py --root data/Two-Column-Print_new --output output
 ```
 
 Outputs reconstructed images and plain-text reading order to `<output>/images/` and `<output>/text/`.
