@@ -12,496 +12,359 @@ def image_to_base64(image_path):
         return base64.b64encode(img_file.read()).decode('utf-8')
 
 def generate_html(lines_data, image_path, output_path, title="Annotation Interface", column_info=None):
-    """
-    Generates an interactive HTML file with two modes:
-    1. VIEW MODE: Side-by-Side (Image Left, Text Right)
-    2. EDIT MODE: Overlay (Translucent Text over Image)
-    """
-    
-    # Encode image to embed directly (single file portability)
     img_b64 = image_to_base64(image_path)
     img_ext = Path(image_path).suffix.replace('.', '')
     img_src = f"data:image/{img_ext};base64,{img_b64}"
-    
-    # Column detection info for the banner
+
     if column_info is None:
         column_info = {'num_columns': 1, 'auto_detected': True, 'split_points': [], 'page_min_x': 0, 'page_width': 1}
 
     col_count = column_info['num_columns']
-    auto_detected = column_info['auto_detected']
-    detection_label = "auto-detected" if auto_detected else "set manually"
+    detection_label = "auto-detected" if column_info['auto_detected'] else "set manually"
 
-    # Build column button HTML (1-4)
     col_buttons = ""
-    for n in range(1, 5):
+    for n in range(1, 6):
         active = "active-col" if n == col_count else ""
         col_buttons += f'<button class="col-btn {active}" onclick="reSort({n})">{n}</button> '
 
-    html_content = f"""
-<!DOCTYPE html>
+    html_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background: #f0f0f0; }}
-        header {{ display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }}
-        .header-top {{ display: flex; justify-content: space-between; align-items: center; width: 100%; }}
-        h1 {{ margin: 0; font-size: 1.5rem; }}
+        :root {{
+            --bg: #f4f4f5; --surface: #ffffff; --border: #e4e4e7;
+            --text: #18181b; --muted: #71717a;
+            --primary: #3b82f6; --primary-hover: #2563eb;
+            --success: #10b981; --success-bg: #d1fae5;
+            --warning: #f59e0b; --warning-bg: #fef3c7;
+            --info: #3b82f6; --info-bg: #dbeafe;
+            --unreviewed: #d4d4d8; --unreviewed-bg: #f4f4f5;
+            --col-0: #3b82f6; --col-1: #10b981; --col-2: #ef4444;
+            --col-3: #f59e0b; --col-4: #8b5cf6; --col-5: #06b6d4;
+        }}
+        * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+        body {{ font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }}
+        header {{ background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; z-index: 100; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }}
+        .header-top {{ display: flex; justify-content: space-between; align-items: center; }}
+        h1 {{ font-size: 1.25rem; font-weight: 600; }}
+        .controls-group {{ display: flex; gap: 12px; align-items: center; }}
+        .btn-tabs {{ display: flex; background: var(--bg); border-radius: 8px; padding: 4px; border: 1px solid var(--border); }}
+        .btn-tabs button {{ padding: 6px 16px; border: none; background: transparent; border-radius: 4px; font-size: 0.875rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: 0.2s; }}
+        .btn-tabs button.active {{ background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }}
+        .btn-primary {{ background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: 0.2s; }}
+        .btn-primary:hover {{ background: var(--primary-hover); }}
         
-        .controls {{ display: flex; gap: 10px; }}
-        button {{ padding: 8px 16px; cursor: pointer; border: none; border-radius: 4px; font-weight: bold; background: #007bff; color: white; transition: background 0.2s; }}
-        button:hover {{ background: #0056b3; }}
-        button.active {{ background: #004494; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }}
-        button.action-btn {{ background: #28a745; }}
-        button.action-btn:hover {{ background: #218838; }}
-
-        /* Formatting Toolbar */
-        .toolbar {{ display: flex; gap: 5px; padding: 5px; background: #e9ecef; border-radius: 4px; border: 1px solid #ced4da; }}
-        .toolbar button {{ background: white; color: black; border: 1px solid #ccc; padding: 4px 10px; font-weight: normal; }}
-        .toolbar button:hover {{ background: #f8f9fa; }}
-        .toolbar button.active-tool {{ background: #dee2e6; }}
-
-        /* Main Container */
-        #workspace {{ 
-            display: flex; 
-            height: 80vh; 
-            background: white; 
-            border: 1px solid #ccc; 
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
-            overflow: hidden; 
-        }}
-
-        /* --- VIEW MODE (Side-by-Side) --- */
-        .view-mode #left-panel {{ flex: 1; overflow: auto; border-right: 1px solid #ddd; padding: 10px; background: #333; text-align: center; position: relative; }}
-        .view-mode #left-panel img {{ max-width: 100%; height: auto; display: block; margin: 0 auto; }}
+        .toolbar-row {{ display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }}
+        .toolbar {{ display: flex; gap: 4px; padding: 4px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }}
+        .toolbar button {{ background: transparent; border: none; padding: 6px 12px; font-size: 0.875rem; font-weight: 600; cursor: pointer; border-radius: 4px; color: var(--text); }}
+        .toolbar button:hover {{ background: var(--border); }}
+        .toolbar .sep {{ width: 1px; background: var(--border); height: 20px; margin: 0 4px; }}
+        .toolbar-tip {{ font-size: 0.8rem; color: var(--muted); }}
         
-        /* Highlight Box on Image (View Mode) */
-        .highlight-box {{
-            position: absolute;
-            border: 2px solid red;
-            background-color: rgba(255, 0, 0, 0.2);
-            pointer-events: none; /* Let clicks pass through */
-            z-index: 10;
-            display: none;
-        }}
+        .col-banner {{ display: flex; align-items: center; gap: 12px; font-size: 0.875rem; background: var(--info-bg); padding: 6px 12px; border-radius: 8px; border: 1px solid #bfdbfe; }}
+        .col-banner .label {{ font-weight: 500; color: #1e3a8a; }}
+        .col-btn {{ width: 28px; height: 28px; border: 1px solid #93c5fd; background: white; color: #1e40af; border-radius: 4px; cursor: pointer; font-weight: 600; transition: 0.2s; }}
+        .col-btn:hover {{ background: #eff6ff; }}
+        .col-btn.active-col {{ background: var(--primary); color: white; border-color: var(--primary); }}
 
-        .view-mode #right-panel {{ flex: 1; overflow: auto; padding: 20px; }}
-
-        /* Column detection banner */
-        .col-banner {{ background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 0.9em; }}
-        .col-banner .label {{ color: #856404; }}
-        .col-btn {{ padding: 4px 10px !important; min-width: 32px; font-size: 0.85em !important; background: white !important; color: #333 !important; border: 1px solid #ccc !important; }}
-        .col-btn:hover {{ background: #e9ecef !important; }}
-        .col-btn.active-col {{ background: #007bff !important; color: white !important; border-color: #007bff !important; }}
-        .text-line {{ margin-bottom: 8px; padding: 8px; border-bottom: 1px solid #eee; display: flex; gap: 10px; border-radius: 4px; transition: background 0.1s; }}
-        /* .text-line:hover {{ background: #f0f8ff; }}  Moved to JS handling */
-        .text-line.active-line {{ background: #e3f2fd; border-left: 4px solid #2196f3; }}
+        #workspace {{ flex: 1; display: flex; overflow: hidden; background: var(--bg); padding: 16px; gap: 16px; }}
+        .panel {{ background: var(--surface); border-radius: 12px; border: 1px solid var(--border); overflow: auto; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }}
         
-        .line-num {{ color: #888; font-size: 0.8em; min-width: 30px; user-select: none; padding-top: 4px; }}
-
-        .status-badge {{ font-size: 0.7em; padding: 2px 8px; border-radius: 10px; cursor: pointer; user-select: none; white-space: nowrap; align-self: center; border: 1px solid transparent; }}
-        .status-badge[data-status="unreviewed"] {{ background: #e0e0e0; color: #666; }}
-        .status-badge[data-status="verified"] {{ background: #c8e6c9; color: #2e7d32; border-color: #a5d6a7; }}
-        .status-badge[data-status="corrected"] {{ background: #bbdefb; color: #1565c0; border-color: #90caf9; }}
-        .status-badge[data-status="uncertain"] {{ background: #ffe0b2; color: #e65100; border-color: #ffcc80; }}
-
-        .line-content {{ flex: 1; font-family: 'Times New Roman', serif; font-size: 1.1em; outline: none; }}
-        .line-content[contenteditable]:focus {{ background: #fffbe6; }}
-
-        /* Typography Styles for Content */
-        h1 {{ font-size: 1.8em; font-weight: bold; margin: 0; }}
-        h2 {{ font-size: 1.4em; font-weight: bold; margin: 0; }}
-        p {{ margin: 0; }}
-        b {{ font-weight: bold; }}
-        i {{ font-style: italic; }}
-        u {{ text-decoration: underline; }}
-
-        /* --- EDIT MODE (Overlay) --- */
-        .edit-mode #workspace {{ display: block; position: relative; overflow: auto; }}
-        .edit-mode #left-panel {{ display: none; }}
-        .edit-mode #right-panel {{ display: none; }}
+        /* Modals / Views */
+        .view-mode #left-panel, .view-mode #right-panel {{ display: block; flex: 1; }}
+        .view-mode #overlay-container {{ display: none; }}
+        .edit-mode #left-panel, .edit-mode #right-panel {{ display: none; }}
+        .edit-mode #overlay-container {{ display: block; width: 100%; height: 100%; position: relative; text-align: center; }}
         
-        #overlay-container {{ 
-            display: none; 
-            position: relative; 
-            margin: 0 auto;
-        }}
-        .edit-mode #overlay-container {{ display: block; }}
-        .overlay-img {{ display: block; max-width: none; }} 
+        .image-container {{ position: relative; display: inline-block; line-height: 0; margin: 16px; overflow: hidden; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }}
+        .image-container img {{ max-width: 100%; height: auto; display: block; }}
         
-        .overlay-box {{
-            position: absolute;
-            background: rgba(255, 255, 255, 0.6);
-            border: 2px solid rgba(0, 0, 255, 0.3);
-            color: black;
-            font-family: 'Times New Roman', serif;
-            font-size: 14px;
-            white-space: nowrap;
-            overflow: hidden;
-            cursor: text;
-            padding: 0 4px;
-        }}
-        .overlay-box:hover {{
-            background: rgba(255, 255, 255, 0.95);
-            z-index: 1000;
-            overflow: visible;
-            width: auto !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }}
-        .overlay-box:focus {{
-            background: white;
-            border-width: 3px;
-            z-index: 1001;
-            outline: none;
-            overflow: visible;
-            width: auto !important;
-            white-space: normal;
-        }}
+        .highlight-box {{ position: absolute; background: rgba(59,130,246,0.2); border: 2px solid var(--primary); border-radius: 4px; pointer-events: none; display: none; z-index: 10; transition: all 0.15s ease; }}
 
-        /* Column colour coding */
-        .col-0 {{ border-color: rgba(65, 105, 225, 0.7); }}
-        .col-1 {{ border-color: rgba(34, 139, 34, 0.7); }}
-        .col-2 {{ border-color: rgba(220, 20, 60, 0.7); }}
-        .col-3 {{ border-color: rgba(255, 140, 0, 0.7); }}
-        .col-4 {{ border-color: rgba(148, 0, 211, 0.7); }}
-        .col-5 {{ border-color: rgba(0, 139, 139, 0.7); }}
-        /* View mode: left accent border on text lines */
-        .text-line.col-0 {{ border-left: 4px solid rgba(65, 105, 225, 0.5); }}
-        .text-line.col-1 {{ border-left: 4px solid rgba(34, 139, 34, 0.5); }}
-        .text-line.col-2 {{ border-left: 4px solid rgba(220, 20, 60, 0.5); }}
-        .text-line.col-3 {{ border-left: 4px solid rgba(255, 140, 0, 0.5); }}
-        .text-line.col-4 {{ border-left: 4px solid rgba(148, 0, 211, 0.5); }}
-        .text-line.col-5 {{ border-left: 4px solid rgba(0, 139, 139, 0.5); }}
+        #right-panel {{ padding: 16px; scroll-behavior: smooth; }}
+        .text-line {{ display: flex; gap: 16px; padding: 12px 16px; margin-bottom: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; border-left-width: 6px; transition: 0.2s; }}
+        .text-line:hover {{ box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-color: #d4d4d8; transform: translateY(-1px); }}
+        .text-line.active-line {{ background: #f0fdfa; border-color: var(--success) !important; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }}
+        
+        .line-meta {{ display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 90px; flex-shrink: 0; }}
+        .line-num {{ font-size: 0.75rem; font-weight: 600; color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 12px; }}
+        
+        .line-content {{ flex: 1; font-family: 'Times New Roman', serif; font-size: 1.125rem; line-height: 1.5; outline: none; }}
+        .line-content[contenteditable]:focus {{ background: #fefce8; padding: 4px 8px; margin: -4px -8px; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }}
 
+        .status-badge {{ font-size: 0.7rem; font-weight: 600; padding: 4px 8px; border-radius: 12px; cursor: pointer; user-select: none; text-transform: uppercase; border: 1px solid transparent; transition: filter 0.2s; }}
+        .status-badge:hover {{ filter: brightness(0.95); }}
+        [data-status="unreviewed"] {{ background: var(--unreviewed-bg); color: var(--muted); border-color: var(--unreviewed); }}
+        [data-status="verified"] {{ background: var(--success-bg); color: var(--success); border-color: #a7f3d0; }}
+        [data-status="corrected"] {{ background: var(--info-bg); color: var(--info); border-color: #bfdbfe; }}
+        [data-status="uncertain"] {{ background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }}
+
+        #overlay-wrapper {{ position: relative; display: inline-block; line-height: 0; margin: 16px auto; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-radius: 8px; }}
+        .overlay-box {{ position: absolute; background: rgba(255,255,255,0.85); backdrop-filter: blur(4px); border: 2px solid transparent; border-radius: 4px; color: #000; font-family: 'Times New Roman', serif; white-space: nowrap; overflow: hidden; cursor: text; padding: 0 6px; box-sizing: border-box; display: flex; align-items: center; transition: 0.2s; }}
+        .overlay-box:hover {{ background: rgba(255,255,255,0.98); z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.1); overflow: visible; }}
+        .overlay-box:focus-within {{ background: #fff; z-index: 51; box-shadow: 0 10px 15px rgba(0,0,0,0.1); overflow: visible; white-space: normal; }}
+        .overlay-text {{ outline: none; width: 100%; }}
+        
+        .overlay-order {{ position: absolute; top: -10px; left: -10px; width: 22px; height: 22px; border-radius: 50%; font-size: 0.75rem; font-weight: 600; color: white; display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }}
+        .overlay-status {{ position: absolute; top: -8px; right: -8px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid white; cursor: pointer; z-index: 3; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 0.2s; }}
+        .overlay-status:hover {{ transform: scale(1.2); }}
+
+        [data-status="unreviewed"].overlay-status {{ background: var(--muted); }}
+        [data-status="verified"].overlay-status {{ background: var(--success); }}
+        [data-status="corrected"].overlay-status {{ background: var(--info); }}
+        [data-status="uncertain"].overlay-status {{ background: var(--warning); }}
+
+        .col-0 {{ border-color: var(--col-0); }} .text-line.col-0 {{ border-left-color: var(--col-0); }} .order-col-0 {{ background: var(--col-0); }}
+        .col-1 {{ border-color: var(--col-1); }} .text-line.col-1 {{ border-left-color: var(--col-1); }} .order-col-1 {{ background: var(--col-1); }}
+        .col-2 {{ border-color: var(--col-2); }} .text-line.col-2 {{ border-left-color: var(--col-2); }} .order-col-2 {{ background: var(--col-2); }}
+        .col-3 {{ border-color: var(--col-3); }} .text-line.col-3 {{ border-left-color: var(--col-3); }} .order-col-3 {{ background: var(--col-3); }}
+        .col-4 {{ border-color: var(--col-4); }} .text-line.col-4 {{ border-left-color: var(--col-4); }} .order-col-4 {{ background: var(--col-4); }}
+        .col-5 {{ border-color: var(--col-5); }} .text-line.col-5 {{ border-left-color: var(--col-5); }} .order-col-5 {{ background: var(--col-5); }}
     </style>
 </head>
 <body class="view-mode">
-
     <header>
         <div class="header-top">
-            <h1>Annotation Interface: {title}</h1>
-            <div class="controls">
-                <button id="btn-view" onclick="setMode('view')" class="active">View & Edit (Side-by-Side)</button>
-                <button id="btn-edit" onclick="setMode('edit')">Overlay Mode</button>
-                <button onclick="exportXML()" class="action-btn">Download XML</button>
+            <h1>{title}</h1>
+            <div class="controls-group">
+                <div class="btn-tabs">
+                    <button id="btn-view" onclick="setMode('view')" class="active">Side-by-Side</button>
+                    <button id="btn-edit" onclick="setMode('edit')">Overlay</button>
+                </div>
+                <button onclick="exportXML()" class="btn-primary">Export PAGE XML</button>
             </div>
         </div>
-        <div class="toolbar">
-            <button onclick="format('bold')" title="Bold"><b>B</b></button>
-            <button onclick="format('italic')" title="Italic"><i>I</i></button>
-            <button onclick="format('underline')" title="Underline"><u>U</u></button>
-            <span style="border-left: 1px solid #ccc; margin: 0 5px;"></span>
-            <button onclick="format('formatBlock', 'H1')">H1</button>
-            <button onclick="format('formatBlock', 'H2')">H2</button>
-            <button onclick="format('formatBlock', 'P')">Normal</button>
-            <span style="border-left: 1px solid #ccc; margin: 0 5px;"></span>
-            <span style="font-size: 0.9em; color: #666; padding-top: 5px;">Tip: Select text to highlight on image</span>
+        <div class="toolbar-row">
+            <div class="toolbar">
+                <button onclick="format('bold')" title="Bold"><b>B</b></button>
+                <button onclick="format('italic')" title="Italic"><i>I</i></button>
+                <button onclick="format('underline')" title="Underline"><u>U</u></button>
+                <span class="sep"></span>
+                <button onclick="format('formatBlock', 'H1')">H1</button>
+                <button onclick="format('formatBlock', 'H2')">H2</button>
+                <button onclick="format('formatBlock', 'P')">P</button>
+                <span class="sep"></span>
+                <button class="toolbar-tip" disabled>Tip: Hover a line to highlight it on the image</button>
+            </div>
+            <div class="col-banner">
+                <span class="label" id="col-label">{col_count} columns ({detection_label}) &mdash; changes:</span>
+                <div>{col_buttons}</div>
+            </div>
         </div>
     </header>
 
     <div id="workspace">
         <!-- View Mode: Left Image -->
-        <div id="left-panel">
-            <div id="highlight-rect" class="highlight-box"></div>
-            <img id="main-image" src="{img_src}" alt="Document Scan">
+        <div id="left-panel" class="panel">
+            <div class="image-container">
+                <div id="highlight-rect" class="highlight-box"></div>
+                <img id="main-image" src="{img_src}" alt="Scan">
+            </div>
         </div>
-
+        
         <!-- View Mode: Right Text -->
-        <div id="right-panel">
-            <div class="col-banner">
-                <span class="label">{col_count} column{"s" if col_count != 1 else ""} ({detection_label}) &mdash; change:</span>
-                {col_buttons}
-            </div>
+        <div id="right-panel" class="panel">
             <div id="text-list">
-            {generate_text_list(lines_data)}
+                {generate_text_list(lines_data)}
             </div>
         </div>
-
+        
         <!-- Edit Mode: Overlay Container -->
-        <div id="overlay-container">
-            <img src="{img_src}" class="overlay-img">
-            {generate_overlay_boxes(lines_data)}
+        <div id="overlay-container" class="panel">
+            <div id="overlay-wrapper">
+                <img src="{img_src}" class="overlay-img" id="overlay-image">
+                <div id="overlay-boxes">
+                    {generate_overlay_boxes(lines_data)}
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // --- MODE SWITCHING ---
+        const STATUS_CYCLE = ['unreviewed', 'verified', 'corrected', 'uncertain'];
+        const STATUS_LABELS = {{'unreviewed': 'Unreviewed', 'verified': 'Verified', 'corrected': 'Corrected', 'uncertain': 'Uncertain'}};
+        const lineCoords = {{ {generate_js_coords(lines_data)} }};
+        const lineSortData = {{ {generate_js_sort_data(lines_data)} }};
+
         function setMode(mode) {{
             document.body.className = mode + '-mode';
             document.getElementById('btn-view').className = mode === 'view' ? 'active' : '';
             document.getElementById('btn-edit').className = mode === 'edit' ? 'active' : '';
+            if (mode === 'edit') scaleOverlayBoxes();
         }}
 
-        // --- INTERACTION: Highlight Sync (Side-by-Side) ---
         const rightPanel = document.getElementById('right-panel');
         const highlightRect = document.getElementById('highlight-rect');
         const mainImage = document.getElementById('main-image');
-        
-        // Map line IDs to BBox coordinates (injected from Python)
-        const lineCoords = {{
-            {generate_js_coords(lines_data)}
-        }};
 
-        // Sort data for client-side column re-sorting
-        const lineSortData = {{
-            {generate_js_sort_data(lines_data)}
-        }};
-
-        // --- CLIENT-SIDE COLUMN RE-SORT ---
-        function reSort(numCols) {{
-            // Compute page extent from all lines
-            let allMinX = Infinity, allMaxX = -Infinity;
-            const ids = Object.keys(lineCoords);
-            ids.forEach(id => {{
-                const [x, y, w, h] = lineCoords[id];
-                allMinX = Math.min(allMinX, x);
-                allMaxX = Math.max(allMaxX, x + w);
-            }});
-            const pageWidth = allMaxX - allMinX;
-
-            // Compute equal-width split points
-            const colWidth = pageWidth / numCols;
-            const splits = [];
-            for (let i = 1; i < numCols; i++) splits.push(allMinX + colWidth * i);
-
-            // Bucket each line into a column, track assignment
-            const buckets = Array.from({{length: numCols}}, () => []);
-            const colMap = {{}};
-            ids.forEach(id => {{
-                const cx = lineSortData[id].cx;
-                let col = numCols - 1;
-                for (let i = 0; i < splits.length; i++) {{
-                    if (cx < splits[i]) {{ col = i; break; }}
-                }}
-                buckets[col].push(id);
-                colMap[id] = col;
-            }});
-
-            // Sort each bucket by sort_y, build final order
-            const newOrder = [];
-            buckets.forEach(bucket => {{
-                bucket.sort((a, b) => lineSortData[a].sy - lineSortData[b].sy);
-                newOrder.push(...bucket);
-            }});
-
-            // Reorder the DOM and update column classes
-            const textList = document.getElementById('text-list');
-            newOrder.forEach((id, idx) => {{
-                const lineEl = textList.querySelector('[data-id="' + id + '"]');
-                if (lineEl) {{
-                    lineEl.querySelector('.line-num').textContent = idx + 1;
-                    // Update column class
-                    lineEl.className = lineEl.className.replace(/col-\\d+/g, '') + ' col-' + colMap[id];
-                    lineEl.dataset.column = colMap[id];
-                    textList.appendChild(lineEl);
-                }}
-                // Update overlay box column class too
-                const overlayEl = document.querySelector('#overlay-container .overlay-box[data-id="' + id + '"]');
-                if (overlayEl) {{
-                    overlayEl.className = overlayEl.className.replace(/col-\\d+/g, '') + ' col-' + colMap[id];
-                    overlayEl.dataset.column = colMap[id];
-                }}
-            }});
-
-            // Update banner button active state
-            document.querySelectorAll('.col-btn').forEach(btn => btn.classList.remove('active-col'));
-            const clicked = document.querySelector('.col-btn:nth-child(' + (numCols + 1) + ')');
-            if (clicked) clicked.classList.add('active-col');
-            // Also update the label text
-            const label = document.querySelector('.col-banner .label');
-            if (label) label.innerHTML = numCols + ' column' + (numCols !== 1 ? 's' : '') + ' (set in browser) &mdash; change:';
-        }}
-
-        rightPanel.addEventListener('mouseover', (e) => {{
+        rightPanel.addEventListener('mouseover', e => {{
             const line = e.target.closest('.text-line');
             if (line) {{
-                const id = line.dataset.id;
-                showHighlight(id);
-                // Also highlight active line in list
+                showHighlight(line.dataset.id);
                 document.querySelectorAll('.text-line').forEach(l => l.classList.remove('active-line'));
                 line.classList.add('active-line');
             }}
         }});
-        
-        rightPanel.addEventListener('click', (e) => {{
-             // Keep highlight on click (useful for editing)
-             const line = e.target.closest('.text-line');
-             if(line) {{
-                 const id = line.dataset.id;
-                 showHighlight(id);
-             }}
-        }});
-
-        function showHighlight(id) {{
-            if (!lineCoords[id]) return;
-            const [x, y, w, h] = lineCoords[id];
-            
-            // We need to account for image scaling if displayed smaller than natural size
-            // But here we set img max-width: 100%. We need natural vs display ratio.
-            const naturalW = mainImage.naturalWidth;
-            const displayW = mainImage.clientWidth;
-            const ratio = displayW / naturalW;
-            
-            // If image hasn't loaded yet, ratio might be 0/Nan
-            if (!ratio) return; 
-
-            highlightRect.style.display = 'block';
-            highlightRect.style.left = (x * ratio) + 'px';
-            highlightRect.style.top = (y * ratio) + 'px';
-            highlightRect.style.width = (w * ratio) + 'px';
-            highlightRect.style.height = (h * ratio) + 'px';
-        }}
-        
-        // Hide highlight when leaving panel
         rightPanel.addEventListener('mouseleave', () => {{
             highlightRect.style.display = 'none';
             document.querySelectorAll('.text-line').forEach(l => l.classList.remove('active-line'));
         }});
 
-        // --- RICH TEXT FORMATTING ---
-        function format(command, value=null) {{
-            document.execCommand(command, false, value);
-            // Re-focus the editor to keep typing
-            const sel = window.getSelection();
-            if (sel.rangeCount > 0) {{
-                sel.getRangeAt(0).commonAncestorContainer.parentNode.focus();
-            }}
-        }}
-        
-        // --- CORRECTION STATUS ---
-        const STATUS_CYCLE = ['unreviewed', 'verified', 'corrected', 'uncertain'];
-        const STATUS_LABELS = {{'unreviewed': 'Unreviewed', 'verified': 'Verified', 'corrected': 'Corrected', 'uncertain': 'Uncertain'}};
-
-        function cycleStatus(badge) {{
-            const current = badge.dataset.status;
-            const nextIndex = (STATUS_CYCLE.indexOf(current) + 1) % STATUS_CYCLE.length;
-            const next = STATUS_CYCLE[nextIndex];
-            badge.dataset.status = next;
-            badge.textContent = STATUS_LABELS[next];
+        function showHighlight(id) {{
+            if (!lineCoords[id] || !mainImage.naturalWidth) return;
+            const [x, y, w, h] = lineCoords[id];
+            const ratio = mainImage.clientWidth / mainImage.naturalWidth;
+            highlightRect.style.display = 'block';
+            highlightRect.style.left = (x * ratio) + 'px';
+            highlightRect.style.top = (y * ratio) + 'px';
+            highlightRect.style.width = (w * ratio) + 'px';
+            highlightRect.style.height = (h * ratio) + 'px';
+            
+            // Auto scroll left panel to keep highlight in view
+            const leftPanel = document.getElementById('left-panel');
+            const targetY = (y * ratio) - (leftPanel.clientHeight / 2) + (h * ratio / 2);
+            leftPanel.scrollTo({{ top: Math.max(0, targetY + 16), behavior: 'smooth' }});
         }}
 
-        // --- SYNC CONTENT ---
-        function setupRealTimeSync() {{
-            const textLines = document.querySelectorAll('.line-content');
-            const overlayBoxes = document.querySelectorAll('.overlay-box');
-            
-            // Map for fast lookup
-            const textMap = {{}};
-            const boxMap = {{}};
-            
-            textLines.forEach(el => {{
+        function scaleOverlayBoxes() {{
+            const overlayImg = document.getElementById('overlay-image');
+            const overlayBoxes = document.getElementById('overlay-boxes');
+            if (!overlayImg.naturalWidth) return;
+            const ratio = overlayImg.clientWidth / overlayImg.naturalWidth;
+            overlayBoxes.style.transform = `scale(${{ratio}})`;
+            overlayBoxes.style.transformOrigin = 'top left';
+            overlayBoxes.style.position = 'absolute';
+            overlayBoxes.style.top = '0';
+            overlayBoxes.style.left = '0';
+            overlayBoxes.style.width = `${{overlayImg.naturalWidth}}px`;
+            overlayBoxes.style.height = `${{overlayImg.naturalHeight}}px`;
+        }}
+        window.addEventListener('resize', () => {{ if(document.body.className === 'edit-mode') scaleOverlayBoxes(); }});
+        window.addEventListener('load', scaleOverlayBoxes);
+
+        function format(command, value) {{
+            document.execCommand(command, false, value || null);
+        }}
+
+        function setStatus(id, newStatus) {{
+            const viewBadge = document.querySelector(`.text-line[data-id="${{id}}"] .status-badge`);
+            if (viewBadge) {{ viewBadge.dataset.status = newStatus; viewBadge.textContent = STATUS_LABELS[newStatus]; }}
+            const dot = document.querySelector(`.overlay-box[data-id="${{id}}"] .overlay-status`);
+            if (dot) dot.dataset.status = newStatus;
+        }}
+
+        function cycleStatus(id) {{
+            const viewBadge = document.querySelector(`.text-line[data-id="${{id}}"] .status-badge`);
+            if (!viewBadge) return;
+            const nextIdx = (STATUS_CYCLE.indexOf(viewBadge.dataset.status) + 1) % STATUS_CYCLE.length;
+            setStatus(id, STATUS_CYCLE[nextIdx]);
+        }}
+
+        function setupSync() {{
+            document.querySelectorAll('.line-content').forEach(el => {{
                 const id = el.closest('.text-line').dataset.id;
-                textMap[id] = el;
-                
                 el.addEventListener('input', () => {{
-                    if (boxMap[id]) boxMap[id].innerHTML = el.innerHTML;
+                    const box = document.querySelector(`.overlay-box[data-id="${{id}}"] .overlay-text`);
+                    if (box && box.innerHTML !== el.innerHTML) box.innerHTML = el.innerHTML;
                 }});
             }});
+            document.querySelectorAll('.overlay-text').forEach(el => {{
+                const id = el.closest('.overlay-box').dataset.id;
+                el.addEventListener('input', () => {{
+                    const view = document.querySelector(`.text-line[data-id="${{id}}"] .line-content`);
+                    if (view && view.innerHTML !== el.innerHTML) view.innerHTML = el.innerHTML;
+                }});
+            }});
+        }}
+        setupSync();
+
+        function reSort(numCols) {{
+            let allMinX = Infinity, allMaxX = -Infinity;
+            const ids = Object.keys(lineCoords);
+            if (ids.length === 0) return;
+            ids.forEach(id => {{ const [x, y, w] = lineCoords[id]; allMinX = Math.min(allMinX, x); allMaxX = Math.max(allMaxX, x + w); }});
+            const splits = [];
+            for (let i = 1; i < numCols; i++) splits.push(allMinX + ((allMaxX - allMinX) / numCols) * i);
+            const buckets = Array.from({{length: numCols}}, () => []);
+            const colMap = {{}};
+            ids.forEach(id => {{
+                let col = numCols - 1;
+                for (let i = 0; i < splits.length; i++) if (lineSortData[id].cx < splits[i]) {{ col = i; break; }}
+                buckets[col].push(id); colMap[id] = col;
+            }});
+            const newOrder = [];
+            buckets.forEach(bucket => {{ bucket.sort((a, b) => lineSortData[a].sy - lineSortData[b].sy); newOrder.push(...bucket); }});
             
-            overlayBoxes.forEach(el => {{
-                const id = el.dataset.id;
-                boxMap[id] = el;
-                
-                el.addEventListener('input', () => {{
-                    if (textMap[id]) textMap[id].innerHTML = el.innerHTML;
-                }});
+            const textList = document.getElementById('text-list');
+            newOrder.forEach((id, idx) => {{
+                const lineEl = textList.querySelector(`.text-line[data-id="${{id}}"]`);
+                if (lineEl) {{
+                    lineEl.querySelector('.line-num').textContent = idx + 1;
+                    lineEl.className = `text-line col-${{colMap[id]}}`;
+                    textList.appendChild(lineEl);
+                }}
+                const box = document.querySelector(`.overlay-box[data-id="${{id}}"]`);
+                if (box) {{
+                    box.className = `overlay-box col-${{colMap[id]}}`;
+                    const badge = box.querySelector('.overlay-order');
+                    if (badge) {{ badge.textContent = idx + 1; badge.className = `overlay-order order-col-${{colMap[id]}}`; }}
+                }}
             }});
-        }}
-        
-        // Initialize Sync
-        setupRealTimeSync();
-
-        // --- EXPORT XML ---
-        function escapeXml(str) {{
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            document.querySelectorAll('.col-btn').forEach(btn => btn.classList.remove('active-col'));
+            const allBtns = document.querySelectorAll('.col-btn');
+            if (allBtns[numCols - 1]) allBtns[numCols - 1].classList.add('active-col');
         }}
 
+        function escapeXml(str) {{ return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }}
         function exportXML() {{
-            const lines = document.querySelectorAll('.text-line');
-            let xml = '<?xml version="1.0" encoding="UTF-8"?>\\n';
-            xml += '<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15"';
-            xml += ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
-            xml += ' xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15/pagecontent.xsd">\\n';
-            xml += '  <Metadata>\\n';
-            xml += '    <Creator>VRTI Annotation Interface</Creator>\\n';
-            xml += '    <Created>' + new Date().toISOString() + '</Created>\\n';
-            xml += '    <LastChange>' + new Date().toISOString() + '</LastChange>\\n';
-            xml += '  </Metadata>\\n';
-            xml += '  <Page imageFilename="{Path(image_path).name}" imageWidth="' + mainImage.naturalWidth + '" imageHeight="' + mainImage.naturalHeight + '">\\n';
-            xml += '    <TextRegion id="tr_1">\\n';
-
-            lines.forEach((line, index) => {{
+            let xml = '<?xml version="1.0" encoding="UTF-8"?>\\n<PcGts><Metadata><Creator>VRTI</Creator></Metadata>\\n';
+            xml += `<Page imageFilename="{Path(image_path).name}" imageWidth="${{mainImage.naturalWidth}}" imageHeight="${{mainImage.naturalHeight}}">\\n<TextRegion id="tr_1">\\n`;
+            document.querySelectorAll('#text-list .text-line').forEach((line, index) => {{
                 const id = line.dataset.id;
-                const contentDiv = line.querySelector('.line-content');
-                const statusBadge = line.querySelector('.status-badge');
-                const status = statusBadge ? statusBadge.dataset.status : 'unreviewed';
-
-                const plainText = contentDiv.innerText;
-
+                const status = line.querySelector('.status-badge')?.dataset.status || 'unreviewed';
+                const plainText = line.querySelector('.line-content').innerText;
                 const [x, y, w, h] = lineCoords[id];
-                const points = x + ',' + y + ' ' + (x+w) + ',' + y + ' ' + (x+w) + ',' + (y+h) + ' ' + x + ',' + (y+h);
-
-                const customAttr = 'readingOrder {{index:' + index + ';}} correctionStatus {{value:' + status + ';}}';
-
-                xml += '      <TextLine id="l' + index + '" custom="' + escapeXml(customAttr) + '">\\n';
-                xml += '        <Coords points="' + points + '"/>\\n';
-                xml += '        <TextEquiv>\\n';
-                xml += '          <Unicode>' + escapeXml(plainText) + '</Unicode>\\n';
-                xml += '        </TextEquiv>\\n';
-                xml += '      </TextLine>\\n';
+                const points = `${{x}},${{y}} ${{x+w}},${{y}} ${{x+w}},${{y+h}} ${{x}},${{y+h}}`;
+                xml += `  <TextLine id="l${{index}}" custom="readingOrder {{index:${{index}};}} correctionStatus {{value:${{status}};}}">\\n`;
+                xml += `    <Coords points="${{points}}"/><TextEquiv><Unicode>${{escapeXml(plainText)}}</Unicode></TextEquiv>\\n  </TextLine>\\n`;
             }});
-
-            xml += '    </TextRegion>\\n';
-            xml += '  </Page>\\n';
-            xml += '</PcGts>';
-
-            // Trigger Download
-            const blob = new Blob([xml], {{ type: 'text/xml' }});
-            const url = URL.createObjectURL(blob);
+            xml += '</TextRegion>\\n</Page>\\n</PcGts>';
             const a = document.createElement('a');
-            a.href = url;
+            a.href = URL.createObjectURL(new Blob([xml], {{ type: 'text/xml' }}));
             a.download = '{Path(image_path).stem}.xml';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            URL.revokeObjectURL(url);
         }}
     </script>
 </body>
-</html>
-    """
-    
+</html>"""
     with open(output_path, 'w', encoding='utf-8') as f:
         f.write(html_content)
     print(f"Annotation interface generated at: {output_path}")
 
 def generate_js_coords(lines_data):
-    js_parts = []
-    for i, line in enumerate(lines_data):
-        x, y, w, h = line['bbox']
-        js_parts.append(f"'{i}': [{x}, {y}, {w}, {h}]")
-    return ",\n            ".join(js_parts)
+    return ",\n".join(f"'{i}': [{l['bbox'][0]}, {l['bbox'][1]}, {l['bbox'][2]}, {l['bbox'][3]}]" for i, l in enumerate(lines_data))
 
 def generate_js_sort_data(lines_data):
-    """Generates JS object with center_x and sort_y per line for client-side re-sorting."""
-    js_parts = []
-    for i, line in enumerate(lines_data):
-        cx = line.get('center_x', line['bbox'][0] + line['bbox'][2] / 2)
-        sy = line.get('sort_y', line['bbox'][1] + line['bbox'][3] / 2)
-        js_parts.append(f"'{i}': {{cx: {cx}, sy: {sy}}}")
-    return ",\n            ".join(js_parts)
+    return ",\n".join(f"'{i}': {{cx: {l.get('center_x', l['bbox'][0] + l['bbox'][2]/2)}, sy: {l.get('sort_y', l['bbox'][1] + l['bbox'][3]/2)}}}" for i, l in enumerate(lines_data))
 
 def generate_text_list(lines_data):
     result = ""
     for i, line in enumerate(lines_data):
         col = line.get('column', 0)
+        text = html_module.escape(line['text'])
         result += f'''
-        <div class="text-line col-{col}" data-id="{i}" data-column="{col}">
-            <span class="line-num">{i+1}</span>
-            <span class="status-badge" data-status="unreviewed" onclick="cycleStatus(this)">Unreviewed</span>
-            <div class="line-content" contenteditable="true"><p>{html_module.escape(line['text'])}</p></div>
+        <div class="text-line col-{col}" data-id="{i}">
+            <div class="line-meta">
+                <span class="line-num">{i+1}</span>
+                <span class="status-badge" data-status="unreviewed" onclick="cycleStatus('{i}')">Unreviewed</span>
+            </div>
+            <div class="line-content" contenteditable="true">{text}</div>
         </div>
         '''
     return result
@@ -512,11 +375,13 @@ def generate_overlay_boxes(lines_data):
         x, y, w, h = line['bbox']
         col = line.get('column', 0)
         font_size = max(10, int(h * 0.6))
-
+        text = html_module.escape(line['text'])
         result += f'''
-        <div class="overlay-box col-{col}"
-             style="left: {x}px; top: {y}px; width: {w}px; height: {h}px; font-size: {font_size}px; line-height: {h}px;"
-             contenteditable="true" data-id="{i}" data-column="{col}">{html_module.escape(line['text'])}</div>
+        <div class="overlay-box col-{col}" style="left: {x}px; top: {y}px; width: {w}px; height: {h}px; font-size: {font_size}px; line-height: {h}px;" data-id="{i}">
+            <span class="overlay-order order-col-{col}">{i+1}</span>
+            <span class="overlay-status" data-status="unreviewed" onclick="cycleStatus('{i}')" title="Change status"></span>
+            <div class="overlay-text" contenteditable="true" style="line-height: {h}px;">{text}</div>
+        </div>
         '''
     return result
 
@@ -526,16 +391,13 @@ def main():
     parser.add_argument("output_html", help="Path to save HTML file")
     parser.add_argument("--image-path", help="Path to original image", required=True)
     parser.add_argument("--columns", type=int, default=None,
-                        help="Number of columns in the document (auto-detect if not specified).")
-    
+                        help="Number of columns (auto-detect if not specified).")
     args = parser.parse_args()
-    
+
     print(f"Loading transcription from {args.input_file}...")
     lines_data, _ = load_transcription(args.input_file, args.image_path)
-    
-    # Sort first!
     lines_data, column_info = sort_lines_by_column(lines_data, num_columns=args.columns)
-
+    
     print(f"Generating interface for {len(lines_data)} lines...")
     generate_html(lines_data, args.image_path, args.output_html, title=Path(args.input_file).name, column_info=column_info)
 
