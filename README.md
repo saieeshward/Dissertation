@@ -15,15 +15,16 @@ Historical documents — newspapers, ledgers, registers — are transcribed line
 
 ```
 .
-├── layout_engine.py       core library + CLI
-├── annotation_viz.py      HTML annotation interface generator
-├── batch_processor.py     batch runner
-├── data/                  datasets (gitignored)
+├── src/
+│   ├── layout_engine.py       core library + CLI
+│   ├── annotation_viz.py      HTML annotation interface generator
+│   └── batch_processor.py     batch runner
+├── data/                      datasets (gitignored)
 │   ├── One-Column-Handwritten/
 │   ├── One-Column-Print/
 │   ├── Two-Column-Print_new/
 │   └── Three-Column-Print/
-└── output/                generated images and text (gitignored)
+└── output/                    generated images and text (gitignored)
 ```
 
 Each dataset folder follows this layout:
@@ -51,14 +52,14 @@ Three document types are included:
 Core library. Also runnable as a CLI tool:
 
 ```bash
-python layout_engine.py <input.json|xml> <output.png> \
+python src/layout_engine.py <input.json|xml> <output.png> \
   [--image-path path/to/scan.jpg] \
   [--columns N] \
   [--show-boxes] \
   [--export-text output.txt]
 
 # Example
-python layout_engine.py \
+python src/layout_engine.py \
   data/Two-Column-Print_new/DGZ_1800_7045/transcript/DGZ_1800_7045_001.xml \
   output/DGZ_1800_7045_001.png \
   --show-boxes
@@ -73,12 +74,12 @@ python layout_engine.py \
 Generates a self-contained HTML annotation interface embedding the scan image and transcription side-by-side.
 
 ```bash
-python annotation_viz.py <input.json|xml> <output.html> \
+python src/annotation_viz.py <input.json|xml> <output.html> \
   --image-path path/to/scan.jpg \
   [--columns N]
 
 # Example
-python annotation_viz.py \
+python src/annotation_viz.py \
   data/Two-Column-Print_new/DGZ_1800_7045/transcript/DGZ_1800_7045_001.xml \
   output/annotation.html \
   --image-path data/Two-Column-Print_new/DGZ_1800_7045/images/DGZ_1800_7045_001.jpg
@@ -95,10 +96,10 @@ The interface supports:
 Runs `layout_engine` over all JSON and XML files under a directory:
 
 ```bash
-python batch_processor.py [--root data] [--output output]
+python src/batch_processor.py [--root data] [--output output]
 
 # Example — process the two-column dataset
-python batch_processor.py --root data/Two-Column-Print_new --output output
+python src/batch_processor.py --root data/Two-Column-Print_new --output output
 ```
 
 Outputs reconstructed images and plain-text reading order to `<output>/images/` and `<output>/text/`.
