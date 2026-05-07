@@ -1,10 +1,12 @@
-import sys
-import os
 import argparse
 import base64
 import html as html_module
+import logging
 from pathlib import Path
+
 from layout_engine import load_transcription, sort_lines_by_column
+
+logger = logging.getLogger(__name__)
 
 def image_to_base64(image_path):
     """Converts image to base64 string for embedding"""
@@ -343,9 +345,11 @@ def generate_html(lines_data, image_path, output_path, title="Annotation Interfa
     </script>
 </body>
 </html>"""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, 'w', encoding='utf-8') as f:
         f.write(html_content)
-    print(f"Annotation interface generated at: {output_path}")
+    logger.info("Annotation interface generated at: %s", output_path)
 
 def generate_js_coords(lines_data):
     return ",\n".join(f"'{i}': [{l['bbox'][0]}, {l['bbox'][1]}, {l['bbox'][2]}, {l['bbox'][3]}]" for i, l in enumerate(lines_data))
@@ -354,11 +358,11 @@ def generate_js_sort_data(lines_data):
     return ",\n".join(f"'{i}': {{cx: {l.get('center_x', l['bbox'][0] + l['bbox'][2]/2)}, sy: {l.get('sort_y', l['bbox'][1] + l['bbox'][3]/2)}}}" for i, l in enumerate(lines_data))
 
 def generate_text_list(lines_data):
-    result = ""
+    parts = []
     for i, line in enumerate(lines_data):
         col = line.get('column', 0)
         text = html_module.escape(line['text'])
-        result += f'''
+        parts.append(f'''
         <div class="text-line col-{col}" data-id="{i}">
             <div class="line-meta">
                 <span class="line-num">{i+1}</span>
@@ -366,40 +370,45 @@ def generate_text_list(lines_data):
             </div>
             <div class="line-content" contenteditable="true">{text}</div>
         </div>
-        '''
-    return result
+        ''')
+    return ''.join(parts)
 
 def generate_overlay_boxes(lines_data):
-    result = ""
+    parts = []
     for i, line in enumerate(lines_data):
         x, y, w, h = line['bbox']
         col = line.get('column', 0)
         font_size = max(10, int(h * 0.6))
         text = html_module.escape(line['text'])
-        result += f'''
+        parts.append(f'''
         <div class="overlay-box col-{col}" style="left: {x}px; top: {y}px; width: {w}px; height: {h}px; font-size: {font_size}px; line-height: {h}px;" data-id="{i}">
             <span class="overlay-order order-col-{col}">{i+1}</span>
             <span class="overlay-status" data-status="unreviewed" onclick="cycleStatus('{i}')" title="Change status"></span>
             <div class="overlay-text" contenteditable="true" style="line-height: {h}px;">{text}</div>
         </div>
-        '''
-    return result
+        ''')
+    return ''.join(parts)
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate HTML Annotation Interface")
-    parser.add_argument("input_file", help="Path to JSON or XML transcript")
-    parser.add_argument("output_html", help="Path to save HTML file")
-    parser.add_argument("--image-path", help="Path to original image", required=True)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+
+    parser = argparse.ArgumentParser(description="Generate an HTML annotation interface.")
+    parser.add_argument("input_file", help="Path to JSON or XML transcript.")
+    parser.add_argument("output_html", help="Path to save the HTML file.")
+    parser.add_argument("--image-path", required=True, help="Path to the original scan image.")
     parser.add_argument("--columns", type=int, default=None,
                         help="Number of columns (auto-detect if not specified).")
     args = parser.parse_args()
 
-    print(f"Loading transcription from {args.input_file}...")
+    logger.info("Loading transcription from %s", args.input_file)
     lines_data, _ = load_transcription(args.input_file, args.image_path)
     lines_data, column_info = sort_lines_by_column(lines_data, num_columns=args.columns)
-    
-    print(f"Generating interface for {len(lines_data)} lines...")
-    generate_html(lines_data, args.image_path, args.output_html, title=Path(args.input_file).name, column_info=column_info)
+
+    logger.info("Generating interface for %d lines", len(lines_data))
+    generate_html(
+        lines_data, args.image_path, args.output_html,
+        title=Path(args.input_file).stem, column_info=column_info,
+    )
 
 if __name__ == "__main__":
     main()

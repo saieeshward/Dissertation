@@ -1,87 +1,70 @@
 import argparse
 import glob
+import logging
 import os
 from pathlib import Path
-from typing import Optional
 
-from layout_engine import draw_layout, load_transcription, sort_lines_by_column
+from layout_engine import draw_layout, find_image, load_transcription, sort_lines_by_column
 
-
-def find_source_image(transcription_path: str) -> Optional[str]:
-    """Finds the corresponding image for a transcription file.
-
-    Looks in a sibling 'images/' directory relative to the transcription file's
-    parent (e.g. json/ or transcript/ → ../images/).
-    """
-    parent_dir = os.path.dirname(os.path.dirname(transcription_path))
-    images_dir = os.path.join(parent_dir, "images")
-    stem = Path(transcription_path).stem
-
-    for ext in [".jpg", ".jpeg", ".png", ".tif", ".tiff"]:
-        candidate = os.path.join(images_dir, stem + ext)
-        if os.path.exists(candidate):
-            return candidate
-
-    return None
+logger = logging.getLogger(__name__)
 
 
 def process_all(root_dir: str, output_dir: str) -> None:
-    """Processes all JSON and XML transcription files found under root_dir."""
-    img_out_dir = os.path.join(output_dir, "images")
-    txt_out_dir = os.path.join(output_dir, "text")
+    """Processes all XML and JSON transcription files found under root_dir.
 
-    os.makedirs(img_out_dir, exist_ok=True)
-    os.makedirs(txt_out_dir, exist_ok=True)
-
+    Output images and text files are written into per-document subdirectories
+    of output_dir to avoid name collisions across datasets.
+    """
     json_files = glob.glob(os.path.join(root_dir, "**/*.json"), recursive=True)
     xml_files = glob.glob(os.path.join(root_dir, "**/*.xml"), recursive=True)
-
-    all_files = [
-        f for f in json_files + xml_files
-        if "vrti_mvp_outputs.json" not in f
-    ]
+    all_files = sorted(json_files + xml_files)
 
     processed = 0
     for i, file_path in enumerate(all_files, start=1):
-        name_stem = Path(file_path).stem
-        img_path = os.path.join(img_out_dir, f"{name_stem}.png")
-        txt_path = os.path.join(txt_out_dir, f"{name_stem}.txt")
+        path = Path(file_path)
+        # Use the document folder name (parent of transcript/json dir) as a
+        # namespace to prevent collisions when the same filename appears in
+        # multiple datasets.
+        collection = path.parent.parent.name
+        img_out = Path(output_dir) / "images" / collection / (path.stem + ".png")
+        txt_out = Path(output_dir) / "text" / collection / (path.stem + ".txt")
 
-        source_image = find_source_image(file_path)
+        source_image = find_image(file_path)
 
-        print(f"[{i}/{len(all_files)}] {os.path.basename(file_path)}")
-        if source_image:
-            print(f"    image: {source_image}")
-        else:
-            print("    no source image found, using default sizing")
+        logger.info("[%d/%d] %s/%s", i, len(all_files), collection, path.name)
+        if not source_image:
+            logger.warning("  no source image found, using default sizing")
 
         try:
+            img_out.parent.mkdir(parents=True, exist_ok=True)
+            txt_out.parent.mkdir(parents=True, exist_ok=True)
+
             lines_data, canvas_size = load_transcription(file_path, source_image)
             lines_data, _ = sort_lines_by_column(lines_data)
-            draw_layout(lines_data, canvas_size, img_path)
+            draw_layout(lines_data, canvas_size, img_out)
 
-            with open(txt_path, "w", encoding="utf-8") as f:
+            with open(txt_out, "w", encoding="utf-8") as f:
                 for line in lines_data:
                     f.write(line["text"] + "\n")
 
             processed += 1
         except Exception as e:
-            print(f"    ERROR: {e}")
+            logger.error("  failed: %s", e)
 
-    print(f"\nDone. Processed {processed}/{len(all_files)} files.")
-    print(f"Images → {img_out_dir}")
-    print(f"Text   → {txt_out_dir}")
+    logger.info("Done. %d/%d files processed. Output → %s", processed, len(all_files), output_dir)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+
     parser = argparse.ArgumentParser(
         description="Batch-process all transcription files under a directory."
     )
     parser.add_argument(
-        "--root", default=".", help="Root directory to search for transcription files."
+        "--root", default="data", help="Root directory to search for transcription files."
     )
     parser.add_argument(
-        "--output", default="batch_output", help="Directory for output images and text."
+        "--output", default="output", help="Directory for output images and text."
     )
     args = parser.parse_args()
 
