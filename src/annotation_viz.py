@@ -6,7 +6,10 @@ import json
 import logging
 from pathlib import Path
 
+from PIL import Image as _PILImage
 from src.layout_engine import load_transcription, sort_lines_by_column
+
+_LANCZOS = getattr(_PILImage, "Resampling", _PILImage).LANCZOS
 
 logger = logging.getLogger(__name__)
 
@@ -688,15 +691,12 @@ _IMAGE_EXTS = ('.jpg', '.jpeg', '.png', '.tif', '.tiff', '.bmp', '.webp')
 
 def _pil_resize(img, max_width: int):
     """Resize a PIL image to max_width, preserving aspect ratio."""
-    from PIL import Image
-    _lanczos = getattr(Image, "Resampling", Image).LANCZOS
     ratio = max_width / img.width
-    return img.resize((max_width, max(1, int(img.height * ratio))), _lanczos)
+    return img.resize((max_width, max(1, int(img.height * ratio))), _LANCZOS)
 
 def make_thumbnail(image_path: str, max_width: int = 180) -> str:
     """Return base64 JPEG thumbnail for the sidebar (~10-15 KB)."""
-    from PIL import Image
-    img = Image.open(image_path).convert('RGB')
+    img = _PILImage.open(image_path).convert('RGB')
     img = _pil_resize(img, max_width)
     buf = io.BytesIO()
     img.save(buf, format='JPEG', quality=65)
@@ -708,8 +708,7 @@ def make_compressed_image(image_path: str, max_width: int = 900, quality: int = 
     Using 900px wide at quality 72 gives enough resolution for annotation
     review while keeping the embedded size ~15x smaller than the original scan.
     """
-    from PIL import Image
-    img = Image.open(image_path).convert('RGB')
+    img = _PILImage.open(image_path).convert('RGB')
     if img.width > max_width:
         img = _pil_resize(img, max_width)
     buf = io.BytesIO()
@@ -764,7 +763,6 @@ def _page_js_data(page: dict) -> dict:
     # We also record the *original* image dimensions so JavaScript can compute
     # the correct coord→display-pixel scaling ratio (XML coords are in the
     # original full-res space, not the compressed image space).
-    from PIL import Image as _PILImage
     with _PILImage.open(page['image_path']) as _orig_img:
         orig_w, orig_h = _orig_img.size
     img_src   = f"data:image/jpeg;base64,{make_compressed_image(page['image_path'])}"

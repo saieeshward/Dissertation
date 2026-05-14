@@ -33,10 +33,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
 .drop-label{font-size:0.95rem;font-weight:600;color:var(--text);}
 .drop-sub{font-size:0.78rem;color:var(--muted);}
 .drop-count{font-size:0.78rem;font-weight:600;color:var(--primary);background:#dbeafe;padding:3px 10px;border-radius:20px;margin-top:4px;}
-.drop-clear{font-size:0.75rem;color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:none;margin-top:2px;}
+.drop-clear{font-size:0.75rem;color:var(--muted);text-decoration:underline;cursor:pointer;background:none;border:none;margin-top:2px;position:relative;z-index:1;}
 .drop-clear:hover{color:var(--text);}
 .folder-row{display:flex;gap:8px;margin-top:8px;}
-.folder-btn{font-size:0.75rem;padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:500;color:var(--muted);}
+.folder-btn{font-size:0.75rem;padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:500;color:var(--muted);position:relative;z-index:1;}
 .folder-btn.active{border-color:var(--primary);color:var(--primary);background:#eff6ff;}
 
 .options-row{width:100%;max-width:860px;display:flex;align-items:center;gap:16px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;flex-wrap:wrap;}
@@ -176,9 +176,34 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 .edit-mode #overlay-container.panning .overlay-box{cursor:grabbing;}
 .no-lines-msg{padding:32px 20px;text-align:center;color:var(--muted);font-size:.9rem;}
 
+/* ── Table view ── */
+.view-mode #table-panel,.edit-mode #table-panel{display:none;}
+.table-mode #right-panel,.table-mode #overlay-container{display:none;}
+.table-mode #left-panel{display:block;flex:1;}
+.table-mode #table-panel{display:block;flex:1;padding:16px;}
+.tbl-view{width:100%;border-collapse:collapse;font-family:'Times New Roman',serif;font-size:1rem;}
+.tbl-th{padding:8px 12px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid;background:var(--surface);position:sticky;top:0;z-index:1;}
+.tbl-th.col-0{color:var(--col-0);border-color:var(--col-0);}
+.tbl-th.col-1{color:var(--col-1);border-color:var(--col-1);}
+.tbl-th.col-2{color:var(--col-2);border-color:var(--col-2);}
+.tbl-th.col-3{color:var(--col-3);border-color:var(--col-3);}
+.tbl-th.col-4{color:var(--col-4);border-color:var(--col-4);}
+.tbl-th.col-5{color:var(--col-5);border-color:var(--col-5);}
+.tbl-cell{padding:4px 12px;vertical-align:top;border:1px solid var(--border);}
+.tbl-cell.col-0{border-left:3px solid var(--col-0);}
+.tbl-cell.col-1{border-left:3px solid var(--col-1);}
+.tbl-cell.col-2{border-left:3px solid var(--col-2);}
+.tbl-cell.col-3{border-left:3px solid var(--col-3);}
+.tbl-cell.col-4{border-left:3px solid var(--col-4);}
+.tbl-cell.col-5{border-left:3px solid var(--col-5);}
+.tbl-cell.tbl-full-width{border-left:3px solid var(--muted);}
+.tbl-empty{background:var(--bg);}
+.tbl-text{outline:none;line-height:1.5;min-height:1.2em;display:block;width:100%;}
+.tbl-text:focus{background:#fefce8;border-radius:2px;}
+
 /* ── Gallery view ── */
-#gallery-view{flex:1;overflow-y:auto;padding:24px;background:var(--bg);display:none;}
-#gallery-view.active{display:block;}
+#gallery-view{flex:1;overflow-y:auto;padding:24px;background:var(--bg);display:none;flex-direction:column;}
+#gallery-view.active{display:flex;}
 .gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;}
 .gallery-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s;display:flex;flex-direction:column;}
 .gallery-card:hover{border-color:var(--primary);box-shadow:0 4px 12px rgba(59,130,246,.15);transform:translateY(-2px);}
@@ -211,6 +236,16 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 .gallery-card:hover .gc-check{border-color:var(--primary);}
 .gc-check.checked{background:var(--primary);border-color:var(--primary);color:#fff;}
 .gallery-card{position:relative;}
+
+/* Folder cards */
+.folder-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s;display:flex;flex-direction:column;}
+.folder-card:hover{border-color:var(--primary);box-shadow:0 4px 12px rgba(59,130,246,.15);transform:translateY(-2px);}
+.fc-thumb-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;aspect-ratio:3/2;overflow:hidden;background:var(--border);}
+.fc-thumb-strip>img{width:100%;height:100%;object-fit:cover;display:block;}
+.fc-thumb-ph{width:100%;height:100%;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.6rem;}
+.fc-body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;}
+.fc-title{font-size:.78rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fc-meta{font-size:.68rem;color:var(--muted);}
 </style>
 </head>
 <body>
@@ -223,7 +258,7 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
   </div>
 
   <div class="existing-banner" id="existing-banner">
-    <strong id="existing-count">0 pages</strong> already loaded — new files will be merged in (pages with matching names are replaced).
+    <strong id="existing-count">0 pages</strong> already loaded — new files will be added as a new independent upload.
   </div>
 
   <div class="drop-row">
@@ -236,8 +271,8 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
       <div id="img-count" class="drop-count" style="display:none"></div>
       <button class="drop-clear" id="img-clear" style="display:none" onclick="clearImages(event)">Clear</button>
       <div class="folder-row">
-        <button class="folder-btn" id="img-files-btn" onclick="setImgMode('files',event)">Files</button>
-        <button class="folder-btn active" id="img-folder-btn" onclick="setImgMode('folder',event)">Folder</button>
+        <button class="folder-btn" id="img-files-btn" onclick="setUploadMode('img','files',event)">Files</button>
+        <button class="folder-btn active" id="img-folder-btn" onclick="setUploadMode('img','folder',event)">Folder</button>
       </div>
     </div>
 
@@ -250,8 +285,8 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
       <div id="xml-count" class="drop-count" style="display:none"></div>
       <button class="drop-clear" id="xml-clear" style="display:none" onclick="clearXMLs(event)">Clear</button>
       <div class="folder-row">
-        <button class="folder-btn" id="xml-files-btn" onclick="setXmlMode('files',event)">Files</button>
-        <button class="folder-btn active" id="xml-folder-btn" onclick="setXmlMode('folder',event)">Folder</button>
+        <button class="folder-btn" id="xml-files-btn" onclick="setUploadMode('xml','files',event)">Files</button>
+        <button class="folder-btn active" id="xml-folder-btn" onclick="setUploadMode('xml','folder',event)">Folder</button>
       </div>
     </div>
   </div>
@@ -287,6 +322,7 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
         <div class="btn-tabs" id="view-tabs">
           <button id="btn-view" onclick="setMode('view')" class="active">Side-by-Side</button>
           <button id="btn-edit" onclick="setMode('edit')">Overlay</button>
+          <button id="btn-table" onclick="setMode('table')">Table</button>
         </div>
         <button onclick="exportXML()" class="btn-primary" id="btn-export-xml">Export XML</button>
         <button onclick="downloadBook()" class="btn-dl">⬇ Download HTML</button>
@@ -324,13 +360,15 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
   <div id="gallery-view">
     <div class="gallery-header">
       <div class="gallery-header-left">
-        <button class="gal-btn" onclick="selectAll()">Select All</button>
-        <button class="gal-btn" onclick="clearSelection()">Clear</button>
+        <button class="gal-btn" id="gallery-back-btn" style="display:none" onclick="backToFolders()">← Folders</button>
+        <span id="gallery-folder-label" style="font-weight:600;font-size:.85rem;color:var(--text);"></span>
+        <button class="gal-btn" id="gallery-sel-all" onclick="selectAll()">Select All</button>
+        <button class="gal-btn" id="gallery-sel-clear" onclick="clearSelection()">Clear</button>
         <span class="gallery-sel-count" id="gallery-sel-count"></span>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="gal-btn gal-btn-primary" id="btn-view-selected" style="display:none" onclick="enterViewer(false)">View Selected</button>
-        <button class="gal-btn gal-btn-primary" onclick="enterViewer(true)">View All</button>
+        <button class="gal-btn gal-btn-primary" id="gallery-view-all-btn" onclick="enterViewer(true)">View All</button>
       </div>
     </div>
     <div class="gallery-grid" id="gallery-grid"></div>
@@ -369,6 +407,7 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
             <div id="overlay-boxes"></div>
           </div>
         </div>
+        <div id="table-panel" class="panel"></div>
       </div>
     </div>
   </div>
@@ -379,10 +418,29 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 // UPLOAD PHASE
 // ═══════════════════════════════════════════════════════════
 
-let imageMap = new Map(); // stem → File
-let xmlMap   = new Map(); // stem → File
+let imageMap      = new Map(); // stem → File
+let xmlMap        = new Map(); // stem → File
+let imageGroupMap = new Map(); // stem → group string | null
+let xmlGroupMap   = new Map(); // stem → group string | null
+let imageTopMap   = new Map(); // stem → top-level folder name | null
+let xmlTopMap     = new Map(); // stem → top-level folder name | null
 let imgUploadMode = 'folder'; // 'files' | 'folder'
 let xmlUploadMode = 'folder';
+let batchCount    = 0;        // counter for auto-named upload batches
+
+// Extract subfolder group from a relative path string.
+// Structure: root/group/subdir/file → group = parts[1]
+// Structure: root/subdir/file       → no group (flat)
+function extractGroup(relativePath) {
+  const parts = (relativePath || '').split('/');
+  return parts.length >= 4 ? parts[1] : null;
+}
+
+// Extract the top-level folder name from any relative path with at least one directory.
+function extractTopFolder(relativePath) {
+  const parts = (relativePath || '').split('/').filter(p => p);
+  return parts.length >= 2 ? parts[0] : null;
+}
 
 const IMG_EXTS = /\.(jpe?g|png|tiff?|bmp|webp)$/i;
 const XML_EXT  = /\.xml$/i;
@@ -399,53 +457,96 @@ document.getElementById('xml-input').addEventListener('change', e => {
   addXMLs([...e.target.files]); e.target.value = '';
 });
 
-function addImages(files) {
-  files.filter(f => IMG_EXTS.test(f.name)).forEach(f => imageMap.set(getStem(f.name), f));
+// pathMap: optional Map<stem, relativePath> built by traverseEntries for drag-and-drop folders.
+// Falls back to file.webkitRelativePath for <input webkitdirectory> uploads.
+function addImages(files, pathMap = null) {
+  files.filter(f => IMG_EXTS.test(f.name)).forEach(f => {
+    const stem = getStem(f.name);
+    imageMap.set(stem, f);
+    const rel = pathMap ? (pathMap.get(stem) || '') : (f.webkitRelativePath || '');
+    imageGroupMap.set(stem, extractGroup(rel));
+    imageTopMap.set(stem, extractTopFolder(rel));
+  });
   refreshUI();
 }
-function addXMLs(files) {
-  files.filter(f => XML_EXT.test(f.name)).forEach(f => xmlMap.set(getStem(f.name), f));
+function addXMLs(files, pathMap = null) {
+  files.filter(f => XML_EXT.test(f.name)).forEach(f => {
+    const stem = getStem(f.name);
+    xmlMap.set(stem, f);
+    const rel = pathMap ? (pathMap.get(stem) || '') : (f.webkitRelativePath || '');
+    xmlGroupMap.set(stem, extractGroup(rel));
+    xmlTopMap.set(stem, extractTopFolder(rel));
+  });
   refreshUI();
 }
-function clearImages(e) { e.stopPropagation(); imageMap.clear(); imgUploadMode = 'folder'; refreshUI(); }
-function clearXMLs(e)   { e.stopPropagation(); xmlMap.clear();   xmlUploadMode = 'folder'; refreshUI(); }
+function clearImages(e) { e.stopPropagation(); imageMap.clear(); imageGroupMap.clear(); imageTopMap.clear(); imgUploadMode = 'folder'; refreshUI(); }
+function clearXMLs(e)   { e.stopPropagation(); xmlMap.clear();   xmlGroupMap.clear();   xmlTopMap.clear();   xmlUploadMode = 'folder'; refreshUI(); }
 
 // ── Folder / files toggle ─────────────────────────────────
-function setImgMode(mode, e) {
+function setUploadMode(type, mode, e) {
   e.stopPropagation();
-  imgUploadMode = mode;
-  const inp = document.getElementById('img-input');
+  if (type === 'img') imgUploadMode = mode; else xmlUploadMode = mode;
+  const inp = document.getElementById(type + '-input');
   if (mode === 'folder') { inp.setAttribute('webkitdirectory',''); inp.removeAttribute('multiple'); }
   else { inp.removeAttribute('webkitdirectory'); inp.setAttribute('multiple',''); }
-  document.getElementById('img-files-btn').classList.toggle('active', mode==='files');
-  document.getElementById('img-folder-btn').classList.toggle('active', mode==='folder');
-}
-function setXmlMode(mode, e) {
-  e.stopPropagation();
-  xmlUploadMode = mode;
-  const inp = document.getElementById('xml-input');
-  if (mode === 'folder') { inp.setAttribute('webkitdirectory',''); inp.removeAttribute('multiple'); }
-  else { inp.removeAttribute('webkitdirectory'); inp.setAttribute('multiple',''); }
-  document.getElementById('xml-files-btn').classList.toggle('active', mode==='files');
-  document.getElementById('xml-folder-btn').classList.toggle('active', mode==='folder');
+  document.getElementById(type + '-files-btn').classList.toggle('active', mode==='files');
+  document.getElementById(type + '-folder-btn').classList.toggle('active', mode==='folder');
 }
 // default: img = folder, xml = folder
-setImgMode('folder', {stopPropagation:()=>{}});
-setXmlMode('folder', {stopPropagation:()=>{}});
-document.getElementById('img-input').setAttribute('webkitdirectory','');
-document.getElementById('xml-input').setAttribute('webkitdirectory','');
+const _noop = {stopPropagation:()=>{}};
+setUploadMode('img', 'folder', _noop);
+setUploadMode('xml', 'folder', _noop);
 
 // ── Drag and drop ─────────────────────────────────────────
+// readAllEntries: loop readEntries until exhausted (API returns ≤100 at a time)
+async function readAllEntries(reader) {
+  const all = [];
+  let batch;
+  do {
+    batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+    all.push(...batch);
+  } while (batch.length > 0);
+  return all;
+}
+
+// Recursively collect Files from FileSystemEntry list, building a stem→path map
+async function traverseEntries(entries, type) {
+  const files = [], pathMap = new Map();
+  async function walk(entry, basePath) {
+    if (entry.isFile) {
+      const f = await new Promise((res, rej) => entry.file(res, rej));
+      const rel = basePath + '/' + f.name;
+      pathMap.set(getStem(f.name), rel);
+      files.push(f);
+    } else if (entry.isDirectory) {
+      const sub = basePath ? basePath + '/' + entry.name : entry.name;
+      const subs = await readAllEntries(entry.createReader());
+      for (const s of subs) await walk(s, sub);
+    }
+  }
+  for (const e of entries) await walk(e, '');
+  if (type === 'img') { imgUploadMode = 'folder'; addImages(files, pathMap); }
+  else               { xmlUploadMode = 'folder'; addXMLs(files, pathMap); }
+}
+
 ['img-zone','xml-zone'].forEach(id => {
   const zone = document.getElementById(id);
   zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
   zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
   zone.addEventListener('drop', e => {
     e.preventDefault(); zone.classList.remove('drag-over');
-    const files = [...e.dataTransfer.files];
-    // Dragged individual files → treat as files mode
-    if (id === 'img-zone') { imgUploadMode = 'files'; addImages(files); }
-    else                   { xmlUploadMode = 'files'; addXMLs(files); }
+    const isImg = id === 'img-zone';
+    const entries = [...e.dataTransfer.items]
+      .map(item => item.webkitGetAsEntry()).filter(Boolean);
+    if (entries.some(en => en.isDirectory)) {
+      // Folder drop — traverse to recover relative paths for group detection
+      traverseEntries(entries, isImg ? 'img' : 'xml');
+    } else {
+      // Plain file drop — no path info, treat as individual files
+      const files = [...e.dataTransfer.files];
+      if (isImg) { imgUploadMode = 'files'; addImages(files); }
+      else       { xmlUploadMode = 'files'; addXMLs(files); }
+    }
   });
 });
 
@@ -529,13 +630,24 @@ function refreshUI() {
       lines.push(`<b>${matched.length}</b> page${matched.length!==1?'s':''} matched (image + transcription).`);
       ok = true;
     }
-    if (imgOnly.length) {
-      lines.push(`<b>${imgOnly.length}</b> image${imgOnly.length!==1?'s':''} with no transcription — shown as scan-only pages at the end <span style="opacity:.7">(no XML with a matching filename)</span>.`);
+    if (imgOnly.length || xmlOnly.length) {
+      if (matched.length === 0) {
+        // No name matches — positional pairing will be used
+        const pairs = Math.min(imgOnly.length, xmlOnly.length);
+        if (pairs > 0) {
+          lines.push(`<b>${pairs}</b> image${pairs!==1?'s':''} paired with <b>${pairs}</b> XML${pairs!==1?'s':''} by filename order (naming schemes differ).`);
+          ok = true;
+        }
+        const remImg = imgOnly.length - pairs, remXml = xmlOnly.length - pairs;
+        if (remImg > 0) lines.push(`<b>${remImg}</b> image${remImg!==1?'s':''} with no transcription — shown as scan-only pages.`);
+        if (remXml > 0) lines.push(`<b>${remXml}</b> XML${remXml!==1?'s':''} with no image — shown as text-only pages.`);
+      } else {
+        // Partial matches — unmatched are genuinely different pages
+        if (imgOnly.length) lines.push(`<b>${imgOnly.length}</b> image${imgOnly.length!==1?'s':''} with no transcription — shown as scan-only pages.`);
+        if (xmlOnly.length) lines.push(`<b>${xmlOnly.length}</b> XML${xmlOnly.length!==1?'s':''} with no image — shown as text-only pages.`);
+      }
     }
-    if (xmlOnly.length) {
-      lines.push(`<b>${xmlOnly.length}</b> XML${xmlOnly.length!==1?'s':''} with no image — shown as text-only pages at the end <span style="opacity:.7">(no scan with a matching filename)</span>.`);
-    }
-    if (!matched.length) warn = true;
+    if (!matched.length && !ok) warn = true;
   }
 
   sb.className = warn ? 'has-warn' : (ok ? 'has-ok' : '');
@@ -611,40 +723,51 @@ async function generate() {
     tasks.sort((a,b) => a.stem.localeCompare(b.stem));
 
   } else {
-    // Case 1: Many images + many XMLs — images are primary driver
-    // Matched pages first (sorted), then image-only pages, then XML-only pages
+    // Case 1: Many images + many XMLs — match by name first, then pair leftovers by position
     const xmlMatched = new Set();
+    const matched = [];
+    const imgOnly  = [];
     imageMap.forEach((f, stem) => {
       const xmlFile = xmlMap.get(stem) || null;
-      if (xmlFile) xmlMatched.add(stem);
-      tasks.push({ stem, xml: xmlFile, img: f });
+      if (xmlFile) { xmlMatched.add(stem); matched.push({ stem, xml: xmlFile, img: f }); }
+      else imgOnly.push({ stem, xml: null, img: f });
     });
-    const imgTasks  = tasks.sort((a,b) => a.stem.localeCompare(b.stem));
-    const xmlOnly   = [];
+    const xmlOnly = [];
     xmlMap.forEach((f, stem) => {
       if (!xmlMatched.has(stem)) xmlOnly.push({ stem, xml: f, img: null });
     });
-    xmlOnly.sort((a,b) => a.stem.localeCompare(b.stem));
-    tasks = [...imgTasks, ...xmlOnly];
+    const natCmp = (a, b) => a.stem.localeCompare(b.stem, undefined, { numeric: true, sensitivity: 'base' });
+    matched.sort(natCmp);
+    imgOnly.sort(natCmp);
+    xmlOnly.sort(natCmp);
+
+    if (matched.length === 0) {
+      // No name matches at all — naming schemes are unrelated, pair by sorted position
+      const pairs = Math.min(imgOnly.length, xmlOnly.length);
+      const positional = [];
+      for (let i = 0; i < pairs; i++)
+        positional.push({ stem: imgOnly[i].stem, xml: xmlOnly[i].xml, img: imgOnly[i].img });
+      tasks = [...positional, ...imgOnly.slice(pairs), ...xmlOnly.slice(pairs)];
+    } else {
+      // Some pages matched by name — unmatched files are genuinely different pages
+      tasks = [...matched, ...imgOnly, ...xmlOnly];
+    }
   }
 
-  // Merge: replace existing pages by stem, append new ones
-  const stemToIdx = new Map(allPages.map((p, i) => [p.title, i]));
+  // Each upload is its own independent batch.
+  // >1 page → named folder; exactly 1 page → standalone thumbnail (group=null).
+  const batchGroup = tasks.length > 1 ? `Upload ${++batchCount}` : null;
+  tasks.forEach(t => { t.group = batchGroup; });
+
+  // Always append — never replace pages from a previous upload.
   for (let i = 0; i < tasks.length; i++) {
     const t = tasks[i];
-    const pct = Math.round((i / tasks.length) * 100);
-    setProgress(pct, `Processing ${i+1} / ${tasks.length}: ${t.stem}`);
+    setProgress(Math.round((i / tasks.length) * 100), `Processing ${i+1} / ${tasks.length}: ${t.stem}`);
     await new Promise(r => setTimeout(r, 0)); // yield to browser
 
     try {
       const page = await processTask(t, forceCols);
-      const existIdx = stemToIdx.get(page.title);
-      if (existIdx !== undefined) {
-        allPages[existIdx] = page;
-      } else {
-        stemToIdx.set(page.title, allPages.length);
-        allPages.push(page);
-      }
+      allPages.push(page);
     } catch(err) {
       console.warn('Skipped', t.stem, err);
     }
@@ -660,6 +783,12 @@ async function generate() {
 
   buildViewer();
   hideProgress();
+
+  // Clear staging so the next "Upload More" session starts with a blank slate.
+  imageMap.clear(); xmlMap.clear();
+  imageGroupMap.clear(); xmlGroupMap.clear();
+  imageTopMap.clear(); xmlTopMap.clear();
+  refreshUI();
 }
 
 async function processTask(task, forceCols) {
@@ -693,6 +822,7 @@ async function processTask(task, forceCols) {
 
   return {
     title:          task.stem,
+    group:          task.group || null,
     imgSrc,          // null for real images (lazy); SVG string for placeholders
     imgFile,         // original File for on-demand compression
     thumbSrc,
@@ -706,8 +836,10 @@ async function processTask(task, forceCols) {
     linePolygons:   Object.fromEntries(sortedLines.map((l,i) => [i, (l.points||[]).map(p=>p.join(',')).join(' ')])),
     linesHtml:      generateTextList(sortedLines),
     overlayHtml:    generateOverlayBoxes(sortedLines),
+    tableHtml:      generateTableHtml(sortedLines, colInfo.numColumns, colInfo.pageMinX || 0, colInfo.pageWidth || 1000),
     texts:          {},
     statuses:       {},
+    tableEdits:     {},
   };
 }
 
@@ -720,8 +852,8 @@ function parsePageXML(text) {
 
   const lines = [];
   doc.querySelectorAll('TextLine').forEach(lineEl => {
-    const coordStr = lineEl.querySelector('Coords')?.getAttribute('points') || '';
-    const txt = lineEl.querySelector('Unicode')?.textContent?.trim() || '';
+    const coordStr = lineEl.querySelector(':scope > Coords')?.getAttribute('points') || '';
+    const txt = lineEl.querySelector(':scope > TextEquiv > Unicode')?.textContent?.trim() || '';
     if (!txt) return;
 
     const pts = coordStr.split(/\s+/)
@@ -822,7 +954,9 @@ function sortLinesByColumn(lines, numColumns) {
   const pageWidth = allMaxX - allMinX;
 
   let splitPoints, autoDetected = !numColumns;
-  if (numColumns && numColumns > 1) {
+  if (numColumns === 1) {
+    splitPoints = [];
+  } else if (numColumns && numColumns > 1) {
     const cw = pageWidth / numColumns;
     splitPoints = Array.from({length:numColumns-1}, (_,i) => allMinX + cw*(i+1));
   } else {
@@ -840,7 +974,7 @@ function sortLinesByColumn(lines, numColumns) {
 
   const sortedLines = [];
   buckets.forEach(b => { b.sort((a,b)=>a.sort_y-b.sort_y); sortedLines.push(...b); });
-  return { sortedLines, colInfo: { numColumns:numCols, autoDetected, splitPoints } };
+  return { sortedLines, colInfo: { numColumns:numCols, autoDetected, splitPoints, pageMinX:allMinX, pageWidth } };
 }
 
 // ── HTML generation helpers ───────────────────────────────
@@ -859,6 +993,55 @@ function generateOverlayBoxes(lines) {
     const [x,y,w,h] = l.bbox, col = l.column||0, fs = Math.max(10,Math.round(h*0.6));
     return `<div class="overlay-box col-${col}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${fs}px;line-height:${h}px;" data-id="${i}"><span class="overlay-order order-col-${col}">${i+1}</span><span class="overlay-status" data-status="unreviewed" onclick="cycleStatus('${i}')" title="Change status"></span><div class="overlay-text" contenteditable="true" style="line-height:${h}px;">${escH(l.text)}</div></div>`;
   }).join('');
+}
+
+function generateTableHtml(sortedLines, numCols, pageMinX, pageWidth) {
+  if (!sortedLines.length) return '<p class="no-lines-msg">No transcription available.</p>';
+  const FULL_W = 0.55;
+  const lines = sortedLines.map((l, i) => ({ ...l, _id: i }));
+  const byY = [...lines].sort((a, b) => a.sort_y - b.sort_y);
+
+  // Group into bands: new band when Y doesn't overlap OR column already used in this band
+  const bands = [];
+  let curBand = null, bandBottom = -Infinity, usedCols = new Set();
+  for (const l of byY) {
+    const col = Math.min(l.column || 0, numCols - 1);
+    if (curBand === null || l.bbox[1] >= bandBottom || usedCols.has(col)) {
+      curBand = [l]; bandBottom = l.bbox[1] + l.bbox[3]; usedCols = new Set([col]); bands.push(curBand);
+    } else {
+      curBand.push(l); bandBottom = Math.max(bandBottom, l.bbox[1] + l.bbox[3]); usedCols.add(col);
+    }
+  }
+
+  let html = '<table class="tbl-view">';
+  if (numCols > 1) {
+    html += '<thead><tr>';
+    for (let c = 0; c < numCols; c++) html += `<th class="tbl-th col-${c}">Col ${c+1}</th>`;
+    html += '</tr></thead>';
+  }
+  html += '<tbody>';
+  for (const band of bands) {
+    html += '<tr>';
+    const fw = band.filter(l => l.bbox[2] > pageWidth * FULL_W);
+    if (fw.length) {
+      const fl = fw[0];
+      html += `<td colspan="${numCols}" class="tbl-cell tbl-full-width" data-id="${fl._id}"><div class="tbl-text" contenteditable="true" oninput="syncFromTable('${fl._id}',this)">${escH(fl.text)}</div></td>`;
+    } else {
+      const buckets = Array.from({ length: numCols }, () => null);
+      for (const l of band) {
+        const c = Math.min(l.column || 0, numCols - 1);
+        if (!buckets[c]) buckets[c] = l;
+      }
+      for (let c = 0; c < numCols; c++) {
+        const l = buckets[c];
+        if (l) html += `<td class="tbl-cell col-${c}" data-id="${l._id}"><div class="tbl-text" contenteditable="true" oninput="syncFromTable('${l._id}',this)">${escH(l.text)}</div></td>`;
+        else    html += `<td class="tbl-cell tbl-empty"></td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  return html;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -887,6 +1070,7 @@ function buildViewer() {
 
   viewSubset = null;
   currentPageIdx = null;
+  galleryFolder = null;
   buildGallery();
   setMode('gallery');
 }
@@ -897,10 +1081,17 @@ function uploadMore() {
   document.getElementById('viewer-phase').style.display = 'none';
   const up = document.getElementById('upload-phase');
   up.style.display = '';
-  document.getElementById('btn-generate').disabled = imageMap.size === 0 && xmlMap.size === 0;
+  // Staging was cleared after the last generate, so the button starts disabled.
+  document.getElementById('btn-generate').disabled = true;
   if (allPages.length > 0) {
+    const uploads = [...new Set(allPages.map(p => p.group).filter(Boolean))].length;
+    const standalones = allPages.filter(p => !p.group).length;
+    const parts = [];
+    if (uploads > 0) parts.push(`${uploads} folder${uploads !== 1 ? 's' : ''}`);
+    if (standalones > 0) parts.push(`${standalones} standalone${standalones !== 1 ? 's' : ''}`);
     document.getElementById('existing-count').textContent =
-      allPages.length + ' page' + (allPages.length !== 1 ? 's' : '');
+      allPages.length + ' page' + (allPages.length !== 1 ? 's' : '') +
+      (parts.length ? ' (' + parts.join(', ') + ')' : '');
     document.getElementById('existing-banner').classList.add('visible');
   }
   refreshUI();
@@ -912,6 +1103,11 @@ function savePage(idx) {
     const id = el.dataset.id;
     p.texts[id]    = el.querySelector('.line-content').innerHTML;
     p.statuses[id] = el.querySelector('.status-badge')?.dataset.status || 'unreviewed';
+  });
+  p.tableEdits = p.tableEdits || {};
+  document.querySelectorAll('#table-panel [data-id]').forEach(el => {
+    const t = el.querySelector('.tbl-text');
+    if (t) p.tableEdits[el.dataset.id] = t.innerHTML;
   });
 }
 
@@ -947,6 +1143,11 @@ async function loadPage(idx) {
 
   document.getElementById('text-list').innerHTML    = p.linesHtml;
   document.getElementById('overlay-boxes').innerHTML = p.overlayHtml;
+  document.getElementById('table-panel').innerHTML   = p.tableHtml || '';
+  Object.entries(p.tableEdits || {}).forEach(([id, html]) => {
+    const cell = document.querySelector(`#table-panel [data-id="${id}"] .tbl-text`);
+    if (cell) cell.innerHTML = html;
+  });
 
   Object.entries(p.texts).forEach(([id,html]) => {
     const lc = document.querySelector(`#text-list .text-line[data-id="${id}"] .line-content`);
@@ -988,7 +1189,6 @@ async function loadPage(idx) {
 }
 
 // ── Zoom ──────────────────────────────────────────────────
-const viewerBody = document.getElementById('viewer-phase');
 function getFitZoom() {
   const c=document.getElementById('overlay-container'), img=document.getElementById('overlay-image');
   if (!img.naturalWidth) return 1.0;
@@ -1050,13 +1250,86 @@ function setMode(mode) {
 
   document.getElementById('btn-view').classList.toggle('active', mode === 'view');
   document.getElementById('btn-edit').classList.toggle('active', mode === 'edit');
+  document.getElementById('btn-table').classList.toggle('active', mode === 'table');
 }
 
 // ── Gallery ───────────────────────────────────────────────
+let galleryFolder = null; // null = folder root, string = active folder name
+
+function galleryGroups() {
+  const seen = new Set();
+  return allPages.map(p => p.group).filter(g => g && !seen.has(g) && seen.add(g));
+}
+
 function buildGallery() {
+  const groups = galleryGroups();
+  // Show folder view when any group exists AND there are multiple pages total;
+  // a single-page upload stays as a direct thumbnail (isGrouped = false).
+  const isGrouped = groups.length >= 1 && allPages.length > 1;
+  const backBtn   = document.getElementById('gallery-back-btn');
+  const folderLbl = document.getElementById('gallery-folder-label');
+  const selAll    = document.getElementById('gallery-sel-all');
+  const selClear  = document.getElementById('gallery-sel-clear');
+  const viewAllBtn = document.getElementById('gallery-view-all-btn');
+
+  if (isGrouped && galleryFolder === null) {
+    // Folder root — show folder cards, hide page-level controls
+    backBtn.style.display   = 'none';
+    folderLbl.textContent   = '';
+    selAll.style.display    = 'none';
+    selClear.style.display  = 'none';
+    viewAllBtn.textContent  = 'View All';
+    buildFolderGallery(groups);
+  } else {
+    // Page view — inside a folder or ungrouped flat list
+    backBtn.style.display   = isGrouped ? '' : 'none';
+    folderLbl.textContent   = isGrouped ? galleryFolder : '';
+    selAll.style.display    = '';
+    selClear.style.display  = '';
+    viewAllBtn.textContent  = isGrouped ? 'View Folder' : 'View All';
+    const entries = allPages.map((p, i) => ({p, i}))
+      .filter(({p}) => !isGrouped || p.group === galleryFolder);
+    buildPageGallery(entries);
+  }
   refreshGalleryHeader();
+}
+
+function buildFolderGallery(groups) {
+  const natCmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  groups.sort(natCmp);
   const grid = document.getElementById('gallery-grid');
-  grid.innerHTML = allPages.map((p, i) => {
+
+  const folderHtml = groups.map(g => {
+    const pages = allPages.filter(p => p.group === g);
+    const count = pages.length;
+    const strips = pages.slice(0, 3).map(p => `<img src="${p.thumbSrc}">`);
+    while (strips.length < 3) strips.push(`<div class="fc-thumb-ph">📄</div>`);
+    return `<div class="folder-card" onclick="openFolder(${JSON.stringify(g).replace(/"/g,'&quot;')})">
+      <div class="fc-thumb-strip">${strips.join('')}</div>
+      <div class="fc-body">
+        <div class="fc-title">📁 ${escH(g)}</div>
+        <div class="fc-meta">${count} page${count!==1?'s':''}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Standalone pages (single-page uploads with no folder) appear as thumbnails at this level.
+  const standaloneHtml = allPages.map((p, i) => p.group ? '' :
+    `<div class="gallery-card" onclick="openSinglePage(${i})">
+      <img class="gc-thumb" src="${p.thumbSrc}" alt="${escH(p.title)}">
+      <div class="gc-body">
+        <div class="gc-title">${escH(p.title)}</div>
+        <div class="gc-meta">${Object.keys(p.lineCoords).length} line${Object.keys(p.lineCoords).length!==1?'s':''}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  grid.innerHTML = folderHtml + standaloneHtml;
+}
+
+function buildPageGallery(entries) {
+  const grid = document.getElementById('gallery-grid');
+  grid.innerHTML = entries.map(({p, i}) => {
     const lineCount = Object.keys(p.lineCoords).length;
     const sel = selectedIndices.has(i);
     const colBtns = [1,2,3,4].map(n =>
@@ -1074,11 +1347,22 @@ function buildGallery() {
   }).join('');
 }
 
+function openFolder(name) { galleryFolder = name; buildGallery(); }
+function backToFolders()  { galleryFolder = null; buildGallery(); }
+function openSinglePage(idx) { viewSubset = [idx]; buildSidebar(); setMode('view'); loadPage(idx); }
+
 function toggleSelect(idx) {
   if (selectedIndices.has(idx)) selectedIndices.delete(idx);
   else selectedIndices.add(idx);
   const sel = selectedIndices.has(idx);
-  const card = document.querySelectorAll('.gallery-card')[idx];
+  // Find the card among currently visible page cards
+  const cards = document.querySelectorAll('.gallery-card');
+  const groups = galleryGroups();
+  const isGrouped = groups.length >= 1 && allPages.length > 1 && galleryFolder !== null;
+  const entries = allPages.map((p, i) => ({p, i}))
+    .filter(({p}) => !isGrouped || p.group === galleryFolder);
+  const pos = entries.findIndex(e => e.i === idx);
+  const card = cards[pos];
   if (card) {
     card.classList.toggle('selected', sel);
     const chk = card.querySelector('.gc-check');
@@ -1087,7 +1371,12 @@ function toggleSelect(idx) {
   refreshGalleryHeader();
 }
 
-function selectAll() { allPages.forEach((_,i) => selectedIndices.add(i)); buildGallery(); }
+function selectAll() {
+  const groups = galleryGroups();
+  const isGrouped = groups.length >= 1 && allPages.length > 1;
+  allPages.forEach((p, i) => { if (!isGrouped || p.group === galleryFolder) selectedIndices.add(i); });
+  buildGallery();
+}
 function clearSelection() { selectedIndices.clear(); buildGallery(); }
 
 function refreshGalleryHeader() {
@@ -1099,9 +1388,17 @@ function refreshGalleryHeader() {
 }
 
 function enterViewer(showAll) {
-  viewSubset = (showAll || selectedIndices.size === 0)
-    ? null
-    : [...selectedIndices].sort((a, b) => a - b);
+  const groups = galleryGroups();
+  const isGrouped = groups.length >= 1 && allPages.length > 1;
+  if (showAll) {
+    if (isGrouped && galleryFolder !== null) {
+      viewSubset = allPages.map((p, i) => p.group === galleryFolder ? i : -1).filter(i => i >= 0);
+    } else {
+      viewSubset = null;
+    }
+  } else {
+    viewSubset = [...selectedIndices].sort((a, b) => a - b);
+  }
   buildSidebar();
   setMode('view');
   loadPage(viewSubset ? viewSubset[0] : 0);
@@ -1140,6 +1437,8 @@ function setPageColumns(idx, n) {
   p.linePolygons    = Object.fromEntries(sortedLines.map((l,i) => [i, (l.points||[]).map(pt=>pt.join(',')).join(' ')]));
   p.linesHtml       = generateTextList(sortedLines);
   p.overlayHtml     = generateOverlayBoxes(sortedLines);
+  p.tableHtml       = generateTableHtml(sortedLines, colInfo.numColumns, colInfo.pageMinX || 0, colInfo.pageWidth || 1000);
+  p.tableEdits      = {};
   const card = document.querySelectorAll('.gallery-card')[idx];
   if (card) {
     card.querySelectorAll('.gcol-btn').forEach((btn, i) =>
@@ -1147,6 +1446,22 @@ function setPageColumns(idx, n) {
     );
   }
 }
+
+// ── Editing sync (delegated once, survives innerHTML replacement) ─────────────
+document.getElementById('text-list').addEventListener('input', e => {
+  const lc = e.target.closest('.line-content');
+  if (!lc) return;
+  const id = lc.closest('.text-line').dataset.id;
+  const ot = document.querySelector(`.overlay-box[data-id="${id}"] .overlay-text`);
+  if (ot && ot.innerHTML !== lc.innerHTML) ot.innerHTML = lc.innerHTML;
+});
+document.getElementById('overlay-boxes').addEventListener('input', e => {
+  const ot = e.target.closest('.overlay-text');
+  if (!ot) return;
+  const id = ot.closest('.overlay-box').dataset.id;
+  const lc = document.querySelector(`.text-line[data-id="${id}"] .line-content`);
+  if (lc && lc.innerHTML !== ot.innerHTML) lc.innerHTML = ot.innerHTML;
+});
 
 // ── Hover sync (image ↔ text) ─────────────────────────────
 const rp = document.getElementById('right-panel');
@@ -1243,14 +1558,15 @@ function cycleStatus(id){
   setStatus(id,STATUS_CYCLE[(STATUS_CYCLE.indexOf(b.dataset.status)+1)%STATUS_CYCLE.length]);
 }
 function setupSync(){
-  document.querySelectorAll('.line-content').forEach(el=>{
-    const id=el.closest('.text-line').dataset.id;
-    el.addEventListener('input',()=>{ const b=document.querySelector(`.overlay-box[data-id="${id}"] .overlay-text`); if(b&&b.innerHTML!==el.innerHTML) b.innerHTML=el.innerHTML; });
-  });
-  document.querySelectorAll('.overlay-text').forEach(el=>{
-    const id=el.closest('.overlay-box').dataset.id;
-    el.addEventListener('input',()=>{ const v=document.querySelector(`.text-line[data-id="${id}"] .line-content`); if(v&&v.innerHTML!==el.innerHTML) v.innerHTML=el.innerHTML; });
-  });
+  // No-op: sync is handled by delegated listeners wired once at startup.
+}
+
+function syncFromTable(id, el) {
+  const html = el.innerHTML;
+  const lc = document.querySelector(`#text-list .text-line[data-id="${id}"] .line-content`);
+  if (lc && lc.innerHTML !== html) lc.innerHTML = html;
+  const ot = document.querySelector(`.overlay-box[data-id="${id}"] .overlay-text`);
+  if (ot && ot.innerHTML !== html) ot.innerHTML = html;
 }
 
 // ── Text view ─────────────────────────────────────────────
@@ -1282,19 +1598,23 @@ function copyAllText(){
 function fallbackCopy(text){ const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
 
 // ── Re-sort columns ───────────────────────────────────────
-function reSort(numCols){
-  const ids=Object.keys(lineCoords); if(!ids.length) return;
-  let minX=Infinity,maxX=-Infinity;
-  ids.forEach(id=>{ const[x,,w]=lineCoords[id]; minX=Math.min(minX,x); maxX=Math.max(maxX,x+w); });
-  const splits=[]; for(let i=1;i<numCols;i++) splits.push(minX+((maxX-minX)/numCols)*i);
-  const buckets=Array.from({length:numCols},()=>[]), colMap={};
-  ids.forEach(id=>{ let col=numCols-1; for(let i=0;i<splits.length;i++) if(lineSortData[id].cx<splits[i]){col=i;break;} buckets[col].push(id); colMap[id]=col; });
-  const order=[];
-  buckets.forEach(b=>{ b.sort((a,b)=>lineSortData[a].sy-lineSortData[b].sy); order.push(...b); });
-  const tl=document.getElementById('text-list');
-  order.forEach((id,i)=>{ const el=tl.querySelector(`.text-line[data-id="${id}"]`); if(el){ el.querySelector('.line-num').textContent=i+1; el.className=`text-line col-${colMap[id]}`; tl.appendChild(el); } const box=document.querySelector(`.overlay-box[data-id="${id}"]`); if(box){ box.className=`overlay-box col-${colMap[id]}`; const b=box.querySelector('.overlay-order'); if(b){b.textContent=i+1;b.className=`overlay-order order-col-${colMap[id]}`;} } });
-  document.querySelectorAll('.col-btn').forEach((b,i)=>b.classList.toggle('active-col',i+1===numCols));
-  if(document.getElementById('text-view').style.display!=='none') buildTextView();
+function reSort(numCols) {
+  if (currentPageIdx === null) return;
+  savePage(currentPageIdx);
+  setPageColumns(currentPageIdx, numCols);
+  const p = allPages[currentPageIdx];
+  lineCoords   = p.lineCoords;
+  lineSortData = p.lineSortData;
+  linePolygons = p.linePolygons;
+  document.getElementById('text-list').innerHTML     = p.linesHtml;
+  document.getElementById('overlay-boxes').innerHTML = p.overlayHtml;
+  document.getElementById('table-panel').innerHTML   = p.tableHtml || '';
+  document.getElementById('col-label').textContent   =
+    `${p.colCount} column${p.colCount!==1?'s':''} (${p.detectionLabel}) — changes:`;
+  document.querySelectorAll('.col-btn').forEach((b,i) => b.classList.toggle('active-col', i+1===p.colCount));
+  scaleOverlayBoxes();
+  setupSync();
+  if (document.getElementById('text-view').style.display !== 'none') buildTextView();
 }
 
 // ── Export XML ────────────────────────────────────────────
@@ -1362,7 +1682,7 @@ body{overflow:hidden;}
 <h1 id="page-title">${escH(allPages[0].title)}</h1>
 <div class="controls-group">
 <div class="page-nav"><button id="btn-prev-page" onclick="loadPage(currentPageIdx-1)" disabled>&#8592;</button><span id="page-counter">1 / ${n}</span><button id="btn-next-page" onclick="loadPage(currentPageIdx+1)" ${n===1?'disabled':''}>&#8594;</button></div>
-<div class="btn-tabs"><button id="btn-view" onclick="setMode('view')" class="active">Side-by-Side</button><button id="btn-edit" onclick="setMode('edit')">Overlay</button></div>
+<div class="btn-tabs"><button id="btn-view" onclick="setMode('view')" class="active">Side-by-Side</button><button id="btn-edit" onclick="setMode('edit')">Overlay</button><button id="btn-table" onclick="setMode('table')">Table</button></div>
 <button onclick="exportXML()" class="btn-primary">Export XML</button>
 </div></div>
 <div class="toolbar-row">
@@ -1376,6 +1696,7 @@ body{overflow:hidden;}
 <div id="left-panel" class="panel"><div class="image-container"><div id="highlight-rect" class="highlight-box"></div><img id="main-image" src="" alt="Scan"></div></div>
 <div id="right-panel" class="panel"><div class="rp-header"><div class="rp-toggle"><button id="btn-lines" onclick="setRightMode('lines')" class="active">Lines</button><button id="btn-textview" onclick="setRightMode('text')">Text</button></div><span class="rp-hint">Select text to copy</span></div><div id="text-list"></div><div id="text-view"></div></div>
 <div id="overlay-container" class="panel"><div id="overlay-wrapper"><img src="" class="overlay-img" id="overlay-image"><div id="overlay-boxes"></div></div></div>
+<div id="table-panel" class="panel"></div>
 </div></div></div></div>
 <script>
 const allPages=${pagesJson};
@@ -1384,15 +1705,16 @@ const STATUS_CYCLE=['unreviewed','verified','corrected','uncertain'];
 const STATUS_LABELS={unreviewed:'Unreviewed',verified:'Verified',corrected:'Corrected',uncertain:'Uncertain'};
 function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function escapeXml(s){return escH(s);}
-function savePage(idx){const p=allPages[idx];document.querySelectorAll('#text-list .text-line').forEach(el=>{const id=el.dataset.id;p.texts[id]=el.querySelector('.line-content').innerHTML;p.statuses[id]=el.querySelector('.status-badge')?.dataset.status||'unreviewed';});}
-function loadPage(idx){if(idx<0||idx>=allPages.length)return;if(currentPageIdx!==null)savePage(currentPageIdx);currentPageIdx=idx;const p=allPages[idx];document.getElementById('page-title').textContent=p.title;document.title=p.title;const mi=document.getElementById('main-image'),oi=document.getElementById('overlay-image');mi.src='';oi.src='';requestAnimationFrame(()=>{mi.src=p.imgSrc;oi.src=p.imgSrc;});document.getElementById('text-list').innerHTML=p.linesHtml;document.getElementById('overlay-boxes').innerHTML=p.overlayHtml;Object.entries(p.texts).forEach(([id,h])=>{const lc=document.querySelector(\`#text-list .text-line[data-id="\${id}"] .line-content\`);if(lc)lc.innerHTML=h;const ot=document.querySelector(\`.overlay-box[data-id="\${id}"] .overlay-text\`);if(ot)ot.innerHTML=h;});Object.entries(p.statuses).forEach(([id,s])=>setStatus(id,s));lineCoords=p.lineCoords;lineSortData=p.lineSortData;linePolygons=p.linePolygons;origWidth=p.origWidth||1;origHeight=p.origHeight||1;document.getElementById('col-label').textContent=\`\${p.colCount} column\${p.colCount!==1?'s':''} (\${p.detectionLabel}) — changes:\`;document.querySelectorAll('.col-btn').forEach((b,i)=>b.classList.toggle('active-col',i+1===p.colCount));setupSync();zoomLevel=null;document.querySelectorAll('.thumb-item').forEach((t,i)=>t.classList.toggle('active-thumb',i===idx));document.querySelectorAll('.thumb-item')[idx]?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('btn-prev-page').disabled=idx===0;document.getElementById('btn-next-page').disabled=idx===allPages.length-1;document.getElementById('page-counter').textContent=\`\${idx+1} / \${allPages.length}\`;if(document.getElementById('text-view').style.display!=='none')buildTextView();const bb=document.getElementById('toggle-boxes-btn');if(bb&&bb.textContent==='Show boxes')document.getElementById('overlay-boxes').classList.add('boxes-hidden');}
+function savePage(idx){const p=allPages[idx];document.querySelectorAll('#text-list .text-line').forEach(el=>{const id=el.dataset.id;p.texts[id]=el.querySelector('.line-content').innerHTML;p.statuses[id]=el.querySelector('.status-badge')?.dataset.status||'unreviewed';});p.tableEdits=p.tableEdits||{};document.querySelectorAll('#table-panel [data-id]').forEach(el=>{const t=el.querySelector('.tbl-text');if(t)p.tableEdits[el.dataset.id]=t.innerHTML;});}
+function loadPage(idx){if(idx<0||idx>=allPages.length)return;if(currentPageIdx!==null)savePage(currentPageIdx);currentPageIdx=idx;const p=allPages[idx];document.getElementById('page-title').textContent=p.title;document.title=p.title;const mi=document.getElementById('main-image'),oi=document.getElementById('overlay-image');mi.src='';oi.src='';requestAnimationFrame(()=>{mi.src=p.imgSrc;oi.src=p.imgSrc;});document.getElementById('text-list').innerHTML=p.linesHtml;document.getElementById('overlay-boxes').innerHTML=p.overlayHtml;document.getElementById('table-panel').innerHTML=p.tableHtml||'';Object.entries(p.tableEdits||{}).forEach(([id,h])=>{const c=document.querySelector(\`#table-panel [data-id="\${id}"] .tbl-text\`);if(c)c.innerHTML=h;});Object.entries(p.texts).forEach(([id,h])=>{const lc=document.querySelector(\`#text-list .text-line[data-id="\${id}"] .line-content\`);if(lc)lc.innerHTML=h;const ot=document.querySelector(\`.overlay-box[data-id="\${id}"] .overlay-text\`);if(ot)ot.innerHTML=h;});Object.entries(p.statuses).forEach(([id,s])=>setStatus(id,s));lineCoords=p.lineCoords;lineSortData=p.lineSortData;linePolygons=p.linePolygons;origWidth=p.origWidth||1;origHeight=p.origHeight||1;document.getElementById('col-label').textContent=\`\${p.colCount} column\${p.colCount!==1?'s':''} (\${p.detectionLabel}) — changes:\`;document.querySelectorAll('.col-btn').forEach((b,i)=>b.classList.toggle('active-col',i+1===p.colCount));setupSync();zoomLevel=null;document.querySelectorAll('.thumb-item').forEach((t,i)=>t.classList.toggle('active-thumb',i===idx));document.querySelectorAll('.thumb-item')[idx]?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('btn-prev-page').disabled=idx===0;document.getElementById('btn-next-page').disabled=idx===allPages.length-1;document.getElementById('page-counter').textContent=\`\${idx+1} / \${allPages.length}\`;if(document.getElementById('text-view').style.display!=='none')buildTextView();const bb=document.getElementById('toggle-boxes-btn');if(bb&&bb.textContent==='Show boxes')document.getElementById('overlay-boxes').classList.add('boxes-hidden');}
 function getFitZoom(){const c=document.getElementById('overlay-container'),img=document.getElementById('overlay-image');if(!img.naturalWidth)return 1;return Math.min(1,(c.clientWidth-32)/img.naturalWidth);}
 function applyZoom(){const img=document.getElementById('overlay-image');if(!img.naturalWidth)return;if(zoomLevel===null)zoomLevel=getFitZoom();img.style.width=(img.naturalWidth*zoomLevel)+'px';img.style.height='auto';scaleOverlayBoxes();const el=document.getElementById('zoom-display');if(el)el.textContent=Math.round(zoomLevel*100)+'%';}
 function zoomAt(d,fx,fy){if(zoomLevel===null)zoomLevel=getFitZoom();const oz=zoomLevel,nz=Math.min(4,Math.max(0.1,oz+d));if(nz===oz)return;const c=document.getElementById('overlay-container'),img=document.getElementById('overlay-image'),w=document.getElementById('overlay-wrapper');const cr=c.getBoundingClientRect(),wr=w.getBoundingClientRect(),wL=wr.left-cr.left+c.scrollLeft,wT=wr.top-cr.top+c.scrollTop;const iX=(c.scrollLeft+fx-wL)/oz,iY=(c.scrollTop+fy-wT)/oz;zoomLevel=nz;applyZoom();const cw=c.clientWidth,nWW=img.naturalWidth*nz,nWL=nWW<cw?(cw-nWW)/2:0;c.scrollLeft=Math.max(0,iX*nz+nWL-fx);c.scrollTop=Math.max(0,iY*nz+wT-fy);}
 function changeZoom(d){const c=document.getElementById('overlay-container');zoomAt(d,c.clientWidth/2,c.clientHeight/2);}
 function resetZoom(){zoomLevel=getFitZoom();applyZoom();const c=document.getElementById('overlay-container');c.scrollLeft=0;c.scrollTop=0;}
 function zoomTo1x(){const c=document.getElementById('overlay-container');zoomAt(1-(zoomLevel||getFitZoom()),c.clientWidth/2,c.clientHeight/2);}
-function setMode(m){document.getElementById('viewer-phase').className=m+'-mode';document.getElementById('btn-view').className=m==='view'?'active':'';document.getElementById('btn-edit').className=m==='edit'?'active':'';if(m==='edit')requestAnimationFrame(applyZoom);}
+function setMode(m){document.getElementById('viewer-phase').className=m+'-mode';document.getElementById('btn-view').className=m==='view'?'active':'';document.getElementById('btn-edit').className=m==='edit'?'active':'';document.getElementById('btn-table').className=m==='table'?'active':'';if(m==='edit')requestAnimationFrame(applyZoom);}
+function syncFromTable(id,el){const h=el.innerHTML;const lc=document.querySelector(\`#text-list .text-line[data-id="\${id}"] .line-content\`);if(lc&&lc.innerHTML!==h)lc.innerHTML=h;const ot=document.querySelector(\`.overlay-box[data-id="\${id}"] .overlay-text\`);if(ot&&ot.innerHTML!==h)ot.innerHTML=h;}
 function scaleOverlayBoxes(){const img=document.getElementById('overlay-image'),boxes=document.getElementById('overlay-boxes');if(!img.naturalWidth)return;const r=img.clientWidth/origWidth;boxes.style.cssText=\`position:absolute;top:0;left:0;width:\${img.clientWidth}px;height:\${origHeight*r}px;\`;document.querySelectorAll('.overlay-box').forEach(box=>{const id=box.dataset.id;if(!lineCoords[id])return;const[x,y,w,h]=lineCoords[id],sH=h*r;box.style.left=x*r+'px';box.style.top=y*r+'px';box.style.width=w*r+'px';box.style.height=sH+'px';box.style.fontSize=Math.max(8,Math.round(sH*0.6))+'px';box.style.lineHeight=sH+'px';const t=box.querySelector('.overlay-text');if(t)t.style.lineHeight=sH+'px';});}
 window.addEventListener('resize',()=>{if(document.getElementById('viewer-phase').className==='edit-mode')applyZoom();});
 const oc=document.getElementById('overlay-container');

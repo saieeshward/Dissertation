@@ -4,7 +4,7 @@ import logging
 import os
 from pathlib import Path
 
-from layout_engine import draw_layout, find_image, load_transcription, sort_lines_by_column
+from src.layout_engine import draw_layout, find_image, load_transcription, sort_lines_by_column
 
 logger = logging.getLogger(__name__)
 
