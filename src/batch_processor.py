@@ -9,7 +9,7 @@ from layout_engine import draw_layout, find_image, load_transcription, sort_line
 logger = logging.getLogger(__name__)
 
 
-def process_all(root_dir: str, output_dir: str) -> None:
+def process_all(root_dir: str, output_dir: str, num_columns: int = None) -> None:
     """Processes all XML and JSON transcription files found under root_dir.
 
     Output images and text files are written into per-document subdirectories
@@ -22,25 +22,38 @@ def process_all(root_dir: str, output_dir: str) -> None:
     processed = 0
     for i, file_path in enumerate(all_files, start=1):
         path = Path(file_path)
-        # Use the document folder name (parent of transcript/json dir) as a
-        # namespace to prevent collisions when the same filename appears in
-        # multiple datasets.
-        collection = path.parent.parent.name
-        img_out = Path(output_dir) / "images" / collection / (path.stem + ".png")
-        txt_out = Path(output_dir) / "text" / collection / (path.stem + ".txt")
+        # Mirror the data directory structure: strip the root prefix and the
+        # transcript/json leaf directory, leaving e.g. one-column/handwritten
+        # or two-column/print/DGZ_1800_7045 as the output subdirectory.
+        # rel_col = e.g. one-column/handwritten or two-column/print/DGZ_1800_7045
+        rel_col = path.relative_to(root_dir).parent.parent
+        # Insert images/ or text/ after the column-type prefix (first two parts)
+        # e.g. one-column/handwritten -> one-column/handwritten/images/
+        #      two-column/print/DGZ_1800_7045 -> two-column/print/images/DGZ_1800_7045/
+        parts = rel_col.parts
+        if len(parts) > 2:
+            # nested: column/type/collection -> column/type/images/collection
+            img_dir = Path(output_dir) / parts[0] / parts[1] / "images" / Path(*parts[2:])
+            txt_dir = Path(output_dir) / parts[0] / parts[1] / "text" / Path(*parts[2:])
+        else:
+            # flat: column/type -> column/type/images
+            img_dir = Path(output_dir) / rel_col / "images"
+            txt_dir = Path(output_dir) / rel_col / "text"
+        img_out = img_dir / (path.stem + ".png")
+        txt_out = txt_dir / (path.stem + ".txt")
 
         source_image = find_image(file_path)
 
-        logger.info("[%d/%d] %s/%s", i, len(all_files), collection, path.name)
+        logger.info("[%d/%d] %s/%s", i, len(all_files), rel_col, path.name)
         if not source_image:
             logger.warning("  no source image found, using default sizing")
 
         try:
-            img_out.parent.mkdir(parents=True, exist_ok=True)
-            txt_out.parent.mkdir(parents=True, exist_ok=True)
+            img_dir.mkdir(parents=True, exist_ok=True)
+            txt_dir.mkdir(parents=True, exist_ok=True)
 
             lines_data, canvas_size = load_transcription(file_path, source_image)
-            lines_data, _ = sort_lines_by_column(lines_data)
+            lines_data, _ = sort_lines_by_column(lines_data, num_columns=num_columns)
             draw_layout(lines_data, canvas_size, img_out)
 
             with open(txt_out, "w", encoding="utf-8") as f:
@@ -66,6 +79,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--output", default="output", help="Directory for output images and text."
     )
+    parser.add_argument(
+        "--columns", type=int, default=None,
+        help="Force a fixed column count (auto-detected if not specified)."
+    )
     args = parser.parse_args()
 
-    process_all(args.root, args.output)
+    process_all(args.root, args.output, num_columns=args.columns)

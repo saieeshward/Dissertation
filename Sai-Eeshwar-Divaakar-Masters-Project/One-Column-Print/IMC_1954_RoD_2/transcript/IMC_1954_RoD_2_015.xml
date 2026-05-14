@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15/pagecontent.xsd">
+    <Metadata>
+        <Creator>prov=READ-COOP:name=PyLaia@TranskribusPlatform:version=2.23.0:model_id=39995:lm=none:date=17_02_2025_23:53</Creator>
+        <Created>2025-02-17T17:26:09.716+01:00</Created>
+        <LastChange>2025-02-17T23:53:45.572+01:00</LastChange>
+        <TranskribusMetadata docId="6965734" pageId="91692702" pageNr="15" tsid="229481905" status="NEW" userId="21498" imgUrl="https://files.transkribus.eu/Get?id=JXPZDHQOODBRAIINECNLHQKC&amp;fileType=view" xmlUrl="https://files.transkribus.eu/Get?id=FLSIXZZEYIGGMVYNTDTYIEBF" imageId="76517178"/>
+    </Metadata>
+    <Page imageFilename="91692702.jpg" imageWidth="2479" imageHeight="3508">
+        <ReadingOrder>
+            <OrderedGroup id="ro_1740043396864" caption="Regions reading order">
+                <RegionRefIndexed index="0" regionRef="tr_1"/>
+            </OrderedGroup>
+        </ReadingOrder>
+        <TextRegion orientation="0.0" id="tr_1" custom="readingOrder {index:0;}">
+            <Coords points="355,285 355,2932 1994,2932 1994,285"/>
+            <TextLine id="tr_1_tl_1" custom="readingOrder {index:0;}">
+                <Coords points="807,343 991,372 1054,351 1111,372 1144,345 1191,372 1530,355 1530,247 1315,270 1230,225 1183,259 976,233 848,239 807,268"/>
+                <Baseline points="818,322 853,322 889,322 925,323 961,324 997,322 1032,322 1068,322 1104,322 1140,321 1176,319 1211,321 1247,324 1283,324 1319,323 1355,325 1390,323 1426,324 1462,324 1498,322 1534,322"/>
+                <TextEquiv>
+                    <Unicode>REGISTRY OF DEEDS, DUBLIN</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_2" custom="readingOrder {index:1;}">
+                <Coords points="427,474 1989,472 1989,370 1826,396 1769,339 1556,396 427,370"/>
+                <Baseline points="438,450 515,448 593,447 671,447 749,447 827,450 904,449 982,450 1060,450 1138,450 1216,452 1293,450 1371,453 1449,453 1527,452 1605,450 1682,450 1760,451 1838,453 1916,453 1994,453"/>
+                <TextEquiv>
+                    <Unicode>Ballyhay and lands of Ardra, Co. Cork, and all other his estate</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_3" custom="readingOrder {index:2;}">
+                <Coords points="347,527 1985,545 1985,470 1900,460 707,484 347,443"/>
+                <Baseline points="358,513 439,513 521,513 602,513 684,511 766,510 847,510 929,510 1011,513 1092,515 1174,513 1256,513 1337,513 1419,513 1501,516 1582,515 1664,516 1746,516 1827,516 1909,516 1991,513"/>
+                <TextEquiv>
+                    <Unicode>in Co. Cork or elsewhere which belonged to the testator in right of</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_4" custom="readingOrder {index:3;}">
+                <Coords points="347,611 1462,619 1462,543 1405,527 347,531"/>
+                <Baseline points="358,576 413,576 469,576 524,576 580,576 635,576 691,576 746,576 802,576 857,576 913,576 968,576 1024,573 1079,576 1135,576 1190,576 1246,576 1301,576 1357,579 1412,579 1468,579"/>
+                <TextEquiv>
+                    <Unicode>his mother Margaret Cooke otherwise Tynte.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_5" custom="readingOrder {index:4;}">
+                <Coords points="435,682 1989,701 1989,598 1752,611 1650,562 1444,621 435,611"/>
+                <Baseline points="447,656 524,658 601,658 679,659 756,662 833,660 911,660 988,662 1065,662 1143,659 1220,661 1297,662 1375,662 1452,662 1529,662 1607,662 1684,662 1761,665 1839,662 1916,665 1994,668"/>
+                <TextEquiv>
+                    <Unicode>Witnesses: Samuel Luther, Youghall, merchant, Geo. Mannix,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_6" custom="readingOrder {index:5;}">
+                <Coords points="366,748 1614,750 1614,672 784,672 752,705 366,674"/>
+                <Baseline points="376,722 438,723 500,725 562,725 624,727 686,728 748,728 810,726 872,725 934,725 997,725 1059,725 1121,725 1183,725 1245,725 1307,725 1369,726 1431,728 1493,728 1555,728 1618,728"/>
+                <TextEquiv>
+                    <Unicode>Youghall, gent., Thos. Gimlet, Youghall, merchant,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_7" custom="readingOrder {index:6;}">
+                <Coords points="437,833 978,866 1438,817 1487,856 1763,852 1781,754 1710,713 1567,780 1056,737 435,762"/>
+                <Baseline points="447,806 513,807 580,809 647,808 714,809 781,809 848,809 915,807 982,809 1049,809 1116,812 1182,809 1249,809 1316,810 1383,812 1450,810 1517,812 1584,811 1651,812 1718,812 1785,812"/>
+                <TextEquiv>
+                    <Unicode>Memorial witnessed by: Samuel Luther, Thos. Gimlet.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_8" custom="readingOrder {index:7;}">
+                <Coords points="347,923 390,948 453,954 474,938 576,940 603,919 654,940 703,923 733,948 768,929 768,846 707,827 666,852 633,827 576,850 554,831 521,854 427,821 347,835"/>
+                <Baseline points="358,892 383,894 409,895 435,893 461,892 487,892 513,891 539,889 565,889 591,890 617,891 643,892 669,892 695,894 721,896 747,899 773,900"/>
+                <TextEquiv>
+                    <Unicode>124, 16, 83604</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_9" custom="readingOrder {index:8;}">
+                <Coords points="1364,956 1393,956 1426,923 1501,913 1532,929 1646,923 1673,948 1822,929 1820,819 1767,852 1730,835 1689,852 1650,831 1589,846 1556,831 1513,864 1428,823 1364,844"/>
+                <Baseline points="1376,889 1402,891 1428,892 1455,894 1481,895 1507,895 1534,895 1560,895 1586,895 1613,895 1639,895 1665,896 1692,898 1718,898 1744,897 1771,896 1797,896 1824,898"/>
+                <TextEquiv>
+                    <Unicode>Thos. Cooke (seal)</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_10" custom="readingOrder {index:9;}">
+                <Coords points="343,1156 425,1121 652,1156 829,1127 1189,1140 1189,1058 1070,1046 1021,1005 964,1052 938,1027 721,1042 684,1011 615,1042 586,1019 488,1046 447,1023 417,1054 343,1036"/>
+                <Baseline points="355,1116 396,1113 438,1110 480,1110 522,1112 564,1113 605,1113 647,1113 689,1113 731,1113 773,1114 814,1115 856,1113 898,1113 940,1113 982,1113 1023,1116 1065,1116 1107,1116 1149,1118 1191,1116"/>
+                <TextEquiv>
+                    <Unicode>5 SMITH, JAMES, Dublin, Esq.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_11" custom="readingOrder {index:10;}">
+                <Coords points="429,1211 1134,1244 1469,1219 1469,1119 1381,1103 1150,1158 429,1152"/>
+                <Baseline points="441,1197 492,1197 544,1200 595,1200 647,1198 698,1197 750,1197 801,1200 853,1200 904,1200 956,1200 1007,1200 1059,1202 1110,1200 1162,1200 1213,1200 1265,1200 1316,1200 1368,1200 1419,1198 1471,1200"/>
+                <TextEquiv>
+                    <Unicode>12 June 1746. Narrate 1 p. 9 July 1746.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_12" custom="readingOrder {index:11;}">
+                <Coords points="433,1297 1983,1324 1983,1199 1910,1187 1136,1250 433,1238"/>
+                <Baseline points="444,1280 521,1280 598,1280 675,1280 752,1280 830,1280 907,1281 984,1280 1061,1283 1138,1285 1216,1283 1293,1283 1370,1283 1447,1283 1524,1286 1602,1283 1679,1286 1756,1283 1833,1286 1910,1283 1988,1280"/>
+                <TextEquiv>
+                    <Unicode>His wife Ruth Smith, extx. His eldest son John Smith. His</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_13" custom="readingOrder {index:12;}">
+                <Coords points="349,1368 1558,1379 1558,1305 1424,1293 349,1303"/>
+                <Baseline points="361,1346 421,1346 481,1346 541,1346 601,1346 661,1344 721,1346 782,1348 842,1346 902,1346 962,1346 1022,1346 1082,1346 1142,1346 1203,1344 1263,1346 1323,1346 1383,1346 1443,1343 1503,1346 1564,1346"/>
+                <TextEquiv>
+                    <Unicode>son Edward. Rev. Richd. Ratcliffe, clerk, trustee.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_14" custom="readingOrder {index:13;}">
+                <Coords points="427,1442 1983,1438 1944,1338 1889,1383 1634,1338 1509,1381 427,1387"/>
+                <Baseline points="438,1427 515,1427 593,1430 670,1427 748,1430 825,1430 903,1430 980,1430 1058,1427 1135,1430 1213,1430 1290,1427 1368,1430 1445,1428 1523,1430 1600,1430 1678,1430 1755,1430 1833,1430 1910,1430 1988,1427"/>
+                <TextEquiv>
+                    <Unicode>His lands etc. in Co, of Tipperary and Waterford. His lands</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_15" custom="readingOrder {index:14;}">
+                <Coords points="349,1520 1981,1516 1981,1452 1932,1444 349,1446"/>
+                <Baseline points="361,1492 442,1492 523,1495 604,1492 685,1492 767,1492 848,1492 929,1495 1010,1492 1091,1492 1173,1492 1254,1492 1335,1494 1416,1495 1497,1492 1579,1493 1660,1492 1741,1493 1822,1495 1903,1492 1985,1495"/>
+                <TextEquiv>
+                    <Unicode>and premises in Co. Antrim to such of his children as his said wife</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_16" custom="readingOrder {index:15;}">
+                <Coords points="349,1583 1983,1581 1983,1516 1877,1499 349,1520"/>
+                <Baseline points="361,1555 442,1558 523,1556 605,1557 686,1555 767,1558 849,1555 930,1555 1011,1555 1093,1555 1174,1555 1255,1555 1337,1558 1418,1557 1499,1557 1581,1555 1662,1558 1743,1558 1825,1557 1906,1555 1988,1558"/>
+                <TextEquiv>
+                    <Unicode>shall think fit. His houses in Ross Lane and Kennedys Lane, Dublin.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_17" custom="readingOrder {index:16;}">
+                <Coords points="429,1646 1979,1685 1959,1579 429,1577"/>
+                <Baseline points="441,1636 518,1638 595,1639 672,1642 749,1642 826,1642 903,1641 980,1639 1057,1640 1134,1639 1211,1640 1288,1642 1365,1639 1442,1642 1519,1642 1596,1645 1673,1642 1750,1642 1827,1642 1904,1645 1982,1648"/>
+                <TextEquiv>
+                    <Unicode>Witnesses: Redmd. Boate, Dublin, chirurgeon, Jos. Kathrens,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_18" custom="readingOrder {index:17;}">
+                <Coords points="347,1732 1505,1746 1483,1661 827,1677 717,1642 533,1677 347,1634"/>
+                <Baseline points="358,1701 415,1701 473,1703 530,1704 588,1707 646,1705 703,1705 761,1707 818,1704 876,1702 934,1701 991,1704 1049,1701 1106,1701 1164,1701 1222,1704 1279,1704 1337,1701 1394,1701 1452,1704 1510,1704"/>
+                <TextEquiv>
+                    <Unicode>Dublin, gent., Timothy Green, Dublin, yeoman.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_19" custom="readingOrder {index:18;}">
+                <Coords points="429,1812 743,1844 1779,1818 1779,1730 1673,1701 1348,1750 1168,1716 429,1730"/>
+                <Baseline points="441,1788 508,1789 575,1788 642,1787 709,1788 777,1788 844,1785 911,1786 978,1785 1045,1786 1113,1788 1180,1788 1247,1785 1314,1787 1381,1788 1449,1788 1516,1788 1583,1788 1650,1788 1717,1788 1785,1791"/>
+                <TextEquiv>
+                    <Unicode>Memorial witnessed by: Timothy Green, Jos. Kathrens.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_20" custom="readingOrder {index:19;}">
+                <Coords points="343,1908 413,1906 449,1924 478,1900 517,1922 554,1904 619,1908 635,1924 674,1906 705,1916 705,1810 582,1812 554,1830 527,1804 460,1826 439,1810 394,1804 382,1816 343,1801"/>
+                <Baseline points="355,1871 380,1873 405,1874 431,1874 456,1874 481,1874 507,1874 532,1874 557,1874 583,1874 608,1874 633,1873 659,1872 684,1872 710,1874"/>
+                <TextEquiv>
+                    <Unicode>124, 72, 83831</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_21" custom="readingOrder {index:20;}">
+                <Coords points="1389,1887 1477,1883 1495,1900 1563,1893 1589,1908 1712,1893 1746,1914 1773,1897 1830,1902 1830,1795 1699,1828 1585,1810 1556,1826 1507,1810 1462,1834 1415,1812 1389,1820"/>
+                <Baseline points="1400,1868 1425,1871 1451,1874 1476,1874 1502,1874 1528,1874 1553,1874 1579,1874 1605,1874 1630,1874 1656,1874 1682,1874 1707,1874 1733,1874 1759,1874 1784,1874 1810,1875 1836,1877"/>
+                <TextEquiv>
+                    <Unicode>R. Radcliffe (seal)</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_22" custom="readingOrder {index:21;}">
+                <Coords points="1381,1979 1834,1981 1834,1900 1804,1893 1748,1912 1675,1897 1589,1908 1560,1893 1511,1912 1381,1883"/>
+                <Baseline points="1391,1955 1417,1957 1443,1958 1470,1958 1496,1958 1522,1958 1549,1958 1575,1958 1601,1958 1628,1959 1654,1961 1680,1960 1707,1958 1733,1958 1759,1959 1786,1960 1812,1960 1839,1958"/>
+                <TextEquiv>
+                    <Unicode>Ruth Smith (seal)</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_23" custom="readingOrder {index:22;}">
+                <Coords points="347,2220 511,2192 1046,2194 1138,2226 1254,2200 1254,2094 956,2118 690,2071 603,2108 347,2110"/>
+                <Baseline points="358,2176 403,2176 448,2173 493,2173 538,2173 583,2176 628,2173 673,2176 718,2179 763,2179 808,2176 853,2176 898,2176 943,2176 988,2179 1033,2179 1078,2182 1123,2179 1168,2179 1213,2179 1259,2179"/>
+                <TextEquiv>
+                    <Unicode>6 HOWISON, JOHN, Dublin, gent.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_24" custom="readingOrder {index:23;}">
+                <Coords points="433,2300 1513,2296 1513,2200 1438,2185 1142,2226 433,2202"/>
+                <Baseline points="444,2263 497,2259 551,2257 604,2259 658,2260 712,2260 765,2260 819,2260 872,2260 926,2262 980,2263 1033,2263 1087,2263 1140,2265 1194,2266 1248,2263 1301,2266 1355,2265 1408,2260 1462,2259 1516,2263"/>
+                <TextEquiv>
+                    <Unicode>17 Dec. 1744. Narrate 2 pp. 19 Aug. 1746.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_25" custom="readingOrder {index:24;}">
+                <Coords points="433,2359 1983,2373 1983,2267 1879,2251 1311,2312 433,2300"/>
+                <Baseline points="444,2343 521,2343 598,2343 675,2346 752,2343 830,2343 907,2343 984,2346 1061,2345 1138,2346 1216,2345 1293,2346 1370,2346 1447,2344 1524,2346 1602,2343 1679,2346 1756,2346 1833,2346 1910,2345 1988,2343"/>
+                <TextEquiv>
+                    <Unicode>An annuity payable to his mother. His father, deceased. His</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_26" custom="readingOrder {index:25;}">
+                <Coords points="355,2431 1987,2435 1987,2373 1875,2355 355,2355"/>
+                <Baseline points="367,2406 448,2406 529,2406 610,2406 691,2406 773,2406 854,2409 935,2407 1016,2408 1097,2409 1179,2409 1260,2409 1341,2407 1422,2406 1503,2409 1585,2409 1666,2409 1747,2409 1828,2412 1909,2409 1991,2406"/>
+                <TextEquiv>
+                    <Unicode>brother Thos. Howison. His brother George Howison. His brother</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_27" custom="readingOrder {index:26;}">
+                <Coords points="362,2484 1983,2496 1983,2437 1781,2420 362,2429"/>
+                <Baseline points="373,2466 453,2469 534,2469 615,2467 696,2470 776,2472 857,2471 938,2474 1019,2472 1099,2472 1180,2472 1261,2472 1342,2472 1422,2472 1503,2472 1584,2475 1665,2475 1745,2472 1826,2473 1907,2472 1988,2472"/>
+                <TextEquiv>
+                    <Unicode>Richd. Howison, His sister Hannah Howison, exor. His sister</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_28" custom="readingOrder {index:27;}">
+                <Coords points="366,2551 1987,2553 1987,2500 1708,2480 1501,2520 1303,2478 366,2490"/>
+                <Baseline points="376,2528 456,2533 537,2532 618,2531 699,2531 779,2531 860,2533 941,2534 1022,2534 1102,2534 1183,2534 1264,2537 1345,2534 1425,2534 1506,2535 1587,2537 1668,2534 1748,2533 1829,2532 1910,2533 1991,2531"/>
+                <TextEquiv>
+                    <Unicode>Elizth. Howison. His sister Sarah Howison, His sister Frances</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_29" custom="readingOrder {index:28;}">
+                <Coords points="359,2616 1985,2618 1985,2551 692,2543 615,2578 359,2545"/>
+                <Baseline points="370,2594 451,2594 532,2596 613,2596 694,2592 775,2594 856,2597 937,2597 1018,2599 1099,2597 1180,2600 1261,2600 1342,2600 1423,2600 1504,2600 1585,2599 1666,2597 1747,2597 1828,2599 1909,2597 1991,2597"/>
+                <TextEquiv>
+                    <Unicode>Howison. His uncle Charles Howison and his sister Hannah</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_30" custom="readingOrder {index:29;}">
+                <Coords points="362,2680 1983,2684 1957,2618 1607,2596 1485,2629 362,2618"/>
+                <Baseline points="373,2657 453,2657 534,2657 615,2656 696,2657 776,2663 857,2660 938,2663 1019,2661 1099,2662 1180,2660 1261,2663 1342,2663 1422,2663 1503,2661 1584,2660 1665,2660 1745,2660 1826,2661 1907,2661 1988,2657"/>
+                <TextEquiv>
+                    <Unicode>Howison exors, and guardians to such of his brothers and sisters</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_31" custom="readingOrder {index:30;}">
+                <Coords points="362,2731 1989,2772 1989,2682 1820,2668 362,2684"/>
+                <Baseline points="373,2716 454,2721 535,2722 616,2719 697,2720 778,2722 859,2722 940,2722 1021,2722 1102,2722 1183,2725 1264,2725 1345,2725 1426,2723 1507,2722 1588,2722 1669,2725 1750,2722 1831,2722 1912,2723 1994,2725"/>
+                <TextEquiv>
+                    <Unicode>as should be minors at his death. Henry Mitchell and Frederick</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_32" custom="readingOrder {index:31;}">
+                <Coords points="359,2810 1201,2810 1199,2749 1050,2735 357,2743"/>
+                <Baseline points="370,2785 411,2782 453,2782 495,2784 537,2785 579,2785 620,2785 662,2785 704,2785 746,2785 788,2785 829,2786 871,2788 913,2788 955,2788 997,2788 1038,2788 1080,2788 1122,2788 1164,2788 1206,2788"/>
+                <TextEquiv>
+                    <Unicode>Falkiner, Dublin, Esqrs., trustees.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_33" custom="readingOrder {index:32;}">
+                <Coords points="372,2892 1979,2884 1957,2835 372,2841"/>
+                <Baseline points="382,2872 462,2875 542,2875 622,2875 702,2875 782,2878 862,2878 943,2878 1023,2878 1103,2878 1183,2878 1263,2880 1343,2880 1423,2878 1504,2878 1584,2878 1664,2877 1744,2876 1824,2878 1904,2878 1985,2878"/>
+                <TextEquiv>
+                    <Unicode>(1) Pages 17 and 18 in Book 124 are missing. The names of the witnesses to</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_34" custom="readingOrder {index:33;}">
+                <Coords points="359,2964 1977,2964 1977,2884 1926,2880 359,2890"/>
+                <Baseline points="370,2919 450,2921 531,2922 611,2922 692,2922 773,2922 853,2920 934,2922 1014,2922 1095,2922 1176,2922 1256,2922 1337,2922 1417,2922 1498,2922 1579,2922 1659,2922 1740,2922 1820,2922 1901,2922 1982,2922"/>
+                <TextEquiv>
+                    <Unicode>the registration of the memorial have been taken from the original memorial.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextEquiv>
+                <Unicode></Unicode>
+            </TextEquiv>
+        </TextRegion>
+    </Page>
+</PcGts>

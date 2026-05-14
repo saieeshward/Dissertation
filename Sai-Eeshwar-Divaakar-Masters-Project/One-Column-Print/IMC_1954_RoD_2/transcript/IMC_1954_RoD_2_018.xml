@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15/pagecontent.xsd">
+    <Metadata>
+        <Creator>prov=READ-COOP:name=PyLaia@TranskribusPlatform:version=2.23.0:model_id=39995:lm=none:date=17_02_2025_23:53</Creator>
+        <Created>2025-02-17T17:26:10.455+01:00</Created>
+        <LastChange>2025-02-17T23:53:46.020+01:00</LastChange>
+        <TranskribusMetadata docId="6965734" pageId="91692811" pageNr="18" tsid="229481526" status="NEW" userId="21498" imgUrl="https://files.transkribus.eu/Get?id=FMAYTMBXLTUCTUZQEINVDWHM&amp;fileType=view" xmlUrl="https://files.transkribus.eu/Get?id=UGDRGFQNKWJBPWLAWLPBYFRQ" imageId="76517066"/>
+    </Metadata>
+    <Page imageFilename="91692811.jpg" imageWidth="2479" imageHeight="3508">
+        <ReadingOrder>
+            <OrderedGroup id="ro_1740043396892" caption="Regions reading order">
+                <RegionRefIndexed index="0" regionRef="tr_1"/>
+            </OrderedGroup>
+        </ReadingOrder>
+        <TextRegion orientation="0.0" id="tr_1" custom="readingOrder {index:0;}">
+            <Coords points="522,369 522,3030 2146,3030 2146,369"/>
+            <TextLine id="tr_1_tl_1" custom="readingOrder {index:0;}">
+                <Coords points="1062,451 1287,459 1404,427 1518,459 1587,451 1587,326 1461,336 1441,318 1423,336 1392,322 1281,340 1241,340 1210,312 1184,336 1062,326"/>
+                <Baseline points="1074,409 1099,411 1125,412 1151,410 1177,409 1203,409 1229,409 1254,409 1280,409 1306,409 1332,409 1358,408 1384,406 1410,406 1435,406 1461,406 1487,407 1513,411 1539,411 1565,409 1591,412"/>
+                <TextEquiv>
+                    <Unicode>AESTRACTS OF WILLS</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_2" custom="readingOrder {index:1;}">
+                <Coords points="597,550 2129,573 2129,455 597,461"/>
+                <Baseline points="609,531 685,533 761,531 837,534 914,533 990,536 1066,534 1142,537 1219,534 1295,536 1371,534 1447,534 1524,536 1600,534 1676,537 1752,534 1829,537 1905,537 1981,538 2057,538 2134,540"/>
+                <TextEquiv>
+                    <Unicode>Witnesses: Edmd. Glinan, innkeeper and William McHugo, gent.,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_3" custom="readingOrder {index:2;}">
+                <Coords points="510,621 1344,613 1435,648 2032,613 2032,565 1957,548 510,540"/>
+                <Baseline points="522,594 597,597 673,600 749,597 824,597 900,597 976,600 1051,600 1127,600 1203,600 1279,600 1354,600 1430,600 1506,600 1581,599 1657,602 1733,600 1808,600 1884,600 1960,600 2036,600"/>
+                <TextEquiv>
+                    <Unicode>both of Mucklosoln, John Gately, Ahaskra, Co. Galway, miller.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_4" custom="readingOrder {index:3;}">
+                <Coords points="589,694 2129,694 2129,609 1852,650 1740,615 1253,650 589,623"/>
+                <Baseline points="600,680 676,680 753,680 830,680 906,677 983,677 1060,680 1136,683 1213,682 1290,683 1367,683 1443,683 1520,683 1597,683 1673,683 1750,681 1827,683 1903,683 1980,682 2057,683 2134,680"/>
+                <TextEquiv>
+                    <Unicode>Codicil witnessed by: Mary Glinan, wife of said Edmond, Michael</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_5" custom="readingOrder {index:4;}">
+                <Coords points="510,757 805,795 2137,787 2125,696 629,708 510,666"/>
+                <Baseline points="522,746 602,743 683,746 764,746 845,746 926,746 1007,746 1088,746 1169,746 1250,746 1331,746 1411,746 1492,747 1573,746 1654,746 1735,746 1816,746 1897,746 1978,746 2059,745 2140,746"/>
+                <TextEquiv>
+                    <Unicode>Bourke of Ahaskra aforesaid, Peter Gready, servant to said Ross</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_6" custom="readingOrder {index:5;}">
+                <Coords points="524,850 563,852 577,838 615,848 625,838 631,844 662,832 672,838 714,836 712,767 680,763 664,769 656,761 633,773 615,761 561,767 536,755 520,757"/>
+                <Baseline points="534,809 560,807 586,806 613,808 639,810 666,812 692,812 719,812"/>
+                <TextEquiv>
+                    <Unicode>Mahon.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_7" custom="readingOrder {index:6;}">
+                <Coords points="595,917 2137,933 2097,803 1862,830 1787,795 1534,848 1168,799 595,848"/>
+                <Baseline points="606,892 682,894 759,895 836,895 913,895 990,892 1067,894 1143,895 1220,892 1297,893 1374,892 1451,895 1528,893 1605,895 1681,895 1758,895 1835,895 1912,894 1989,892 2066,895 2143,901"/>
+                <TextEquiv>
+                    <Unicode>Memorial witnessed by: Peter Gready, Robt. Stafford, Dublin,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_8" custom="readingOrder {index:7;}">
+                <Coords points="520,988 534,986 559,998 579,979 593,988 609,969 617,969 642,994 652,994 650,915 633,919 617,911 609,919 577,899 548,899 528,884 518,884"/>
+                <Baseline points="531,958 556,956 581,955 606,955 631,957 656,961"/>
+                <TextEquiv>
+                    <Unicode>gent.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_9" custom="readingOrder {index:8;}">
+                <Coords points="514,1077 542,1071 589,1091 615,1075 907,1083 907,967 836,957 763,973 712,951 644,994 617,969 559,998 514,986"/>
+                <Baseline points="525,1041 550,1038 576,1038 602,1038 627,1040 653,1040 679,1038 704,1038 730,1038 756,1040 781,1041 807,1039 833,1038 858,1038 884,1038 910,1038"/>
+                <TextEquiv>
+                    <Unicode>123, 296, 84641</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_10" custom="readingOrder {index:9;}">
+                <Coords points="1481,1077 1607,1093 1744,1062 1823,1093 1866,1075 1945,1085 1945,971 1912,953 1862,971 1672,955 1623,971 1587,947 1512,949 1481,933"/>
+                <Baseline points="1492,1044 1517,1041 1542,1038 1568,1040 1593,1041 1618,1041 1644,1041 1669,1041 1695,1043 1720,1044 1745,1044 1771,1043 1796,1042 1822,1041 1847,1041 1872,1041 1898,1041 1923,1043 1949,1047"/>
+                <TextEquiv>
+                    <Unicode>Ross Mahon (scal)</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_11" custom="readingOrder {index:10;}">
+                <Coords points="514,1269 1983,1279 1947,1139 1755,1190 1664,1141 1451,1190 1168,1137 514,1170"/>
+                <Baseline points="525,1238 598,1238 671,1238 744,1241 817,1238 890,1238 963,1238 1037,1238 1110,1241 1183,1240 1256,1241 1329,1238 1402,1240 1475,1242 1549,1241 1622,1241 1695,1241 1768,1243 1841,1243 1914,1241 1988,1241"/>
+                <TextEquiv>
+                    <Unicode>11 LAWLESS, DENNIS, Newstreet, Co. Dublin, gardener.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_12" custom="readingOrder {index:11;}">
+                <Coords points="615,1356 1670,1360 1670,1269 1631,1265 615,1267"/>
+                <Baseline points="626,1322 678,1325 730,1323 783,1325 835,1323 888,1322 940,1325 992,1322 1045,1326 1097,1328 1150,1328 1202,1325 1254,1328 1307,1328 1359,1328 1412,1328 1464,1328 1516,1328 1569,1325 1621,1325 1674,1328"/>
+                <TextEquiv>
+                    <Unicode>27 Jan. 1746. Narrate  p. 31 Jan. 1746.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_13" custom="readingOrder {index:12;}">
+                <Coords points="601,1427 2137,1429 2137,1324 2066,1313 1402,1378 1307,1340 601,1348"/>
+                <Baseline points="612,1406 688,1406 765,1406 841,1406 918,1406 994,1409 1071,1409 1147,1409 1224,1410 1300,1409 1377,1412 1454,1411 1530,1412 1607,1410 1683,1412 1760,1412 1836,1412 1913,1412 1989,1412 2066,1411 2143,1412"/>
+                <TextEquiv>
+                    <Unicode>His wife Mary Lawless, exor. His son Peter, under age, unmarried.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_14" custom="readingOrder {index:13;}">
+                <Coords points="514,1498 2137,1485 2137,1429 733,1437 514,1382"/>
+                <Baseline points="525,1471 605,1471 686,1471 767,1471 848,1471 929,1474 1010,1471 1091,1471 1172,1474 1253,1474 1334,1474 1414,1471 1495,1473 1576,1474 1657,1474 1738,1474 1819,1474 1900,1474 1981,1472 2062,1471 2143,1474"/>
+                <TextEquiv>
+                    <Unicode>His daughter Christian Lawless. His daughter Dunn's two sons</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_15" custom="readingOrder {index:14;}">
+                <Coords points="520,1540 2137,1548 2137,1500 2046,1481 520,1496"/>
+                <Baseline points="531,1534 611,1534 692,1534 772,1534 853,1534 934,1537 1014,1536 1095,1534 1175,1537 1256,1537 1337,1537 1417,1535 1498,1537 1578,1537 1659,1537 1740,1537 1820,1537 1901,1535 1981,1534 2062,1535 2143,1537"/>
+                <TextEquiv>
+                    <Unicode>Dennis and James, 5/- to said daughter Dunn. His daughter Ellinor</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_16" custom="readingOrder {index:15;}">
+                <Coords points="522,1615 1149,1653 2143,1631 2141,1544 522,1548"/>
+                <Baseline points="534,1600 614,1599 695,1598 775,1601 856,1597 937,1597 1017,1597 1098,1597 1178,1600 1259,1600 1340,1603 1420,1600 1501,1600 1581,1600 1662,1602 1743,1600 1823,1600 1904,1601 1984,1601 2065,1600 2146,1600"/>
+                <TextEquiv>
+                    <Unicode>Fyance (1) wife to Robert Fyance, her two children Lawless and</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_17" custom="readingOrder {index:16;}">
+                <Coords points="524,1708 555,1706 583,1684 605,1702 627,1684 637,1694 652,1684 668,1700 708,1690 706,1615 682,1623 674,1617 654,1627 627,1611 587,1623 563,1613 536,1625 522,1623"/>
+                <Baseline points="534,1659 559,1659 585,1659 610,1659 636,1660 661,1662 687,1663 713,1665"/>
+                <TextEquiv>
+                    <Unicode>Esther.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_18" custom="readingOrder {index:17;}">
+                <Coords points="597,1759 2137,1779 2137,1706 2016,1651 1722,1702 1664,1649 1350,1696 1224,1655 1180,1700 1079,1657 597,1702"/>
+                <Baseline points="609,1743 685,1743 762,1745 839,1746 915,1746 992,1746 1069,1748 1145,1749 1222,1746 1299,1746 1376,1743 1452,1746 1529,1746 1606,1747 1682,1749 1759,1749 1836,1749 1912,1749 1989,1749 2066,1749 2143,1755"/>
+                <TextEquiv>
+                    <Unicode>Rev. Richard Lincoln. Edmund Kelly, Grangegorman Lane,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_19" custom="readingOrder {index:18;}">
+                <Coords points="522,1852 1572,1844 1540,1763 973,1746 759,1781 522,1746"/>
+                <Baseline points="534,1812 586,1809 638,1809 690,1809 742,1811 794,1812 846,1809 898,1809 950,1809 1002,1809 1055,1809 1107,1811 1159,1812 1211,1809 1263,1809 1315,1809 1367,1809 1419,1809 1471,1809 1523,1809 1576,1812"/>
+                <TextEquiv>
+                    <Unicode>gardener, exor. His holding in New Street,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_20" custom="readingOrder {index:19;}">
+                <Coords points="601,1900 1184,1943 2131,1927 2131,1825 1959,1848 1757,1799 1532,1852 601,1840"/>
+                <Baseline points="612,1886 688,1889 764,1891 840,1892 917,1892 993,1892 1069,1893 1145,1892 1222,1892 1298,1892 1374,1892 1450,1894 1527,1895 1603,1895 1679,1892 1755,1895 1832,1895 1908,1895 1984,1895 2060,1895 2137,1898"/>
+                <TextEquiv>
+                    <Unicode>Witnesses: John Moran, weaver and Bartholomew Ward, carpenter,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_21" custom="readingOrder {index:20;}">
+                <Coords points="520,1969 559,1987 613,1967 668,1995 694,1973 1004,1979 1004,1908 945,1925 899,1908 785,1923 745,1904 668,1923 583,1892 520,1900"/>
+                <Baseline points="531,1958 556,1956 581,1955 606,1955 631,1956 656,1957 681,1958 707,1958 732,1957 757,1955 782,1953 807,1952 832,1954 858,1955 883,1955 908,1954 933,1952 958,1955 983,1958 1009,1958"/>
+                <TextEquiv>
+                    <Unicode>both of New Street.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_22" custom="readingOrder {index:21;}">
+                <Coords points="595,2058 2137,2076 2123,1929 2012,1985 1904,1947 1813,1985 1243,1951 595,1979"/>
+                <Baseline points="606,2039 682,2041 759,2040 836,2039 913,2042 990,2042 1067,2042 1143,2042 1220,2042 1297,2042 1374,2042 1451,2042 1528,2045 1605,2045 1681,2045 1758,2045 1835,2044 1912,2045 1989,2045 2066,2045 2143,2045"/>
+                <TextEquiv>
+                    <Unicode>Memorial witnessed by: Michael Argent, gent,, and Wm. Hall,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_23" custom="readingOrder {index:22;}">
+                <Coords points="514,2127 615,2117 648,2141 708,2125 755,2139 805,2117 903,2121 903,2066 852,2050 795,2062 698,2050 650,2068 514,2036"/>
+                <Baseline points="525,2104 550,2102 575,2101 601,2103 626,2104 652,2104 677,2104 703,2104 728,2104 754,2104 779,2104 805,2104 830,2104 856,2105 881,2107 907,2107"/>
+                <TextEquiv>
+                    <Unicode>both of Dublin.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_24" custom="readingOrder {index:23;}">
+                <Coords points="520,2224 542,2234 583,2220 621,2236 670,2214 716,2232 757,2218 799,2244 848,2212 913,2236 915,2117 866,2131 795,2123 757,2147 722,2125 642,2149 585,2125 522,2127"/>
+                <Baseline points="531,2188 556,2188 582,2188 608,2188 633,2188 659,2189 685,2191 710,2190 736,2188 762,2186 787,2185 813,2185 839,2186 864,2188 890,2187 916,2185"/>
+                <TextEquiv>
+                    <Unicode>123, 375, 85020</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_25" custom="readingOrder {index:24;}">
+                <Coords points="1400,2202 2086,2224 2068,2103 1971,2111 1951,2091 1856,2123 1829,2101 1692,2101 1562,2131 1508,2105 1475,2133 1400,2105"/>
+                <Baseline points="1412,2188 1445,2188 1479,2188 1513,2188 1547,2188 1581,2190 1615,2189 1648,2188 1682,2188 1716,2188 1750,2190 1784,2191 1818,2191 1852,2191 1885,2191 1919,2191 1953,2191 1987,2188 2021,2188 2055,2189 2089,2191"/>
+                <TextEquiv>
+                    <Unicode>Mary Lawless her mark (seal)</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_26" custom="readingOrder {index:25;}">
+                <Coords points="1394,2283 1443,2283 1475,2305 1550,2283 1603,2305 1641,2277 1783,2301 1807,2281 1868,2281 1868,2206 1844,2200 1781,2218 1394,2208"/>
+                <Baseline points="1406,2251 1431,2249 1457,2248 1483,2250 1509,2251 1535,2251 1561,2251 1586,2251 1612,2251 1638,2251 1664,2251 1690,2251 1716,2251 1741,2251 1767,2251 1793,2251 1819,2252 1845,2253 1871,2251"/>
+                <TextEquiv>
+                    <Unicode>Peter Lawless (seal)</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_27" custom="readingOrder {index:26;}">
+                <Coords points="516,2475 1779,2487 1779,2380 1700,2350 1370,2350 1311,2386 1255,2335 1135,2335 1083,2388 1020,2348 805,2374 516,2331"/>
+                <Baseline points="528,2442 590,2441 653,2437 716,2436 778,2438 841,2439 904,2439 966,2439 1029,2439 1092,2441 1155,2439 1217,2440 1280,2440 1343,2442 1405,2442 1468,2442 1531,2442 1593,2442 1656,2442 1719,2444 1782,2442"/>
+                <TextEquiv>
+                    <Unicode>12 DEYOS, ROGER, Melville, Co. Kilkenny, Esq.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_28" custom="readingOrder {index:27;}">
+                <Coords points="617,2548 1722,2560 1722,2475 1643,2459 617,2483"/>
+                <Baseline points="629,2522 686,2522 744,2524 802,2525 860,2525 918,2522 976,2522 1033,2525 1091,2525 1149,2527 1207,2528 1265,2528 1323,2528 1380,2528 1438,2528 1496,2528 1554,2526 1612,2522 1670,2523 1728,2525"/>
+                <TextEquiv>
+                    <Unicode>2 March 1746. Narrate  p. 13 March 1746.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_29" custom="readingOrder {index:28;}">
+                <Coords points="603,2631 2137,2651 2135,2538 2099,2534 1366,2572 603,2536"/>
+                <Baseline points="615,2600 691,2606 767,2607 843,2606 920,2609 996,2609 1072,2609 1148,2609 1225,2612 1301,2612 1377,2609 1453,2609 1530,2610 1606,2612 1682,2612 1758,2609 1835,2609 1911,2612 1987,2610 2063,2613 2140,2615"/>
+                <TextEquiv>
+                    <Unicode>His wife Ann Deyos, exor, Cornelius Bolton, Waterford, Esq.,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_30" custom="readingOrder {index:29;}">
+                <Coords points="522,2708 1625,2706 1623,2621 700,2637 520,2605"/>
+                <Baseline points="534,2675 588,2672 643,2672 698,2674 753,2672 808,2672 862,2672 917,2674 972,2675 1027,2675 1082,2670 1136,2673 1191,2675 1246,2675 1301,2675 1356,2674 1410,2678 1465,2676 1520,2675 1575,2675 1630,2675"/>
+                <TextEquiv>
+                    <Unicode>trustee. Edward Lee, Waterford, Esq., exor.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_31" custom="readingOrder {index:30;}">
+                <Coords points="607,2787 2137,2781 2137,2702 1819,2659 1431,2720 607,2716"/>
+                <Baseline points="618,2752 694,2755 770,2755 846,2755 923,2752 999,2754 1075,2756 1151,2761 1228,2758 1304,2758 1380,2758 1456,2761 1533,2758 1609,2758 1685,2758 1761,2758 1838,2758 1914,2755 1990,2758 2066,2757 2143,2752"/>
+                <TextEquiv>
+                    <Unicode>Lands of Melville, Ballyhomuck, Gaulswood, Farnoge called</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_32" custom="readingOrder {index:31;}">
+                <Coords points="526,2835 2143,2860 2143,2781 1983,2762 1172,2797 526,2754"/>
+                <Baseline points="537,2821 617,2821 697,2821 778,2821 858,2820 939,2821 1019,2821 1100,2821 1180,2821 1261,2821 1341,2821 1421,2821 1502,2821 1582,2821 1663,2821 1743,2821 1824,2821 1904,2821 1985,2821 2065,2823 2146,2818"/>
+                <TextEquiv>
+                    <Unicode>Barnegelough, Ballyvilloge, Rathard and BallyMcGibbon, all in Co.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_33" custom="readingOrder {index:32;}">
+                <Coords points="526,2916 1880,2918 1880,2849 1755,2829 793,2868 526,2837"/>
+                <Baseline points="537,2884 604,2884 671,2884 739,2884 806,2881 874,2884 941,2881 1009,2881 1076,2881 1144,2883 1211,2884 1278,2882 1346,2884 1413,2886 1481,2884 1548,2884 1616,2887 1683,2884 1751,2884 1818,2884 1886,2884"/>
+                <TextEquiv>
+                    <Unicode>Kilkenny. Houses in cities of Waterford and Kilkenny.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_34" custom="readingOrder {index:33;}">
+                <Coords points="534,2983 2141,2993 2141,2916 534,2926"/>
+                <Baseline points="546,2952 626,2960 706,2961 786,2964 866,2961 946,2964 1026,2964 1106,2964 1186,2964 1266,2964 1346,2964 1426,2964 1506,2961 1586,2964 1666,2961 1746,2964 1826,2964 1906,2967 1986,2967 2066,2967 2146,2961"/>
+                <TextEquiv>
+                    <Unicode>(1) The Will of Ellinor Fyans, Thomas Street, widow, 1758, is listed in Index</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_35" custom="readingOrder {index:34;}">
+                <Coords points="520,3032 2099,3052 2099,2981 2046,2971 520,2987"/>
+                <Baseline points="531,3006 609,3009 688,3009 766,3009 845,3009 924,3009 1002,3009 1081,3009 1160,3009 1238,3009 1317,3010 1396,3009 1474,3009 1553,3009 1632,3009 1710,3009 1789,3009 1868,3012 1946,3009 2025,3009 2104,3009"/>
+                <TextEquiv>
+                    <Unicode>of Dublin Granfs and Wills 26th Report of Deputy Keeper of the Records.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextEquiv>
+                <Unicode></Unicode>
+            </TextEquiv>
+        </TextRegion>
+    </Page>
+</PcGts>

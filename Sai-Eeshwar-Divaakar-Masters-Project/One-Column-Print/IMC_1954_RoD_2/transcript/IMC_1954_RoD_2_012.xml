@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15/pagecontent.xsd">
+    <Metadata>
+        <Creator>prov=READ-COOP:name=PyLaia@TranskribusPlatform:version=2.23.0:model_id=39995:lm=none:date=17_02_2025_23:53</Creator>
+        <Created>2025-02-17T17:26:09.411+01:00</Created>
+        <LastChange>2025-02-17T23:53:45.183+01:00</LastChange>
+        <TranskribusMetadata docId="6965734" pageId="91692765" pageNr="12" tsid="229481778" status="NEW" userId="21498" imgUrl="https://files.transkribus.eu/Get?id=ZKIWBBMCIMYDZLRMRPSLKOAR&amp;fileType=view" xmlUrl="https://files.transkribus.eu/Get?id=ERGTFYXJADCCXSGSFKMVYSFS" imageId="76517177"/>
+    </Metadata>
+    <Page imageFilename="91692765.jpg" imageWidth="2479" imageHeight="3508">
+        <ReadingOrder>
+            <OrderedGroup id="ro_1740043396832" caption="Regions reading order">
+                <RegionRefIndexed index="0" regionRef="tr_1"/>
+            </OrderedGroup>
+        </ReadingOrder>
+        <TextRegion orientation="0.0" id="tr_1" custom="readingOrder {index:0;}">
+            <Coords points="546,295 546,2929 2167,2929 2167,295"/>
+            <TextLine id="tr_1_tl_1" custom="readingOrder {index:0;}">
+                <Coords points="1306,372 1320,372 1328,364 1342,370 1369,358 1391,362 1387,256 1362,256 1350,268 1338,264 1328,274 1312,258 1302,258"/>
+                <Baseline points="1316,325 1342,325 1368,326 1394,328"/>
+                <TextEquiv>
+                    <Unicode>iv.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_2" custom="readingOrder {index:1;}">
+                <Coords points="549,471 2157,467 2157,364 1542,360 1447,400 1232,362 549,374"/>
+                <Baseline points="561,447 641,448 721,449 801,450 881,447 961,450 1041,450 1121,450 1201,450 1281,450 1361,450 1441,450 1521,450 1601,451 1681,450 1761,451 1841,452 1921,450 2001,450 2081,450 2161,450"/>
+                <TextEquiv>
+                    <Unicode>square brackets in the Abstracts. Similarly place names which</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_3" custom="readingOrder {index:2;}">
+                <Coords points="547,533 2155,547 2155,479 2095,463 547,469"/>
+                <Baseline points="558,510 638,512 718,510 798,512 878,510 958,510 1038,510 1118,513 1198,512 1278,513 1358,516 1438,513 1518,513 1598,514 1678,516 1758,514 1838,511 1918,512 1998,513 2078,516 2158,516"/>
+                <TextEquiv>
+                    <Unicode>seemed particularly unusual in sound or spelling are followed by</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_4" custom="readingOrder {index:3;}">
+                <Coords points="543,610 1843,602 1807,521 543,535"/>
+                <Baseline points="555,573 619,576 684,573 748,576 813,576 878,573 942,575 1007,576 1072,575 1136,573 1201,575 1266,573 1330,576 1395,576 1460,576 1524,576 1589,576 1654,576 1718,576 1783,573 1848,579"/>
+                <TextEquiv>
+                    <Unicode>corrections—as suggestions—within square brackets(1).</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_5" custom="readingOrder {index:4;}">
+                <Coords points="618,686 2155,684 2155,610 2107,582 2051,610 1946,576 1862,630 684,628 618,596"/>
+                <Baseline points="629,668 705,668 782,665 858,668 935,668 1012,671 1088,668 1165,668 1241,668 1318,669 1395,671 1471,671 1548,669 1624,668 1701,668 1778,670 1854,670 1931,671 2007,674 2084,670 2161,671"/>
+                <TextEquiv>
+                    <Unicode>I am again indebted to the Registrar of Deeds, Mr. J. M.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_6" custom="readingOrder {index:5;}">
+                <Coords points="543,749 2161,757 2161,684 2085,674 910,704 543,660"/>
+                <Baseline points="555,725 635,730 715,730 796,732 876,734 957,731 1037,732 1118,732 1198,733 1279,731 1359,734 1439,733 1520,733 1600,732 1681,734 1761,734 1842,734 1922,732 2003,734 2083,734 2164,734"/>
+                <TextEquiv>
+                    <Unicode>O'Bymne, B.L., for permission to make these Abstracts, and to the</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_7" custom="readingOrder {index:6;}">
+                <Coords points="543,817 2153,815 2153,755 2067,737 543,755"/>
+                <Baseline points="555,794 635,791 715,791 795,791 875,791 955,794 1035,794 1116,793 1196,794 1276,794 1356,797 1436,794 1516,795 1596,794 1677,794 1757,794 1837,793 1917,794 1997,797 2077,794 2158,797"/>
+                <TextEquiv>
+                    <Unicode>successive Assistant Registrars under whose authority I worked. The</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_8" custom="readingOrder {index:7;}">
+                <Coords points="549,881 2161,879 2161,819 2053,795 1725,831 549,815"/>
+                <Baseline points="561,853 641,856 721,856 801,856 882,856 962,856 1042,857 1123,856 1203,856 1283,859 1364,856 1444,859 1524,859 1604,859 1685,859 1765,859 1845,859 1926,857 2006,859 2086,859 2167,859"/>
+                <TextEquiv>
+                    <Unicode>task of handling the heavy Books of transcripts and of examining</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_9" custom="readingOrder {index:8;}">
+                <Coords points="547,942 2147,950 2147,888 2069,871 547,890"/>
+                <Baseline points="558,919 637,919 717,919 797,919 876,919 956,919 1036,919 1115,919 1195,919 1275,919 1355,919 1434,920 1514,921 1594,922 1673,922 1753,920 1833,920 1912,922 1992,922 2072,922 2152,925"/>
+                <TextEquiv>
+                    <Unicode>memorials in the vaults was made easier for me by the willing help</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_10" custom="readingOrder {index:9;}">
+                <Coords points="537,996 2149,1026 2119,942 537,950"/>
+                <Baseline points="549,988 629,988 709,990 789,988 870,988 950,991 1030,988 1111,988 1191,988 1271,988 1352,985 1432,988 1512,991 1592,991 1673,988 1753,991 1833,989 1914,991 1994,994 2074,994 2155,994"/>
+                <TextEquiv>
+                    <Unicode>of the staff, to whom I retur my best thanks. Finally I must again</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_11" custom="readingOrder {index:10;}">
+                <Coords points="547,1073 624,1101 720,1071 769,1099 1634,1085 1634,1010 1570,998 547,1006"/>
+                <Baseline points="558,1050 612,1053 666,1053 720,1051 774,1052 828,1056 882,1052 936,1050 990,1050 1044,1050 1098,1050 1152,1050 1206,1051 1260,1051 1314,1053 1368,1053 1422,1054 1476,1054 1530,1053 1584,1053 1639,1053"/>
+                <TextEquiv>
+                    <Unicode>thank Prof. J. Otway Ruthven for her advice.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_12" custom="readingOrder {index:11;}">
+                <Coords points="537,1195 574,1220 622,1212 656,1220 670,1205 696,1220 733,1201 745,1212 793,1212 791,1113 769,1101 753,1113 737,1099 716,1099 698,1117 678,1107 648,1115 592,1085 535,1099"/>
+                <Baseline points="549,1173 576,1171 604,1171 631,1173 659,1173 686,1173 714,1173 741,1173 769,1173 797,1176"/>
+                <TextEquiv>
+                    <Unicode>Dec. 1953.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_13" custom="readingOrder {index:12;}">
+                <Coords points="1608,1203 1664,1220 1688,1197 1745,1220 1787,1201 1825,1220 1878,1195 1928,1218 1990,1199 2049,1218 2091,1205 2089,1091 2037,1117 1920,1107 1890,1085 1856,1115 1803,1093 1755,1125 1711,1099 1693,1117 1606,1125"/>
+                <Baseline points="1618,1173 1643,1173 1668,1173 1693,1173 1718,1174 1743,1175 1768,1176 1793,1176 1818,1176 1843,1176 1869,1176 1894,1176 1919,1176 1944,1176 1969,1176 1994,1176 2019,1176 2044,1176 2069,1176 2095,1173"/>
+                <TextEquiv>
+                    <Unicode>P. BERYL EUSTACE</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_14" custom="readingOrder {index:13;}">
+                <Coords points="535,2693 2137,2677 2137,2588 2083,2576 535,2574"/>
+                <Baseline points="546,2654 625,2659 705,2660 785,2661 865,2663 945,2663 1025,2661 1104,2660 1184,2661 1264,2663 1344,2660 1424,2660 1504,2663 1584,2660 1663,2657 1743,2660 1823,2662 1903,2660 1983,2660 2063,2663 2143,2660"/>
+                <TextEquiv>
+                    <Unicode>( Modern spellings, taken from the Topographical Index, Census of Ireland</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_15" custom="readingOrder {index:14;}">
+                <Coords points="608,2711 2137,2719 2137,2675 1926,2663 608,2671"/>
+                <Baseline points="618,2695 694,2703 770,2701 846,2701 923,2701 999,2698 1075,2702 1151,2701 1228,2701 1304,2701 1380,2701 1456,2703 1533,2704 1609,2704 1685,2699 1761,2701 1838,2701 1914,2703 1990,2701 2066,2704 2143,2704"/>
+                <TextEquiv>
+                    <Unicode>1901, are shown within square brackets. Square brackets also enclose</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_16" custom="readingOrder {index:15;}">
+                <Coords points="598,2753 2141,2761 2117,2713 1978,2707 598,2717"/>
+                <Baseline points="609,2743 685,2743 762,2743 839,2743 916,2743 993,2744 1070,2743 1146,2743 1223,2743 1300,2743 1377,2745 1454,2744 1531,2744 1608,2743 1684,2743 1761,2743 1838,2743 1915,2740 1992,2742 2069,2745 2146,2740"/>
+                <TextEquiv>
+                    <Unicode>fresh pedigree information from MS. sources—usually taken from Betham's</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_17" custom="readingOrder {index:16;}">
+                <Coords points="608,2799 2141,2795 2123,2755 608,2755"/>
+                <Baseline points="618,2779 694,2784 770,2783 847,2785 923,2785 1000,2784 1076,2785 1152,2785 1229,2784 1305,2785 1382,2785 1458,2787 1534,2785 1611,2785 1687,2785 1764,2785 1840,2786 1916,2785 1993,2785 2069,2788 2146,2788"/>
+                <TextEquiv>
+                    <Unicode>Will Pedigrees. I have also checked many points with statements in such</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_18" custom="readingOrder {index:17;}">
+                <Coords points="608,2838 2145,2846 2145,2795 608,2799"/>
+                <Baseline points="618,2827 694,2827 771,2827 847,2827 924,2827 1000,2826 1077,2827 1153,2827 1230,2827 1306,2829 1383,2830 1460,2827 1536,2829 1613,2828 1689,2830 1766,2829 1842,2828 1919,2830 1995,2828 2072,2830 2149,2830"/>
+                <TextEquiv>
+                    <Unicode>authorities as The Complete Prerage by G.E.C., printed and MS. indices of</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_19" custom="readingOrder {index:18;}">
+                <Coords points="616,2882 2147,2904 2147,2848 2087,2836 616,2840"/>
+                <Baseline points="626,2869 702,2871 778,2871 854,2869 931,2871 1007,2872 1083,2871 1160,2869 1236,2872 1312,2872 1389,2872 1465,2872 1541,2872 1617,2875 1694,2875 1770,2875 1846,2872 1923,2875 1999,2874 2075,2875 2152,2872"/>
+                <TextEquiv>
+                    <Unicode>Wills, Reports of the Deputy Keeper of the Records, Ireland, Alumni Dublinenses</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_20" custom="readingOrder {index:19;}">
+                <Coords points="598,2932 676,2956 1246,2942 1246,2892 1195,2876 910,2894 598,2876"/>
+                <Baseline points="609,2913 641,2913 673,2913 705,2913 737,2916 769,2916 801,2915 833,2913 865,2915 897,2916 929,2916 961,2916 993,2914 1025,2913 1057,2913 1089,2915 1121,2915 1153,2913 1185,2913 1217,2915 1250,2919"/>
+                <TextEquiv>
+                    <Unicode>by Burtchaell and Sadleir, etc.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextEquiv>
+                <Unicode></Unicode>
+            </TextEquiv>
+        </TextRegion>
+    </Page>
+</PcGts>

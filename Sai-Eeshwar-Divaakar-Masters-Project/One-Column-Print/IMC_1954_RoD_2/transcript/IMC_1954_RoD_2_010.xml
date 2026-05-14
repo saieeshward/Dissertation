@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<PcGts xmlns="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15 http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15/pagecontent.xsd">
+    <Metadata>
+        <Creator>prov=READ-COOP:name=PyLaia@TranskribusPlatform:version=2.23.0:model_id=39995:lm=none:date=17_02_2025_23:53</Creator>
+        <Created>2025-02-17T17:26:09.243+01:00</Created>
+        <LastChange>2025-02-17T23:53:44.891+01:00</LastChange>
+        <TranskribusMetadata docId="6965734" pageId="91692761" pageNr="10" tsid="229481776" status="NEW" userId="21498" imgUrl="https://files.transkribus.eu/Get?id=BQBPMLBDLHRAWUJOZZCPWRFT&amp;fileType=view" xmlUrl="https://files.transkribus.eu/Get?id=FZFCIPVEZOOYWCWFRNWWWDDS" imageId="76517175"/>
+    </Metadata>
+    <Page imageFilename="91692761.jpg" imageWidth="2479" imageHeight="3508">
+        <ReadingOrder>
+            <OrderedGroup id="ro_1740043396809" caption="Regions reading order">
+                <RegionRefIndexed index="0" regionRef="tr_1"/>
+            </OrderedGroup>
+        </ReadingOrder>
+        <TextRegion orientation="0.0" id="tr_1" custom="readingOrder {index:0;}">
+            <Coords points="585,434 585,2938 2224,2938 2224,434"/>
+            <TextLine id="tr_1_tl_1" custom="readingOrder {index:0;}">
+                <Coords points="573,483 2212,481 2212,396 2118,367 1527,404 1231,369 1162,414 1040,369 964,410 889,371 573,387"/>
+                <Baseline points="585,468 666,465 748,465 829,465 911,462 992,462 1074,462 1155,465 1237,465 1318,465 1400,465 1481,467 1563,468 1644,467 1726,468 1807,468 1889,468 1970,465 2052,465 2133,465 2215,465"/>
+                <TextEquiv>
+                    <Unicode>Introduction to Vol. I Abstracts of Wills at the Registry of Deeds</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_2" custom="readingOrder {index:1;}">
+                <Coords points="579,538 2212,538 2212,479 579,479"/>
+                <Baseline points="591,525 672,522 753,522 835,523 916,525 997,525 1079,525 1160,528 1241,526 1323,528 1404,528 1485,528 1567,530 1648,529 1729,531 1811,530 1892,528 1973,528 2055,529 2136,529 2218,525"/>
+                <TextEquiv>
+                    <Unicode>1708—45 Wills were recorded at the Registry in onc of three ways</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_3" custom="readingOrder {index:2;}">
+                <Coords points="579,606 1874,618 1931,579 2008,622 2173,612 2141,544 579,538"/>
+                <Baseline points="591,591 670,591 749,588 829,591 908,591 988,591 1067,591 1146,591 1226,589 1305,591 1385,592 1464,591 1543,591 1623,591 1702,591 1782,587 1861,588 1940,572 2020,587 2099,587 2179,594"/>
+                <TextEquiv>
+                    <Unicode>which, for the sake of brevity, I have termed “ Full,Narrate</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_4" custom="readingOrder {index:3;}">
+                <Coords points="573,679 2212,667 2212,599 573,612"/>
+                <Baseline points="585,653 666,653 748,651 829,650 911,652 992,650 1074,653 1155,650 1237,650 1318,653 1400,656 1481,656 1563,656 1644,653 1726,652 1807,653 1889,656 1970,653 2052,656 2133,656 2215,653"/>
+                <TextEquiv>
+                    <Unicode>and " Précis." A Will described as “Full" in the following abstracts</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_5" custom="readingOrder {index:4;}">
+                <Coords points="583,734 2186,728 2171,665 583,671"/>
+                <Baseline points="594,716 673,713 753,713 833,713 913,713 993,713 1073,715 1152,716 1232,716 1312,719 1392,716 1472,716 1552,717 1632,719 1711,719 1791,719 1871,717 1951,718 2031,716 2111,716 2191,716"/>
+                <TextEquiv>
+                    <Unicode>is one which was registered in the testator's own words, a "Narrate</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_6" custom="readingOrder {index:5;}">
+                <Coords points="579,809 2210,793 2194,722 579,732"/>
+                <Baseline points="591,776 672,777 753,776 834,777 915,779 997,779 1078,779 1159,781 1240,779 1321,782 1403,782 1484,782 1565,782 1646,782 1727,782 1809,781 1890,782 1971,779 2052,778 2133,781 2215,779"/>
+                <TextEquiv>
+                    <Unicode>is a Will recorded in the third person singular, while a “ Précis" is</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_7" custom="readingOrder {index:6;}">
+                <Coords points="573,860 2212,862 2212,797 2153,785 573,815"/>
+                <Baseline points="585,841 666,839 748,841 829,841 911,841 992,841 1074,841 1155,841 1237,841 1318,844 1400,844 1481,844 1563,844 1644,844 1726,844 1807,844 1889,841 1970,844 2052,843 2133,843 2215,847"/>
+                <TextEquiv>
+                    <Unicode>a brief statement showing to whom a testator assigned his real estate.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_8" custom="readingOrder {index:7;}">
+                <Coords points="589,915 2218,932 2218,860 589,864"/>
+                <Baseline points="600,907 681,905 762,904 843,902 924,904 1006,904 1087,907 1168,906 1249,906 1330,905 1412,904 1493,907 1574,907 1655,907 1736,907 1818,906 1899,907 1980,904 2061,907 2142,907 2224,907"/>
+                <TextEquiv>
+                    <Unicode>Transcripts of the memorials of the Wills and all other forms of</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_9" custom="readingOrder {index:8;}">
+                <Coords points="579,985 2212,993 2212,926 2157,917 579,915"/>
+                <Baseline points="591,967 672,965 753,967 835,967 916,967 997,967 1079,970 1160,970 1241,970 1323,970 1404,970 1485,970 1567,969 1648,970 1729,968 1811,968 1892,967 1973,967 2055,969 2136,967 2218,970"/>
+                <TextEquiv>
+                    <Unicode>Deeds are bound into large Books and may be inspected at the</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_10" custom="readingOrder {index:9;}">
+                <Coords points="579,1052 2212,1052 2184,981 1870,1017 1713,975 579,985"/>
+                <Baseline points="591,1030 672,1030 753,1032 835,1030 916,1030 997,1027 1079,1030 1160,1034 1241,1032 1323,1032 1404,1032 1485,1032 1567,1032 1648,1032 1729,1030 1811,1030 1892,1032 1973,1032 2055,1031 2136,1032 2218,1032"/>
+                <TextEquiv>
+                    <Unicode>Registry of Deeds, on payment of a small fee. The original</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_11" custom="readingOrder {index:10;}">
+                <Coords points="583,1107 2212,1105 2212,1052 2020,1034 1927,1068 583,1052"/>
+                <Baseline points="594,1092 675,1095 756,1092 837,1093 918,1094 999,1092 1080,1095 1161,1095 1242,1095 1323,1094 1404,1092 1485,1095 1566,1095 1647,1095 1728,1096 1809,1095 1890,1092 1971,1095 2052,1094 2133,1095 2215,1095"/>
+                <TextEquiv>
+                    <Unicode>memorials, signed and sealed by the person registering the Will or</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_12" custom="readingOrder {index:11;}">
+                <Coords points="579,1180 2208,1176 2208,1101 1613,1109 1568,1142 1382,1101 579,1107"/>
+                <Baseline points="591,1155 672,1155 753,1157 834,1157 915,1155 996,1155 1077,1155 1158,1156 1239,1158 1320,1158 1401,1158 1482,1158 1563,1159 1644,1158 1725,1158 1806,1158 1887,1158 1968,1158 2049,1158 2130,1158 2212,1161"/>
+                <TextEquiv>
+                    <Unicode>Deed, are stored in a fireproof vault. These documents should</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_13" custom="readingOrder {index:12;}">
+                <Coords points="577,1231 2212,1260 2190,1170 577,1180"/>
+                <Baseline points="588,1221 669,1221 751,1220 832,1218 914,1221 995,1221 1077,1218 1158,1221 1240,1221 1321,1221 1403,1222 1484,1224 1566,1224 1647,1224 1729,1221 1810,1224 1892,1224 1973,1224 2055,1221 2136,1221 2218,1218"/>
+                <TextEquiv>
+                    <Unicode>always be examined if there is any doubt as to the accuracy of the</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_14" custom="readingOrder {index:13;}">
+                <Coords points="583,1313 1431,1311 1431,1250 1376,1238 583,1240"/>
+                <Baseline points="594,1283 636,1283 678,1283 720,1283 762,1281 804,1280 846,1282 888,1283 930,1283 972,1283 1015,1283 1057,1283 1099,1283 1141,1283 1183,1283 1225,1283 1267,1283 1309,1283 1351,1286 1393,1286 1436,1286"/>
+                <TextEquiv>
+                    <Unicode>copies in the Books of Transcripts.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_15" custom="readingOrder {index:14;}">
+                <Coords points="856,1407 1939,1413 1939,1293 1766,1331 1564,1293 1452,1331 856,1321"/>
+                <Baseline points="868,1388 921,1385 975,1385 1029,1385 1083,1385 1136,1388 1190,1388 1244,1388 1298,1388 1351,1388 1405,1388 1459,1388 1513,1388 1566,1388 1620,1388 1674,1388 1728,1388 1781,1388 1835,1388 1889,1386 1943,1391"/>
+                <TextEquiv>
+                    <Unicode>Method adopted in making abstracts</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_16" custom="readingOrder {index:15;}">
+                <Coords points="661,1492 2202,1498 2202,1401 2073,1388 1142,1439 661,1384"/>
+                <Baseline points="671,1474 747,1469 824,1468 901,1468 978,1465 1054,1468 1131,1472 1208,1471 1285,1471 1361,1472 1438,1471 1515,1474 1592,1472 1668,1474 1745,1471 1822,1471 1899,1471 1975,1474 2052,1474 2129,1474 2206,1474"/>
+                <TextEquiv>
+                    <Unicode>The Abstracts were made from the transcripts of the Wills, many</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_17" custom="readingOrder {index:16;}">
+                <Coords points="583,1551 2206,1556 2206,1494 2130,1484 583,1490"/>
+                <Baseline points="594,1534 674,1533 755,1534 836,1533 917,1534 998,1534 1079,1534 1160,1534 1241,1535 1322,1535 1403,1534 1483,1534 1564,1534 1645,1536 1726,1534 1807,1537 1888,1537 1969,1536 2050,1537 2131,1537 2212,1540"/>
+                <TextEquiv>
+                    <Unicode>doubtful points having been checked with the original memorials.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_18" custom="readingOrder {index:17;}">
+                <Coords points="591,1611 2196,1617 2196,1562 2153,1554 591,1547"/>
+                <Baseline points="603,1597 682,1595 762,1596 842,1597 922,1594 1002,1597 1082,1599 1161,1600 1241,1597 1321,1597 1401,1600 1481,1600 1561,1600 1641,1599 1720,1597 1800,1599 1880,1600 1960,1600 2040,1600 2120,1600 2200,1603"/>
+                <TextEquiv>
+                    <Unicode>The Abstracts are numbered in chronological order of registration.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_19" custom="readingOrder {index:18;}">
+                <Coords points="579,1676 2198,1686 2198,1615 2155,1613 579,1617"/>
+                <Baseline points="591,1656 671,1656 751,1656 832,1658 912,1657 993,1662 1073,1660 1154,1662 1234,1662 1315,1659 1395,1659 1475,1659 1556,1660 1636,1662 1717,1662 1797,1662 1878,1659 1958,1661 2039,1662 2119,1662 2200,1665"/>
+                <TextEquiv>
+                    <Unicode>Following the name and address of the testator is his occupation,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_20" custom="readingOrder {index:19;}">
+                <Coords points="583,1745 2192,1741 2192,1688 1947,1668 583,1676"/>
+                <Baseline points="594,1722 674,1722 754,1722 834,1721 914,1719 994,1719 1074,1720 1154,1724 1234,1723 1314,1725 1394,1725 1474,1725 1554,1725 1634,1725 1714,1722 1794,1722 1874,1722 1954,1720 2034,1722 2114,1725 2194,1722"/>
+                <TextEquiv>
+                    <Unicode>if mentioned in the WiII. After the date of signing the Will comes</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_21" custom="readingOrder {index:20;}">
+                <Coords points="583,1800 2186,1800 2186,1745 2112,1739 583,1745"/>
+                <Baseline points="594,1785 673,1783 753,1782 833,1785 913,1785 993,1785 1073,1785 1152,1785 1232,1788 1312,1788 1392,1788 1472,1788 1552,1788 1632,1785 1711,1785 1791,1787 1871,1786 1951,1786 2031,1788 2111,1788 2191,1788"/>
+                <TextEquiv>
+                    <Unicode>the description of how it is recorded at the Registry of Deeds (that</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_22" custom="readingOrder {index:21;}">
+                <Coords points="583,1861 2184,1874 2184,1800 583,1802"/>
+                <Baseline points="594,1848 673,1846 753,1848 833,1848 912,1848 992,1848 1072,1852 1151,1839 1231,1848 1311,1851 1391,1850 1470,1854 1550,1851 1630,1850 1709,1851 1789,1851 1869,1848 1948,1851 2028,1851 2108,1853 2188,1854"/>
+                <TextEquiv>
+                    <Unicode>is, whether in “full, narrate or précis form), the length of</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_23" custom="readingOrder {index:22;}">
+                <Coords points="579,1931 2190,1933 2190,1874 2147,1863 2061,1898 1717,1855 579,1874"/>
+                <Baseline points="591,1910 671,1908 751,1910 831,1910 911,1910 991,1907 1071,1909 1152,1910 1232,1913 1312,1913 1392,1913 1472,1913 1552,1913 1632,1913 1713,1913 1793,1913 1873,1916 1953,1913 2033,1913 2113,1913 2194,1910"/>
+                <TextEquiv>
+                    <Unicode>the transcript of the memorial and the date of registration. The</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_24" custom="readingOrder {index:23;}">
+                <Coords points="573,1988 2184,1996 2184,1945 2051,1921 573,1943"/>
+                <Baseline points="585,1973 665,1975 745,1973 825,1973 905,1973 985,1973 1065,1973 1146,1974 1226,1976 1306,1976 1386,1979 1466,1976 1546,1973 1626,1973 1707,1970 1787,1970 1867,1975 1947,1976 2027,1976 2107,1976 2188,1976"/>
+                <TextEquiv>
+                    <Unicode>relatives are listed next as they are described by the testator.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_25" custom="readingOrder {index:24;}">
+                <Coords points="583,2047 2186,2059 2186,1996 2147,1988 583,1994"/>
+                <Baseline points="594,2036 673,2036 753,2036 833,2036 913,2036 993,2036 1073,2038 1152,2037 1232,2039 1312,2042 1392,2039 1472,2039 1552,2039 1632,2039 1711,2039 1791,2039 1871,2041 1951,2042 2031,2042 2111,2042 2191,2042"/>
+                <TextEquiv>
+                    <Unicode>Ambiguous descriptions are, unfortunately, often used, particularly</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_26" custom="readingOrder {index:25;}">
+                <Coords points="579,2126 2192,2124 2192,2061 2033,2053 579,2061"/>
+                <Baseline points="591,2098 671,2100 751,2098 831,2097 912,2095 992,2095 1072,2100 1153,2098 1233,2098 1313,2101 1394,2104 1474,2101 1554,2101 1634,2104 1715,2101 1795,2101 1875,2103 1956,2103 2036,2104 2116,2101 2197,2101"/>
+                <TextEquiv>
+                    <Unicode>in the case of Wills recorded in the third person singular. In order</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_27" custom="readingOrder {index:26;}">
+                <Coords points="583,2190 2186,2184 2186,2128 2122,2114 583,2130"/>
+                <Baseline points="594,2161 673,2161 753,2159 833,2158 913,2161 993,2161 1073,2161 1152,2162 1232,2164 1312,2164 1392,2164 1472,2164 1552,2161 1632,2164 1711,2164 1791,2164 1871,2164 1951,2164 2031,2164 2111,2164 2191,2164"/>
+                <TextEquiv>
+                    <Unicode>to give every possible clue to the correct identity of the persons</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_28" custom="readingOrder {index:27;}">
+                <Coords points="583,2251 2192,2241 2192,2186 1908,2175 583,2192"/>
+                <Baseline points="594,2221 674,2224 754,2223 834,2222 914,2224 994,2227 1074,2224 1154,2221 1234,2224 1314,2227 1394,2227 1474,2227 1554,2230 1634,2227 1714,2227 1794,2227 1874,2224 1954,2227 2034,2224 2114,2224 2194,2233"/>
+                <TextEquiv>
+                    <Unicode>named all surnames have been copied. Following the relatives come</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_29" custom="readingOrder {index:28;}">
+                <Coords points="589,2306 2188,2308 2186,2245 2147,2241 587,2241"/>
+                <Baseline points="600,2283 679,2286 759,2286 838,2286 918,2286 997,2286 1077,2286 1156,2287 1236,2289 1315,2289 1395,2292 1475,2290 1554,2289 1634,2289 1713,2292 1793,2289 1872,2289 1952,2291 2031,2289 2111,2291 2191,2295"/>
+                <TextEquiv>
+                    <Unicode>the names and addresses of all other legatees, trustees, executors, etc.,</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_30" custom="readingOrder {index:29;}">
+                <Coords points="577,2363 2190,2365 2163,2306 577,2312"/>
+                <Baseline points="588,2352 668,2350 748,2349 828,2349 909,2351 989,2352 1069,2350 1150,2349 1230,2352 1310,2352 1391,2352 1471,2353 1551,2352 1631,2352 1712,2352 1792,2352 1872,2352 1953,2350 2033,2354 2113,2352 2194,2352"/>
+                <TextEquiv>
+                    <Unicode>and any outstanding legacy of general interest. Less important</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_31" custom="readingOrder {index:30;}">
+                <Coords points="585,2428 2194,2434 2194,2363 585,2371"/>
+                <Baseline points="597,2415 677,2415 757,2412 837,2412 917,2415 997,2415 1077,2415 1157,2415 1237,2415 1317,2415 1397,2415 1477,2416 1557,2415 1637,2416 1717,2415 1797,2415 1877,2415 1957,2417 2037,2418 2117,2418 2197,2418"/>
+                <TextEquiv>
+                    <Unicode>legacies to charities have been omitted from the Abstracts, but</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_32" custom="readingOrder {index:31;}">
+                <Coords points="589,2497 2190,2502 2190,2442 2092,2422 589,2432"/>
+                <Baseline points="600,2477 679,2477 759,2475 839,2476 918,2477 998,2477 1078,2477 1157,2477 1237,2480 1317,2480 1397,2480 1476,2478 1556,2477 1636,2480 1715,2480 1795,2480 1875,2477 1954,2477 2034,2480 2114,2480 2194,2480"/>
+                <TextEquiv>
+                    <Unicode>bequests to churches are included as this information is sometimes</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_33" custom="readingOrder {index:32;}">
+                <Coords points="589,2557 2190,2559 2190,2502 2126,2493 589,2502"/>
+                <Baseline points="600,2537 679,2537 759,2537 839,2538 918,2540 998,2537 1078,2540 1157,2540 1237,2541 1317,2543 1397,2542 1476,2543 1556,2543 1636,2543 1715,2540 1795,2540 1875,2542 1954,2542 2034,2540 2114,2541 2194,2543"/>
+                <TextEquiv>
+                    <Unicode>helpful to the research worker. The lands detailed by the testator</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_34" custom="readingOrder {index:33;}">
+                <Coords points="585,2626 2179,2616 2149,2555 1859,2587 1814,2555 585,2555"/>
+                <Baseline points="597,2600 676,2601 755,2603 835,2601 914,2603 994,2603 1073,2602 1152,2603 1232,2603 1311,2603 1391,2603 1470,2606 1549,2603 1629,2606 1708,2604 1788,2604 1867,2603 1946,2603 2026,2603 2105,2604 2185,2603"/>
+                <TextEquiv>
+                    <Unicode>are then listed. The names of grantors are given, especially in</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_35" custom="readingOrder {index:34;}">
+                <Coords points="583,2691 2192,2697 2169,2616 583,2626"/>
+                <Baseline points="594,2666 674,2663 754,2665 834,2663 914,2666 994,2663 1074,2664 1154,2666 1234,2666 1314,2666 1394,2666 1474,2667 1554,2668 1634,2666 1714,2669 1794,2667 1874,2666 1954,2666 2034,2669 2114,2669 2194,2669"/>
+                <TextEquiv>
+                    <Unicode>cases where the exact localities of the lands are cither not mentioned</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_36" custom="readingOrder {index:35;}">
+                <Coords points="579,2756 2184,2738 2184,2697 2084,2677 579,2689"/>
+                <Baseline points="591,2725 670,2728 750,2728 830,2728 910,2725 990,2728 1070,2728 1149,2729 1229,2730 1309,2731 1389,2728 1469,2731 1549,2731 1629,2730 1708,2728 1788,2729 1868,2731 1948,2731 2028,2731 2108,2731 2188,2728"/>
+                <TextEquiv>
+                    <Unicode>at all by the testator or are not clearly stated(1). The names of the</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_37" custom="readingOrder {index:36;}">
+                <Coords points="577,2807 2179,2809 2163,2738 577,2765"/>
+                <Baseline points="588,2791 667,2794 747,2791 827,2791 907,2794 987,2791 1067,2793 1146,2792 1226,2792 1306,2791 1386,2794 1466,2792 1546,2794 1626,2794 1705,2794 1785,2792 1865,2794 1945,2793 2025,2794 2105,2794 2185,2794"/>
+                <TextEquiv>
+                    <Unicode>mitesses to the signing of the Will are next shown, followed by the</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_38" custom="readingOrder {index:37;}">
+                <Coords points="585,2917 1984,2885 2177,2930 2147,2842 585,2850"/>
+                <Baseline points="597,2887 676,2885 755,2884 834,2884 914,2882 993,2884 1072,2884 1151,2884 1231,2884 1310,2885 1389,2884 1468,2884 1548,2887 1627,2884 1706,2884 1785,2884 1865,2884 1944,2884 2023,2885 2102,2887 2182,2884"/>
+                <TextEquiv>
+                    <Unicode>(1) A search under the names of these grantors in the Names Index of Grantors</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextLine id="tr_1_tl_39" custom="readingOrder {index:38;}">
+                <Coords points="638,2964 2077,2960 2077,2901 1986,2887 638,2909"/>
+                <Baseline points="650,2925 721,2928 793,2927 864,2927 936,2923 1008,2925 1079,2925 1151,2925 1223,2925 1294,2928 1366,2928 1438,2928 1509,2925 1581,2927 1653,2928 1724,2925 1796,2927 1868,2926 1939,2928 2011,2928 2083,2928"/>
+                <TextEquiv>
+                    <Unicode>at the Registry of Deeds would probably bring further facts to light.</Unicode>
+                </TextEquiv>
+            </TextLine>
+            <TextEquiv>
+                <Unicode></Unicode>
+            </TextEquiv>
+        </TextRegion>
+    </Page>
+</PcGts>
