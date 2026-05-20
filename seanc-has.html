@@ -852,23 +852,77 @@ function parsePageXML(text) {
   const origWidth  = parseInt(pageEl?.getAttribute('imageWidth')  || '1680');
   const origHeight = parseInt(pageEl?.getAttribute('imageHeight') || '2400');
 
-  const lines = [];
-  doc.querySelectorAll('TextLine').forEach(lineEl => {
-    const coordStr = lineEl.querySelector(':scope > Coords')?.getAttribute('points') || '';
-    const txt = lineEl.querySelector(':scope > TextEquiv > Unicode')?.textContent?.trim() || '';
-    if (!txt) return;
-
-    const pts = coordStr.split(/\s+/)
-      .map(p => p.split(',').map(Number))
-      .filter(p => p.length === 2 && !isNaN(p[0]) && !isNaN(p[1]));
-
-    if (!pts.length) { lines.push({ text: txt, bbox: [0, lines.length*30, origWidth, 28], points: [] }); return; }
-
-    const xs = pts.map(p=>p[0]), ys = pts.map(p=>p[1]);
-    const x = Math.min(...xs), y = Math.min(...ys);
-    const w = Math.max(...xs)-x, h = Math.max(...ys)-y;
-    lines.push({ text: txt, bbox: [x, y, Math.max(w,10), Math.max(h,10)], points: pts });
+  // Respect <ReadingOrder> for region sequence (mirrors _parse_reading_order).
+  const regionOrder = [];
+  doc.querySelectorAll('ReadingOrder RegionRefIndexed').forEach(r => {
+    regionOrder.push({ idx: parseInt(r.getAttribute('index') || '0'), ref: r.getAttribute('regionRef') });
   });
+  if (!regionOrder.length) {
+    doc.querySelectorAll('ReadingOrder RegionRef').forEach((r, i) => {
+      regionOrder.push({ idx: i, ref: r.getAttribute('regionRef') });
+    });
+  }
+
+  const allRegions = [...doc.querySelectorAll('TextRegion')];
+  let orderedRegions;
+  if (regionOrder.length) {
+    regionOrder.sort((a, b) => a.idx - b.idx);
+    const byId = Object.fromEntries(allRegions.map(r => [r.getAttribute('id'), r]));
+    const seen = new Set(regionOrder.map(r => r.ref));
+    orderedRegions = [
+      ...regionOrder.map(r => byId[r.ref]).filter(Boolean),
+      ...allRegions.filter(r => !seen.has(r.getAttribute('id'))),
+    ];
+  } else {
+    orderedRegions = allRegions;
+  }
+
+  const lines = [];
+  for (const region of orderedRegions) {
+    const regionLines = [];
+    region.querySelectorAll('TextLine').forEach(lineEl => {
+      const coordStr = lineEl.querySelector(':scope > Coords')?.getAttribute('points') || '';
+      const txt = lineEl.querySelector(':scope > TextEquiv > Unicode')?.textContent?.trim() || '';
+      if (!txt) return;
+
+      const pts = coordStr.split(/\s+/)
+        .map(p => p.split(',').map(Number))
+        .filter(p => p.length === 2 && !isNaN(p[0]) && !isNaN(p[1]));
+
+      if (!pts.length) {
+        regionLines.push({ text: txt, bbox: [0, lines.length * 30, origWidth, 28], points: [], sort_y: lines.length * 30, _roIdx: null });
+        return;
+      }
+
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      const w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+
+      // Baseline Y for sort_y (mirrors Python _make_line baseline_points logic).
+      const blStr = lineEl.querySelector(':scope > Baseline')?.getAttribute('points') || '';
+      let sort_y = y + h / 2;
+      if (blStr) {
+        const blPts = blStr.split(/\s+/).map(p => p.split(',').map(Number)).filter(p => p.length === 2 && !isNaN(p[1]));
+        if (blPts.length) sort_y = blPts.reduce((s, p) => s + p[1], 0) / blPts.length;
+      }
+
+      // Per-line Transkribus readingOrder index (custom="readingOrder {index:N;}").
+      const custom = lineEl.getAttribute('custom') || '';
+      const roMatch = custom.match(/readingOrder\s*\{\s*index\s*:\s*(\d+)/);
+      const roIdx = roMatch ? parseInt(roMatch[1]) : null;
+
+      regionLines.push({ text: txt, bbox: [x, y, Math.max(w, 10), Math.max(h, 10)], points: pts, sort_y, _roIdx: roIdx });
+    });
+
+    // Sort within region by Transkribus per-line readingOrder index if present.
+    if (regionLines.some(l => l._roIdx !== null)) {
+      regionLines.sort((a, b) => {
+        const ai = a._roIdx ?? 9999, bi = b._roIdx ?? 9999;
+        return ai - bi;
+      });
+    }
+    lines.push(...regionLines);
+  }
 
   return { origWidth, origHeight, lines };
 }
@@ -907,52 +961,80 @@ function makeThumbSVG(stem) {
 function b64enc(str) { return btoa(unescape(encodeURIComponent(str))); }
 
 // ── Column detection (mirrors Python layout_engine.py) ────
+
+// Data-driven spanning threshold: find the largest gap in line-width distribution
+// whose midpoint is above 20% of page width. Falls back to 60%.
+function spanningThreshold(lines, pageWidth) {
+  const widths = lines.map(l => l.bbox[2]).filter(w => w > 0).sort((a, b) => a - b);
+  if (widths.length < 6) return pageWidth * 0.6;
+  const minMid = pageWidth * 0.20;
+  let bestGap = 0, bestMid = -1;
+  for (let i = 0; i < widths.length - 1; i++) {
+    const gap = widths[i + 1] - widths[i];
+    const mid = (widths[i] + widths[i + 1]) / 2;
+    if (mid > minMid && gap > bestGap) { bestGap = gap; bestMid = mid; }
+  }
+  if (bestGap > pageWidth * 0.10 && bestMid >= pageWidth * 0.20 && bestMid <= pageWidth * 0.90)
+    return bestMid;
+  return pageWidth * 0.6;
+}
+
+// Histogram (coverage) column-gap detector — mirrors Python _detect_split_points.
 function detectSplitPoints(lines, pageWidth) {
-  const maxNarrow = pageWidth * 0.6;
-  let narrow = lines.filter(l => l.bbox[2] < maxNarrow && l.text.trim().length >= 3);
+  const spanThresh = spanningThreshold(lines, pageWidth);
+  let narrow = lines.filter(l => l.bbox[2] < spanThresh && l.text.trim().length > 0);
   if (!narrow.length) narrow = lines.filter(l => l.text.trim().length > 0);
   if (!narrow.length) narrow = lines;
 
-  const sorted = [...narrow].sort((a,b) => {
-    return (a.bbox[0]+a.bbox[2]/2) - (b.bbox[0]+b.bbox[2]/2);
-  });
-
-  const gapThr = Math.max(100, pageWidth * 0.05);
-  let splits = [];
-  for (let i=1; i<sorted.length; i++) {
-    const pCx = sorted[i-1].bbox[0]+sorted[i-1].bbox[2]/2;
-    const cCx = sorted[i  ].bbox[0]+sorted[i  ].bbox[2]/2;
-    if (cCx - pCx > gapThr) splits.push((pCx+cCx)/2);
+  // Build pixel-coverage histogram from bounding boxes.
+  const allMinX = Math.min(...narrow.map(l => l.bbox[0]));
+  const allMaxX = Math.max(...narrow.map(l => l.bbox[0] + l.bbox[2]));
+  const coverage = new Array(allMaxX - allMinX + 2).fill(0);
+  for (const l of narrow) {
+    const x0 = l.bbox[0] - allMinX, x1 = x0 + l.bbox[2];
+    for (let x = x0; x <= x1; x++) coverage[x]++;
   }
 
-  const straddle = pageWidth * 0.10, n = narrow.length;
-  splits = splits.filter(s => {
-    const cnt = narrow.filter(l => Math.abs(l.bbox[0]+l.bbox[2]/2 - s) < straddle).length;
-    return cnt < n * 0.25;
-  });
+  const maxCov = Math.max(...coverage);
+  const gapThresh = Math.max(1, Math.floor(maxCov * 0.10));
+  const minGapW   = Math.max(10, Math.floor(pageWidth * 0.01));
 
-  if (splits.length > 1) {
-    const mergeThr = pageWidth * 0.15;
-    const merged = [splits[0]];
-    for (let i=1; i<splits.length; i++) {
-      if (splits[i] - merged[merged.length-1] < mergeThr) merged[merged.length-1] = (merged[merged.length-1]+splits[i])/2;
-      else merged.push(splits[i]);
-    }
-    splits = merged;
+  let inGap = false, gapStart = 0;
+  const splits = [];
+  for (let x = 0; x < coverage.length; x++) {
+    const isGap = coverage[x] <= gapThresh;
+    if (isGap && !inGap)       { inGap = true; gapStart = x; }
+    else if (!isGap && inGap)  { if (x - gapStart >= minGapW) splits.push(allMinX + (gapStart + x) / 2); inGap = false; }
   }
-  return splits;
+
+  // Drop splits within the outermost 5% of the content area (margin indents).
+  const contentW = allMaxX - allMinX;
+  const edgeM = contentW * 0.05;
+  const filtered = splits.filter(s => s > allMinX + edgeM && s < allMaxX - edgeM);
+
+  // Merge splits within 15% of page width of each other.
+  if (filtered.length <= 1) return filtered;
+  const mergeThr = pageWidth * 0.15;
+  const merged = [filtered[0]];
+  for (let i = 1; i < filtered.length; i++) {
+    if (filtered[i] - merged[merged.length - 1] < mergeThr)
+      merged[merged.length - 1] = (merged[merged.length - 1] + filtered[i]) / 2;
+    else merged.push(filtered[i]);
+  }
+  return merged;
 }
 
 function sortLinesByColumn(lines, numColumns) {
-  if (!lines.length) return { sortedLines: [], colInfo: { numColumns:1, autoDetected:true, splitPoints:[] } };
+  if (!lines.length) return { sortedLines: [], colInfo: { numColumns: 1, autoDetected: true, splitPoints: [] } };
 
   lines.forEach(l => {
-    l.center_x = l.bbox[0] + l.bbox[2]/2;
-    l.sort_y   = l.bbox[1] + l.bbox[3]/2;
+    l.center_x = l.bbox[0] + l.bbox[2] / 2;
+    // sort_y already set by parsePageXML (baseline Y); fall back to bbox centre.
+    if (l.sort_y === undefined) l.sort_y = l.bbox[1] + l.bbox[3] / 2;
   });
 
-  const allMinX = Math.min(...lines.map(l=>l.bbox[0]));
-  const allMaxX = Math.max(...lines.map(l=>l.bbox[0]+l.bbox[2]));
+  const allMinX = Math.min(...lines.map(l => l.bbox[0]));
+  const allMaxX = Math.max(...lines.map(l => l.bbox[0] + l.bbox[2]));
   const pageWidth = allMaxX - allMinX;
 
   let splitPoints, autoDetected = !numColumns;
@@ -960,23 +1042,23 @@ function sortLinesByColumn(lines, numColumns) {
     splitPoints = [];
   } else if (numColumns && numColumns > 1) {
     const cw = pageWidth / numColumns;
-    splitPoints = Array.from({length:numColumns-1}, (_,i) => allMinX + cw*(i+1));
+    splitPoints = Array.from({ length: numColumns - 1 }, (_, i) => allMinX + cw * (i + 1));
   } else {
     splitPoints = detectSplitPoints(lines, pageWidth);
   }
 
   const numCols = splitPoints.length + 1;
-  const buckets = Array.from({length:numCols}, ()=>[]);
+  const buckets = Array.from({ length: numCols }, () => []);
   lines.forEach(l => {
-    let col = numCols-1;
-    for (let i=0; i<splitPoints.length; i++) { if (l.center_x < splitPoints[i]) { col=i; break; } }
+    let col = numCols - 1;
+    for (let i = 0; i < splitPoints.length; i++) { if (l.center_x < splitPoints[i]) { col = i; break; } }
     l.column = col;
     buckets[col].push(l);
   });
 
   const sortedLines = [];
-  buckets.forEach(b => { b.sort((a,b)=>a.sort_y-b.sort_y); sortedLines.push(...b); });
-  return { sortedLines, colInfo: { numColumns:numCols, autoDetected, splitPoints, pageMinX:allMinX, pageWidth } };
+  buckets.forEach(b => { b.sort((a, b) => a.sort_y - b.sort_y); sortedLines.push(...b); });
+  return { sortedLines, colInfo: { numColumns: numCols, autoDetected, splitPoints, pageMinX: allMinX, pageWidth } };
 }
 
 // ── HTML generation helpers ───────────────────────────────
