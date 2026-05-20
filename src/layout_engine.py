@@ -3,7 +3,9 @@ import json
 import logging
 import os
 import platform
+import re
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -127,6 +129,28 @@ def _make_line(text, points, baseline_points):
     }
 
 
+def _parse_reading_order(root, ns):
+    """Returns ordered list of TextRegion IDs from the PAGE XML <ReadingOrder> element."""
+    ro_elem = root.find('.//ns:ReadingOrder', ns)
+    if ro_elem is None:
+        return []
+    refs = ro_elem.findall('.//ns:RegionRefIndexed', ns)
+    if refs:
+        return [r.get('regionRef') for r in sorted(refs, key=lambda r: int(r.get('index', 0)))]
+    refs = ro_elem.findall('.//ns:RegionRef', ns)
+    return [r.get('regionRef') for r in refs]
+
+
+def _line_reading_index(text_line_elem):
+    """Parses readingOrder index from Transkribus custom attribute.
+
+    Handles the format: custom="readingOrder {index:3;} ..."
+    Returns the integer index or None if absent.
+    """
+    m = re.search(r'readingOrder\s*\{\s*index\s*:\s*(\d+)', text_line_elem.get('custom', ''))
+    return int(m.group(1)) if m else None
+
+
 def load_transcription(input_path, image_path=None):
     """Loads a PAGE XML or Transkribus JSON transcription.
 
@@ -140,25 +164,51 @@ def load_transcription(input_path, image_path=None):
     if input_path.suffix.lower() == '.xml':
         tree = ET.parse(input_path)
         root = tree.getroot()
-        ns = {'ns': 'http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15'}
+        detected_ns = root.tag.split('}')[0].lstrip('{') if '}' in root.tag else \
+            'http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15'
+        ns = {'ns': detected_ns}
 
-        for text_line in root.findall('.//ns:TextLine', ns):
-            coords_elem = text_line.find('ns:Coords', ns)
-            baseline_elem = text_line.find('ns:Baseline', ns)
-            text_equiv = text_line.find('ns:TextEquiv/ns:Unicode', ns)
+        # Respect <ReadingOrder> for region sequence; within each region respect
+        # the per-TextLine custom readingOrder index written by Transkribus.
+        region_order = _parse_reading_order(root, ns)
+        all_regions = root.findall('.//ns:TextRegion', ns)
+        if region_order:
+            region_map = {tr.get('id'): tr for tr in all_regions}
+            ordered_regions = [region_map[rid] for rid in region_order if rid in region_map]
+            seen = set(region_order)
+            ordered_regions += [tr for tr in all_regions if tr.get('id') not in seen]
+        else:
+            ordered_regions = all_regions
 
-            if coords_elem is None or text_equiv is None or not text_equiv.text:
-                continue
+        for text_region in ordered_regions:
+            region_lines = []
+            for text_line in text_region.findall('.//ns:TextLine', ns):
+                coords_elem = text_line.find('ns:Coords', ns)
+                baseline_elem = text_line.find('ns:Baseline', ns)
+                text_equiv = text_line.find('ns:TextEquiv/ns:Unicode', ns)
 
-            points = parse_points(coords_elem.get('points'))
-            if not points:
-                continue
+                if coords_elem is None or text_equiv is None or not text_equiv.text:
+                    continue
 
-            baseline_points = (
-                parse_points(baseline_elem.get('points'))
-                if baseline_elem is not None else []
-            )
-            lines_data.append(_make_line(text_equiv.text, points, baseline_points))
+                points = parse_points(coords_elem.get('points'))
+                if not points:
+                    continue
+
+                baseline_points = (
+                    parse_points(baseline_elem.get('points'))
+                    if baseline_elem is not None else []
+                )
+                line_dict = _make_line(text_equiv.text, points, baseline_points)
+                line_dict['_ro_index'] = _line_reading_index(text_line)
+                region_lines.append(line_dict)
+
+            # Sort within this region by Transkribus-assigned per-line index.
+            if any(l['_ro_index'] is not None for l in region_lines):
+                region_lines.sort(
+                    key=lambda l: l['_ro_index'] if l['_ro_index'] is not None else 9999
+                )
+            for line_dict in region_lines:
+                lines_data.append(line_dict)
 
     else:
         with open(input_path, 'r', encoding='utf-8') as f:
@@ -201,14 +251,62 @@ def _infer_canvas_size(lines_data):
     return (max(2480, max_x + 100), max(3508, max_y + 100))
 
 
-def sort_lines_by_column(lines_data, num_columns=None):
+def _spanning_threshold(lines_data: list, page_width: float) -> float:
+    """Data-driven threshold separating column-width lines from page-spanning lines.
+
+    Searches the full line-width distribution for the largest gap whose midpoint
+    is in the upper half of the distribution (> 20% of page width). This naturally
+    finds the break between column lines and title/header spanning lines.
+    Falls back to 60% of page width if no clear gap is found.
+    """
+    widths = sorted(item['bbox'][2] for item in lines_data if item['bbox'][2] > 0)
+    if len(widths) < 6:
+        return page_width * 0.6
+
+    min_midpoint = page_width * 0.20
+    gaps = [
+        (widths[i + 1] - widths[i], (widths[i] + widths[i + 1]) / 2)
+        for i in range(len(widths) - 1)
+        if (widths[i] + widths[i + 1]) / 2 > min_midpoint
+    ]
+    if not gaps:
+        return page_width * 0.6
+
+    best_gap, midpoint = max(gaps, key=lambda g: g[0])
+    if best_gap > page_width * 0.10 and page_width * 0.20 <= midpoint <= page_width * 0.90:
+        return midpoint
+    return page_width * 0.6
+
+
+def _infer_splits_from_columns(ordered_lines: list) -> list:
+    """Infer column split x-coordinates from already-assigned 'column' labels."""
+    cols: dict = {}
+    for item in ordered_lines:
+        cols.setdefault(item.get('column', 0), []).append(item)
+    if len(cols) <= 1:
+        return []
+    splits = []
+    for cid in sorted(cols)[:-1]:
+        right_edge = max(item['bbox'][0] + item['bbox'][2] for item in cols[cid])
+        left_edge  = min(item['bbox'][0] for item in cols[cid + 1])
+        splits.append((right_edge + left_edge) / 2)
+    return splits
+
+
+def sort_lines_by_column(lines_data, num_columns=None, strategy='histogram', image_path=None):
     """Sorts lines into column-aware reading order (left-to-right columns, top-down within each).
 
     Uses bounding-box centre-X for column assignment and baseline Y for vertical ordering.
 
     Args:
-        lines_data: list of line dicts produced by load_transcription.
-        num_columns: explicit column count; auto-detected via gap analysis if None.
+        lines_data:  list of line dicts produced by load_transcription.
+        num_columns: explicit column count; auto-detected if None.
+        strategy:    column detection algorithm —
+                       'histogram'    (default) bounding-box coverage histogram
+                       'center_x'     legacy center-X gap sort
+                       'projection'   pixel projection profile (requires image_path + scipy)
+                       'overlap_ratio' pairwise overlap comparator; no split points
+        image_path:  path to source scan; required only for 'projection' strategy.
 
     Returns:
         (sorted_lines, column_info) — sorted_lines is a new list; input dicts are
@@ -233,14 +331,52 @@ def sort_lines_by_column(lines_data, num_columns=None):
     all_max_x = max(item['bbox'][0] + item['bbox'][2] for item in lines_data)
     page_width = all_max_x - all_min_x
 
+    # overlap_ratio strategy: sort by geometric relation, column labels from histogram.
+    if num_columns is None and strategy == 'overlap_ratio':
+        from src.column_strategies import overlap_ratio_sort
+        final_order = overlap_ratio_sort(lines_data)
+        split_points = _infer_splits_from_columns(final_order)
+        num_cols = max((item.get('column', 0) for item in final_order), default=0) + 1
+        for i, item in enumerate(final_order, 1):
+            item['reading_order'] = i
+        return final_order, {
+            'num_columns': num_cols,
+            'auto_detected': True,
+            'split_points': split_points,
+            'page_min_x': all_min_x,
+            'page_width': page_width,
+        }
+
+    # Determine split points via the chosen strategy.
     if num_columns and num_columns > 1:
         col_width = page_width / num_columns
         split_points = [all_min_x + col_width * (i + 1) for i in range(num_columns - 1)]
-    else:
+    elif strategy == 'projection':
+        try:
+            from src.column_strategies import detect_splits_projection
+            split_points = (
+                detect_splits_projection(image_path, page_width)
+                if image_path else _detect_split_points(lines_data, page_width)
+            )
+        except (ImportError, Exception) as exc:
+            logger.warning("projection strategy failed (%s); falling back to histogram", exc)
+            split_points = _detect_split_points(lines_data, page_width)
+    elif strategy == 'center_x':
+        split_points = _detect_split_points_center_x(lines_data, page_width)
+    else:  # 'histogram' (default)
         split_points = _detect_split_points(lines_data, page_width)
 
+    # Separate full-width spanning lines (titles/headings) from column content.
+    if split_points:
+        span_threshold = _spanning_threshold(lines_data, page_width)
+        spanning = [item for item in lines_data if item['bbox'][2] >= span_threshold]
+        narrow   = [item for item in lines_data if item['bbox'][2] <  span_threshold]
+    else:
+        spanning = []
+        narrow   = lines_data
+
     columns = [[] for _ in range(len(split_points) + 1)]
-    for item in lines_data:
+    for item in narrow:
         col = len(split_points)  # default: last column
         for i, split in enumerate(split_points):
             if item['center_x'] < split:
@@ -249,13 +385,30 @@ def sort_lines_by_column(lines_data, num_columns=None):
         item['column'] = col
         columns[col].append(item)
 
-    final_order = []
-    reading_order = 1
+    # Sort within each column by y, then flatten into reading order.
+    narrow_ordered = []
     for col in columns:
         for item in sorted(col, key=lambda item: item['sort_y']):
-            item['reading_order'] = reading_order
-            reading_order += 1
-            final_order.append(item)
+            narrow_ordered.append(item)
+
+    # Merge spanning lines back in at their correct vertical position.
+    for item in spanning:
+        item['column'] = -1
+    spanning_sorted = sorted(spanning, key=lambda item: item['sort_y'])
+
+    final_order = []
+    si = 0
+    for item in narrow_ordered:
+        while si < len(spanning_sorted) and spanning_sorted[si]['sort_y'] < item['sort_y']:
+            final_order.append(spanning_sorted[si])
+            si += 1
+        final_order.append(item)
+    final_order.extend(spanning_sorted[si:])
+
+    reading_order = 1
+    for item in final_order:
+        item['reading_order'] = reading_order
+        reading_order += 1
 
     return final_order, {
         'num_columns': len(split_points) + 1,
@@ -267,8 +420,72 @@ def sort_lines_by_column(lines_data, num_columns=None):
 
 
 def _detect_split_points(lines_data, page_width):
-    """Auto-detects column split points from bounding-box centre-X gaps."""
-    # Exclude full-width spans (headers/footers) and very short noise.
+    """Auto-detects column split points via bounding-box pixel coverage histogram.
+
+    Pre-filters spanning lines (titles/headers) using a data-driven width threshold
+    so they don't fill in inter-column gaps. Then builds a pixel coverage profile
+    from the remaining column-specific lines and detects zero-coverage gaps.
+    """
+    # Exclude spanning lines (titles, page-width headers) from gap detection.
+    span_thresh = _spanning_threshold(lines_data, page_width)
+    narrow = [
+        item for item in lines_data
+        if item['bbox'][2] < span_thresh and item['text'].strip()
+    ]
+    if not narrow:
+        narrow = [item for item in lines_data if item['text'].strip()]
+    if not narrow:
+        narrow = lines_data
+
+    pixel_dist: Counter = Counter()
+    for item in narrow:
+        x, y, w, h = item['bbox']
+        pixel_dist.update(range(x, x + w + 1))
+
+    if not pixel_dist:
+        return []
+
+    all_min_x = min(item['bbox'][0] for item in narrow)
+    all_max_x = max(item['bbox'][0] + item['bbox'][2] for item in narrow)
+    max_coverage = max(pixel_dist.values())
+    # After excluding spanning lines, inter-column areas have near-zero coverage.
+    # Use 10% of peak as the gap threshold to tolerate minor line overhang.
+    gap_count_threshold = max(1, int(max_coverage * 0.10))
+    min_gap_width = max(10, int(page_width * 0.01))
+
+    in_gap = False
+    gap_start = 0
+    splits = []
+    for x in range(all_min_x, all_max_x + 1):
+        is_gap = pixel_dist.get(x, 0) <= gap_count_threshold
+        if is_gap and not in_gap:
+            in_gap, gap_start = True, x
+        elif not is_gap and in_gap:
+            if (x - gap_start) >= min_gap_width:
+                splits.append((gap_start + x) / 2)
+            in_gap = False
+
+    # Drop splits in the outermost 5% of the content area (margin indents, not column gaps).
+    content_width = all_max_x - all_min_x
+    edge_margin = content_width * 0.05
+    splits = [s for s in splits if all_min_x + edge_margin < s < all_max_x - edge_margin]
+
+    # Merge splits within 15% of page width of each other.
+    if len(splits) > 1:
+        merge_threshold = page_width * 0.15
+        merged = [splits[0]]
+        for s in splits[1:]:
+            if s - merged[-1] < merge_threshold:
+                merged[-1] = (merged[-1] + s) / 2
+            else:
+                merged.append(s)
+        splits = merged
+
+    return splits
+
+
+def _detect_split_points_center_x(lines_data, page_width):
+    """Legacy center-X gap approach (kept for comparison via strategy='center_x')."""
     max_narrow_width = page_width * 0.6
     narrow = [
         item for item in lines_data
@@ -282,13 +499,11 @@ def _detect_split_points(lines_data, page_width):
     sorted_by_x = sorted(narrow, key=lambda item: item['center_x'])
     gap_threshold = max(100, page_width * 0.05)
     splits = []
-
     for i in range(1, len(sorted_by_x)):
         prev, curr = sorted_by_x[i - 1], sorted_by_x[i]
         if curr['center_x'] - prev['center_x'] > gap_threshold:
             splits.append((prev['center_x'] + curr['center_x']) / 2)
 
-    # Discard splits that more than 25% of lines straddle — those are within a column.
     straddle_zone = page_width * 0.10
     n = len(narrow)
     splits = [
@@ -296,7 +511,6 @@ def _detect_split_points(lines_data, page_width):
         if sum(1 for item in narrow if abs(item['center_x'] - s) < straddle_zone) < n * 0.25
     ]
 
-    # Merge splits within 15% of page width of each other.
     if len(splits) > 1:
         merge_threshold = page_width * 0.15
         merged = [splits[0]]
