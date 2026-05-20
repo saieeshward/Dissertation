@@ -257,9 +257,7 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
     <p>Drop your PAGE XML transcriptions and scan images — seanc-has builds the viewer right in your browser.</p>
   </div>
 
-  <div class="existing-banner" id="existing-banner">
-    <strong id="existing-count">0 pages</strong> already loaded — new files will be added as a new independent upload.
-  </div>
+  <div class="existing-banner" id="existing-banner"></div>
 
   <div class="drop-row">
     <!-- Images drop zone -->
@@ -313,7 +311,6 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
       <h1 id="page-title">—</h1>
       <div class="controls-group">
         <button class="btn-back" id="btn-to-gallery" onclick="setMode('gallery')" style="display:none">← Gallery</button>
-        <button class="btn-back" onclick="uploadMore()">⬆ Upload More</button>
         <div class="page-nav" id="page-nav">
           <button id="btn-prev-page" onclick="navPage(-1)" disabled title="Previous (←)">&#8592;</button>
           <span id="page-counter">— / —</span>
@@ -367,6 +364,7 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
         <span class="gallery-sel-count" id="gallery-sel-count"></span>
       </div>
       <div style="display:flex;gap:8px;">
+        <button class="gal-btn" onclick="uploadMore()">⬆ Upload More</button>
         <button class="gal-btn gal-btn-primary" id="btn-view-selected" style="display:none" onclick="enterViewer(false)">View Selected</button>
         <button class="gal-btn gal-btn-primary" id="gallery-view-all-btn" onclick="enterViewer(true)">View All</button>
       </div>
@@ -427,6 +425,7 @@ let xmlTopMap     = new Map(); // stem → top-level folder name | null
 let imgUploadMode = 'folder'; // 'files' | 'folder'
 let xmlUploadMode = 'folder';
 let batchCount    = 0;        // counter for auto-named upload batches
+let uploadContext = null;     // folder name to add into, or null for a new independent batch
 
 // Extract subfolder group from a relative path string.
 // Structure: root/group/subdir/file → group = parts[1]
@@ -754,10 +753,13 @@ async function generate() {
     }
   }
 
-  // Each upload is its own independent batch.
-  // >1 page → named folder; exactly 1 page → standalone thumbnail (group=null).
-  const batchGroup = tasks.length > 1 ? `Upload ${++batchCount}` : null;
+  // If coming from inside a folder, join it; otherwise create a new independent batch.
+  // >1 page at root → named folder; exactly 1 page at root → standalone thumbnail (group=null).
+  const batchGroup = uploadContext !== null
+    ? uploadContext
+    : (tasks.length > 1 ? `Upload ${++batchCount}` : null);
   tasks.forEach(t => { t.group = batchGroup; });
+  uploadContext = null; // consume
 
   // Always append — never replace pages from a previous upload.
   for (let i = 0; i < tasks.length; i++) {
@@ -1077,11 +1079,12 @@ function buildViewer() {
 
 function uploadMore() {
   if (currentPageIdx !== null) savePage(currentPageIdx);
+  // If we're inside a specific folder (gallery or viewer), new files join it.
+  uploadContext = galleryFolder || null;
   document.title = 'seanc-has';
   document.getElementById('viewer-phase').style.display = 'none';
   const up = document.getElementById('upload-phase');
   up.style.display = '';
-  // Staging was cleared after the last generate, so the button starts disabled.
   document.getElementById('btn-generate').disabled = true;
   if (allPages.length > 0) {
     const uploads = [...new Set(allPages.map(p => p.group).filter(Boolean))].length;
@@ -1089,9 +1092,12 @@ function uploadMore() {
     const parts = [];
     if (uploads > 0) parts.push(`${uploads} folder${uploads !== 1 ? 's' : ''}`);
     if (standalones > 0) parts.push(`${standalones} standalone${standalones !== 1 ? 's' : ''}`);
-    document.getElementById('existing-count').textContent =
-      allPages.length + ' page' + (allPages.length !== 1 ? 's' : '') +
+    const summary = allPages.length + ' page' + (allPages.length !== 1 ? 's' : '') +
       (parts.length ? ' (' + parts.join(', ') + ')' : '');
+    document.getElementById('existing-banner').textContent =
+      uploadContext
+        ? `${summary} already loaded — new files will be added to folder "${uploadContext}".`
+        : `${summary} already loaded — new files will be added as a new independent upload.`;
     document.getElementById('existing-banner').classList.add('visible');
   }
   refreshUI();
