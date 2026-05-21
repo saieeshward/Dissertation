@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>seanc-has</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* ── Shared ── */
 :root {
@@ -18,7 +18,7 @@
   --col-3:#f59e0b; --col-4:#8b5cf6; --col-5:#06b6d4;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
 
 /* ── Upload phase ── */
 #upload-phase{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 24px;}
@@ -83,7 +83,8 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 .toolbar button:hover{background:var(--border);}
 .toolbar .sep{width:1px;background:var(--border);height:20px;margin:0 4px;}
 .toolbar-tip{font-size:.8rem;color:var(--muted);}
-.col-banner{display:flex;align-items:center;gap:10px;font-size:.875rem;background:var(--info-bg);padding:6px 12px;border-radius:8px;border:1px solid #bfdbfe;}
+.col-banner{display:flex;align-items:center;gap:10px;font-size:.875rem;background:var(--info-bg);padding:6px 12px;border-radius:8px;border:1px solid #bfdbfe;transition:opacity .2s;}
+.col-banner.loading{opacity:.5;pointer-events:none;}
 .col-banner .label{font-weight:500;color:#1e3a8a;}
 .col-btn{width:28px;height:28px;border:1px solid #93c5fd;background:#fff;color:#1e40af;border-radius:4px;cursor:pointer;font-weight:600;transition:.2s;}
 .col-btn:hover{background:#eff6ff;}
@@ -293,6 +294,14 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
     <label for="col-input">Columns:</label>
     <input type="number" id="col-input" min="0" max="8" value="0" placeholder="0">
     <span>0 = auto-detect &nbsp;·&nbsp; 1–8 = force</span>
+    <span style="margin-left:16px;">Strategy:</span>
+    <select id="strategy-select" style="padding:4px 8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.875rem;">
+      <option value="histogram" selected>histogram</option>
+      <option value="center_x">center_x</option>
+      <option value="overlap_ratio">overlap_ratio</option>
+      <option value="projection">projection</option>
+    </select>
+    <span id="strategy-note" style="font-size:.8rem;color:var(--muted);display:none;">(Python)</span>
   </div>
 
   <div id="status-bar">Upload images and/or XMLs to get started.</div>
@@ -340,6 +349,12 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
       <div class="col-banner">
         <span class="label" id="col-label">— columns</span>
         <div id="col-btns"></div>
+        <select id="viewer-strategy-select" title="Column detection strategy" style="margin-left:8px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.8rem;">
+          <option value="histogram" selected>histogram</option>
+          <option value="center_x">center_x</option>
+          <option value="overlap_ratio">overlap_ratio</option>
+          <option value="projection">projection</option>
+        </select>
       </div>
       <div class="zoom-controls">
         <button onclick="changeZoom(-0.25)" title="Zoom out (-)">&#8722;</button>
@@ -793,12 +808,61 @@ async function generate() {
   refreshUI();
 }
 
+// ── PyWebView bridge ──────────────────────────────────────
+function hasPyApi() { return !!(window.pywebview && window.pywebview.api); }
+
+async function analyzeWithPython(xmlText, numCols, strategy, imgFile) {
+  // For projection strategy, pass the image as base64 so Python can write a temp file.
+  let imgB64 = '';
+  if (strategy === 'projection' && imgFile) {
+    imgB64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result.split(',')[1] || '');
+      reader.onerror = () => reject(new Error('image read failed'));
+      reader.readAsDataURL(imgFile);
+    });
+  }
+
+  let result;
+  try {
+    result = await window.pywebview.api.analyze(xmlText, numCols || 0, strategy || 'histogram', imgB64);
+  } catch (e) {
+    throw new Error(`Python API call failed: ${e.message || e}`);
+  }
+  if (result && result.error) {
+    throw new Error(result.error);
+  }
+  if (!result || !result.lines) {
+    throw new Error('Python returned unexpected response');
+  }
+
+  const lines = result.lines.map(l => ({
+    text: l.text,
+    bbox: l.bbox,
+    points: l.points || [],
+    sort_y: l.sort_y,
+    center_x: l.center_x,
+    column: l.column,
+    _regionId: l.region_id || 'tr_1',
+  }));
+  const ci = result.colInfo;
+  const colInfo = {
+    numColumns: ci.numColumns,
+    autoDetected: ci.autoDetected,
+    splitPoints: ci.splitPoints || [],
+    pageMinX: ci.pageMinX,
+    pageWidth: ci.pageWidth,
+  };
+  return { sortedLines: lines, colInfo, origWidth: result.origWidth, origHeight: result.origHeight };
+}
+
 async function processTask(task, forceCols) {
   let lines = [], origWidth = 1680, origHeight = 2400;
+  let xmlText = null;
 
   if (task.xml) {
-    const text = await task.xml.text();
-    const parsed = parsePageXML(text);
+    xmlText = await task.xml.text();
+    const parsed = parsePageXML(xmlText);
     lines = parsed.lines;
     origWidth  = parsed.origWidth;
     origHeight = parsed.origHeight;
@@ -820,22 +884,40 @@ async function processTask(task, forceCols) {
 
   // Deep-copy lines before sorting so rawLines stays pristine for column re-detection
   const rawLines = lines.map(l => ({ ...l, bbox: [...l.bbox], points: (l.points||[]).map(p=>[...p]) }));
-  const { sortedLines, colInfo } = sortLinesByColumn(lines, forceCols);
+
+  let sortedLines, colInfo;
+  const strategy = document.getElementById('strategy-select')?.value || currentStrategy;
+  if (hasPyApi() && xmlText) {
+    try {
+      const pyResult = await analyzeWithPython(xmlText, forceCols || 0, strategy, imgFile);
+      sortedLines = pyResult.sortedLines;
+      colInfo = pyResult.colInfo;
+      origWidth  = pyResult.origWidth  || origWidth;
+      origHeight = pyResult.origHeight || origHeight;
+    } catch (e) {
+      console.warn('[seanc-has] Python analysis failed, using JS fallback:', e.message);
+      ({ sortedLines, colInfo } = sortLinesByColumn(lines, forceCols, strategy));
+    }
+  } else {
+    ({ sortedLines, colInfo } = sortLinesByColumn(lines, forceCols, strategy));
+  }
 
   return {
     title:          task.stem,
     group:          task.group || null,
-    imgSrc,          // null for real images (lazy); SVG string for placeholders
-    imgFile,         // original File for on-demand compression
+    imgSrc,
+    imgFile,
     thumbSrc,
     origWidth,
     origHeight,
     colCount:       colInfo.numColumns,
     detectionLabel: colInfo.autoDetected ? 'auto-detected' : 'set manually',
     rawLines,
+    xmlText,
     lineCoords:     Object.fromEntries(sortedLines.map((l,i) => [i, l.bbox])),
     lineSortData:   Object.fromEntries(sortedLines.map((l,i) => [i, { cx: l.center_x, sy: l.sort_y }])),
     linePolygons:   Object.fromEntries(sortedLines.map((l,i) => [i, (l.points||[]).map(p=>p.join(',')).join(' ')])),
+    lineRegionIds:  Object.fromEntries(sortedLines.map((l,i) => [i, l._regionId || 'tr_1'])),
     linesHtml:      generateTextList(sortedLines),
     overlayHtml:    generateOverlayBoxes(sortedLines),
     tableHtml:      generateTableHtml(sortedLines, colInfo.numColumns, colInfo.pageMinX || 0, colInfo.pageWidth || 1000),
@@ -878,7 +960,10 @@ function parsePageXML(text) {
   }
 
   const lines = [];
+  let regionIdx = 0;
   for (const region of orderedRegions) {
+    const regionId = region.getAttribute('id') || `tr_${regionIdx}`;
+    regionIdx++;
     const regionLines = [];
     region.querySelectorAll('TextLine').forEach(lineEl => {
       const coordStr = lineEl.querySelector(':scope > Coords')?.getAttribute('points') || '';
@@ -890,7 +975,7 @@ function parsePageXML(text) {
         .filter(p => p.length === 2 && !isNaN(p[0]) && !isNaN(p[1]));
 
       if (!pts.length) {
-        regionLines.push({ text: txt, bbox: [0, lines.length * 30, origWidth, 28], points: [], sort_y: lines.length * 30, _roIdx: null });
+        regionLines.push({ text: txt, bbox: [0, lines.length * 30, origWidth, 28], points: [], sort_y: lines.length * 30, _roIdx: null, _regionId: regionId });
         return;
       }
 
@@ -911,7 +996,7 @@ function parsePageXML(text) {
       const roMatch = custom.match(/readingOrder\s*\{\s*index\s*:\s*(\d+)/);
       const roIdx = roMatch ? parseInt(roMatch[1]) : null;
 
-      regionLines.push({ text: txt, bbox: [x, y, Math.max(w, 10), Math.max(h, 10)], points: pts, sort_y, _roIdx: roIdx });
+      regionLines.push({ text: txt, bbox: [x, y, Math.max(w, 10), Math.max(h, 10)], points: pts, sort_y, _roIdx: roIdx, _regionId: regionId });
     });
 
     // Sort within region by Transkribus per-line readingOrder index if present.
@@ -1024,12 +1109,58 @@ function detectSplitPoints(lines, pageWidth) {
   return merged;
 }
 
-function sortLinesByColumn(lines, numColumns) {
-  if (!lines.length) return { sortedLines: [], colInfo: { numColumns: 1, autoDetected: true, splitPoints: [] } };
+function detectSplitPointsCenterX(lines, pageWidth) {
+  const maxNarrowW = pageWidth * 0.6;
+  let narrow = lines.filter(l => l.bbox[2] < maxNarrowW && l.text.trim().length >= 3);
+  if (!narrow.length) narrow = lines.filter(l => l.text.trim().length > 0);
+  if (!narrow.length) narrow = lines;
+  const byX = [...narrow].sort((a, b) => a.center_x - b.center_x);
+  const gapThresh = Math.max(100, pageWidth * 0.05);
+  const splits = [];
+  for (let i = 1; i < byX.length; i++) {
+    if (byX[i].center_x - byX[i-1].center_x > gapThresh)
+      splits.push((byX[i-1].center_x + byX[i].center_x) / 2);
+  }
+  const straddleZ = pageWidth * 0.10, n = narrow.length;
+  const filtered = splits.filter(s => narrow.filter(l => Math.abs(l.center_x - s) < straddleZ).length < n * 0.25);
+  return mergeSplits(filtered, pageWidth);
+}
+
+function mergeSplits(splits, pageWidth, ratio = 0.15) {
+  if (splits.length <= 1) return splits;
+  const thresh = pageWidth * ratio;
+  const merged = [splits[0]];
+  for (let i = 1; i < splits.length; i++) {
+    if (splits[i] - merged[merged.length-1] < thresh) merged[merged.length-1] = (merged[merged.length-1] + splits[i]) / 2;
+    else merged.push(splits[i]);
+  }
+  return merged;
+}
+
+function overlapRatioSort(lines, pageWidth, allMinX, hThreshold = 0.10) {
+  function precedes(a, b) {
+    const overlap = Math.max(0, Math.min(a.bbox[0]+a.bbox[2], b.bbox[0]+b.bbox[2]) - Math.max(a.bbox[0], b.bbox[0]));
+    const minW = Math.min(a.bbox[2], b.bbox[2]);
+    const ratio = minW > 0 ? overlap / minW : 0;
+    if (ratio > hThreshold) return a.sort_y < b.sort_y ? -1 : a.sort_y > b.sort_y ? 1 : 0;
+    return a.bbox[0] < b.bbox[0] ? -1 : a.bbox[0] > b.bbox[0] ? 1 : 0;
+  }
+  const sorted = [...lines].sort(precedes);
+  const splitPoints = detectSplitPoints(sorted, pageWidth);
+  const numCols = splitPoints.length + 1;
+  sorted.forEach(l => {
+    let col = numCols - 1;
+    for (let i = 0; i < splitPoints.length; i++) { if (l.center_x < splitPoints[i]) { col = i; break; } }
+    l.column = col;
+  });
+  return { sortedLines: sorted, colInfo: { numColumns: numCols, autoDetected: true, splitPoints, pageMinX: allMinX, pageWidth } };
+}
+
+function sortLinesByColumn(lines, numColumns, strategy = 'histogram') {
+  if (!lines.length) return { sortedLines: [], colInfo: { numColumns: 1, autoDetected: true, splitPoints: [], pageMinX: 0, pageWidth: 0 } };
 
   lines.forEach(l => {
     l.center_x = l.bbox[0] + l.bbox[2] / 2;
-    // sort_y already set by parsePageXML (baseline Y); fall back to bbox centre.
     if (l.sort_y === undefined) l.sort_y = l.bbox[1] + l.bbox[3] / 2;
   });
 
@@ -1037,14 +1168,21 @@ function sortLinesByColumn(lines, numColumns) {
   const allMaxX = Math.max(...lines.map(l => l.bbox[0] + l.bbox[2]));
   const pageWidth = allMaxX - allMinX;
 
+  // overlap_ratio: pairwise comparator replaces the bucket pipeline entirely.
+  if (!numColumns && strategy === 'overlap_ratio') {
+    return overlapRatioSort(lines, pageWidth, allMinX);
+  }
+
   let splitPoints, autoDetected = !numColumns;
   if (numColumns === 1) {
     splitPoints = [];
   } else if (numColumns && numColumns > 1) {
     const cw = pageWidth / numColumns;
     splitPoints = Array.from({ length: numColumns - 1 }, (_, i) => allMinX + cw * (i + 1));
+  } else if (strategy === 'center_x') {
+    splitPoints = detectSplitPointsCenterX(lines, pageWidth);
   } else {
-    splitPoints = detectSplitPoints(lines, pageWidth);
+    splitPoints = detectSplitPoints(lines, pageWidth); // histogram (default + projection fallback)
   }
 
   const numCols = splitPoints.length + 1;
@@ -1139,6 +1277,8 @@ let origWidth = 1, origHeight = 1, zoomLevel = null;
 let selectedIndices = new Set(); // gallery selection
 let viewSubset = null;           // null=all, or sorted array of allPages indices for current viewer session
 let loadGeneration = 0;          // guards against stale async loads
+let currentStrategy = 'histogram'; // active column-detection strategy
+let lineRegionIds = {};            // displayIdx → regionId for current page
 
 function buildViewer() {
   // Build column buttons (sidebar is built by enterViewer/buildSidebar)
@@ -1245,11 +1385,12 @@ async function loadPage(idx) {
   });
   Object.entries(p.statuses).forEach(([id,s]) => setStatus(id,s));
 
-  lineCoords   = p.lineCoords;
-  lineSortData = p.lineSortData;
-  linePolygons = p.linePolygons;
-  origWidth    = p.origWidth  || 1;
-  origHeight   = p.origHeight || 1;
+  lineCoords    = p.lineCoords;
+  lineSortData  = p.lineSortData;
+  linePolygons  = p.linePolygons;
+  lineRegionIds = p.lineRegionIds || {};
+  origWidth     = p.origWidth  || 1;
+  origHeight    = p.origHeight || 1;
 
   document.getElementById('col-label').textContent =
     `${p.colCount} column${p.colCount!==1?'s':''} (${p.detectionLabel}) — changes:`;
@@ -1271,7 +1412,9 @@ async function loadPage(idx) {
   document.getElementById('btn-next-page').disabled = posInSubset >= subset.length - 1;
   document.getElementById('page-counter').textContent = `${posInSubset+1} / ${subset.length}`;
 
-  if (document.getElementById('text-view').style.display !== 'none') buildTextView();
+  if (document.getElementById('text-view').style.display !== 'none') {
+    buildTextView([...document.getElementById('text-list').querySelectorAll('.text-line')]);
+  }
   const boxBtn = document.getElementById('toggle-boxes-btn');
   if (boxBtn.textContent === 'Show boxes') document.getElementById('overlay-boxes').classList.add('boxes-hidden');
 }
@@ -1421,7 +1564,7 @@ function buildPageGallery(entries) {
     const lineCount = Object.keys(p.lineCoords).length;
     const sel = selectedIndices.has(i);
     const colBtns = [1,2,3,4].map(n =>
-      `<button class="gcol-btn${p.colCount===n?' active-col':''}" onclick="event.stopPropagation();setPageColumns(${i},${n})">${n}</button>`
+      `<button class="gcol-btn${p.colCount===n?' active-col':''}" onclick="event.stopPropagation();galSetCols(${i},${n})">${n}</button>`
     ).join('');
     return `<div class="gallery-card${sel?' selected':''}" onclick="toggleSelect(${i})">
       <div class="gc-check${sel?' checked':''}">${sel?'✓':''}</div>
@@ -1433,6 +1576,11 @@ function buildPageGallery(entries) {
       </div>
     </div>`;
   }).join('');
+}
+
+async function galSetCols(idx, n) {
+  await setPageColumns(idx, n);
+  buildGallery();
 }
 
 function openFolder(name) { galleryFolder = name; buildGallery(); }
@@ -1513,26 +1661,38 @@ function navPage(dir) {
   if (next !== undefined) loadPage(next);
 }
 
-function setPageColumns(idx, n) {
+async function setPageColumns(idx, n, strategy) {
   const p = allPages[idx];
   if (!p.rawLines || !p.rawLines.length) return;
-  const linesCopy = p.rawLines.map(l => ({ ...l, bbox: [...l.bbox], points: (l.points||[]).map(pt=>[...pt]) }));
-  const { sortedLines, colInfo } = sortLinesByColumn(linesCopy, n);
+
+  let sortedLines, colInfo;
+  const strat = strategy || document.getElementById('viewer-strategy-select')?.value || currentStrategy;
+
+  if (hasPyApi() && p.xmlText) {
+    try {
+      const pyResult = await analyzeWithPython(p.xmlText, n, strat, strat === 'projection' ? p.imgFile : null);
+      sortedLines = pyResult.sortedLines;
+      colInfo = pyResult.colInfo;
+    } catch (e) {
+      console.warn('[seanc-has] Python re-sort failed, using JS fallback:', e.message);
+      const linesCopy = p.rawLines.map(l => ({ ...l, bbox: [...l.bbox], points: (l.points||[]).map(pt=>[...pt]) }));
+      ({ sortedLines, colInfo } = sortLinesByColumn(linesCopy, n, strat));
+    }
+  } else {
+    const linesCopy = p.rawLines.map(l => ({ ...l, bbox: [...l.bbox], points: (l.points||[]).map(pt=>[...pt]) }));
+    ({ sortedLines, colInfo } = sortLinesByColumn(linesCopy, n, strat));
+  }
+
   p.colCount        = colInfo.numColumns;
-  p.detectionLabel  = 'set manually';
+  p.detectionLabel  = n ? 'set manually' : (colInfo.autoDetected ? 'auto-detected' : 'set manually');
   p.lineCoords      = Object.fromEntries(sortedLines.map((l,i) => [i, l.bbox]));
   p.lineSortData    = Object.fromEntries(sortedLines.map((l,i) => [i, { cx: l.center_x, sy: l.sort_y }]));
   p.linePolygons    = Object.fromEntries(sortedLines.map((l,i) => [i, (l.points||[]).map(pt=>pt.join(',')).join(' ')]));
+  p.lineRegionIds   = Object.fromEntries(sortedLines.map((l,i) => [i, l._regionId || 'tr_1']));
   p.linesHtml       = generateTextList(sortedLines);
   p.overlayHtml     = generateOverlayBoxes(sortedLines);
   p.tableHtml       = generateTableHtml(sortedLines, colInfo.numColumns, colInfo.pageMinX || 0, colInfo.pageWidth || 1000);
   p.tableEdits      = {};
-  const card = document.querySelectorAll('.gallery-card')[idx];
-  if (card) {
-    card.querySelectorAll('.gcol-btn').forEach((btn, i) =>
-      btn.classList.toggle('active-col', i + 1 === n)
-    );
-  }
 }
 
 // ── Editing sync (delegated once, survives innerHTML replacement) ─────────────
@@ -1660,14 +1820,20 @@ function syncFromTable(id, el) {
 // ── Text view ─────────────────────────────────────────────
 function setRightMode(mode){
   const isList=mode==='lines';
+  // Capture lines before hiding text-list, since display:none can prevent querySelectorAll
+  // from finding children in some WebKit builds.
+  const lineNodes = isList ? null : [...document.querySelectorAll('#text-list .text-line')];
   document.getElementById('text-list').style.display=isList?'':'none';
   document.getElementById('text-view').style.display=isList?'none':'block';
   document.getElementById('btn-lines').className=isList?'active':'';
   document.getElementById('btn-textview').className=isList?'':'active';
-  if(!isList) buildTextView();
+  if(!isList) buildTextView(lineNodes);
 }
-function buildTextView(){
-  const tv=document.getElementById('text-view'), lines=[...document.querySelectorAll('#text-list .text-line')];
+function buildTextView(linesOverride){
+  const tv=document.getElementById('text-view');
+  // linesOverride lets callers pass lines directly when text-list is hidden (display:none
+  // can prevent querySelectorAll from seeing children in some WebKit versions).
+  const lines = linesOverride || [...document.querySelectorAll('#text-list .text-line')];
   const colMap=new Map();
   lines.forEach(line=>{ const col=([...line.classList].find(c=>c.startsWith('col-'))||'col-0').replace('col-',''); if(!colMap.has(col)) colMap.set(col,[]); colMap.get(col).push(line); });
   const n=colMap.size;
@@ -1686,15 +1852,21 @@ function copyAllText(){
 function fallbackCopy(text){ const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;opacity:0;'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
 
 // ── Re-sort columns ───────────────────────────────────────
-function reSort(numCols) {
+async function reSort(numCols) {
   if (currentPageIdx === null) return;
   savePage(currentPageIdx);
-  setPageColumns(currentPageIdx, numCols);
+  const strategy = document.getElementById('viewer-strategy-select')?.value || currentStrategy;
+  const banner = document.querySelector('.col-banner');
+  if (banner) banner.classList.add('loading');
+  await setPageColumns(currentPageIdx, numCols, strategy);
+  if (banner) banner.classList.remove('loading');
   const p = allPages[currentPageIdx];
+  lineRegionIds = p.lineRegionIds || {};
   lineCoords   = p.lineCoords;
   lineSortData = p.lineSortData;
   linePolygons = p.linePolygons;
-  document.getElementById('text-list').innerHTML     = p.linesHtml;
+  const textList = document.getElementById('text-list');
+  textList.innerHTML                                 = p.linesHtml;
   document.getElementById('overlay-boxes').innerHTML = p.overlayHtml;
   document.getElementById('table-panel').innerHTML   = p.tableHtml || '';
   document.getElementById('col-label').textContent   =
@@ -1702,7 +1874,11 @@ function reSort(numCols) {
   document.querySelectorAll('.col-btn').forEach((b,i) => b.classList.toggle('active-col', i+1===p.colCount));
   scaleOverlayBoxes();
   setupSync();
-  if (document.getElementById('text-view').style.display !== 'none') buildTextView();
+  if (document.getElementById('text-view').style.display !== 'none') {
+    // Pass lines directly — text-list may be display:none here, and some WebKit
+    // builds skip display:none subtrees in querySelectorAll.
+    buildTextView([...textList.querySelectorAll('.text-line')]);
+  }
 }
 
 // ── Export XML ────────────────────────────────────────────
@@ -1710,15 +1886,31 @@ function escapeXml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'
 function exportXML(){
   const p=allPages[currentPageIdx];
   const mi=document.getElementById('main-image');
-  let xml=`<?xml version="1.0" encoding="UTF-8"?>\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\n<Page imageFilename="${escapeXml(p.title)}" imageWidth="${mi.naturalWidth||origWidth}" imageHeight="${mi.naturalHeight||origHeight}">\n<TextRegion id="tr_1">\n`;
-  document.querySelectorAll('#text-list .text-line').forEach((line,i)=>{
-    const id=line.dataset.id, status=line.querySelector('.status-badge')?.dataset.status||'unreviewed';
-    const text=line.querySelector('.line-content').innerText;
-    const poly=linePolygons[id]||'';
-    const pts=poly||((()=>{ const[x,y,w,h]=lineCoords[id]; return `${x},${y} ${x+w},${y} ${x+w},${y+h} ${x},${y+h}`; })());
-    xml+=`  <TextLine id="l${i}" custom="readingOrder {index:${i};} correctionStatus {value:${status};}">\n    <Coords points="${pts}"/><TextEquiv><Unicode>${escapeXml(text)}</Unicode></TextEquiv>\n  </TextLine>\n`;
+
+  // Group DOM lines by their original region, preserving order within each region.
+  const regionMap = new Map(); // regionId → [{displayIdx, lineEl}]
+  document.querySelectorAll('#text-list .text-line').forEach((lineEl, i) => {
+    const id = lineEl.dataset.id;
+    const regionId = lineRegionIds[id] || 'tr_1';
+    if (!regionMap.has(regionId)) regionMap.set(regionId, []);
+    regionMap.get(regionId).push({ i, id, lineEl });
   });
-  xml+='</TextRegion>\n</Page>\n</PcGts>';
+
+  let readingIdx = 0;
+  let regionsXml = '';
+  for (const [regionId, entries] of regionMap) {
+    regionsXml += `<TextRegion id="${escapeXml(regionId)}">\n`;
+    for (const { i, id, lineEl } of entries) {
+      const status = lineEl.querySelector('.status-badge')?.dataset.status || 'unreviewed';
+      const text = lineEl.querySelector('.line-content').innerText;
+      const poly = linePolygons[id] || '';
+      const pts = poly || (()=>{ const[x,y,w,h]=lineCoords[id]; return `${x},${y} ${x+w},${y} ${x+w},${y+h} ${x},${y+h}`; })();
+      regionsXml += `  <TextLine id="l${i}" custom="readingOrder {index:${readingIdx++};} correctionStatus {value:${status};}">\n    <Coords points="${pts}"/><TextEquiv><Unicode>${escapeXml(text)}</Unicode></TextEquiv>\n  </TextLine>\n`;
+    }
+    regionsXml += `</TextRegion>\n`;
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\n<Page imageFilename="${escapeXml(p.title)}" imageWidth="${mi.naturalWidth||origWidth}" imageHeight="${mi.naturalHeight||origHeight}">\n${regionsXml}</Page>\n</PcGts>`;
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([xml],{type:'text/xml'})); a.download=escapeXml(p.title)+'.xml'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
 }
 
@@ -1820,7 +2012,7 @@ function setupSync(){document.querySelectorAll('.line-content').forEach(el=>{con
 function setRightMode(m){const iL=m==='lines';document.getElementById('text-list').style.display=iL?'':'none';document.getElementById('text-view').style.display=iL?'none':'block';document.getElementById('btn-lines').className=iL?'active':'';document.getElementById('btn-textview').className=iL?'':'active';if(!iL)buildTextView();}
 function buildTextView(){const tv=document.getElementById('text-view'),lines=[...document.querySelectorAll('#text-list .text-line')];const cm=new Map();lines.forEach(l=>{const c=([...l.classList].find(c=>c.startsWith('col-'))||'col-0').replace('col-','');if(!cm.has(c))cm.set(c,[]);cm.get(c).push(l);});const n=cm.size;let html=\`<div class="tv-header"><span class="tv-label">\${n} column\${n!==1?'s':''}</span><button class="tv-copy-btn" id="copy-all-btn" onclick="copyAllText()">Copy all</button></div><div class="tv-cols">\`;let ci=0;cm.forEach((cols,col)=>{html+=\`<div class="tv-col col-\${col}">\`;if(n>1)html+=\`<div class="tv-col-header">Column \${ci+1}</div>\`;cols.forEach(l=>{html+=\`<div class="tv-line-row"><span class="tv-line-num">\${l.querySelector('.line-num').textContent}</span><p class="tv-line-text">\${l.querySelector('.line-content').innerHTML}</p></div>\`;});html+='</div>';ci++;});html+='</div>';tv.innerHTML=html;}
 function copyAllText(){const parts=[];document.querySelectorAll('#text-view .tv-col').forEach(col=>{const ls=[...col.querySelectorAll('.tv-line-text')].map(p=>p.innerText.trim()).filter(Boolean);if(ls.length)parts.push(ls.join('\\n'));});const text=parts.join('\\n\\n'),btn=document.getElementById('copy-all-btn');const done=()=>{btn.textContent='Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy all';btn.classList.remove('copied');},1800);};if(navigator.clipboard)navigator.clipboard.writeText(text).then(done).catch(()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();});else{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();}}
-function reSort(nC){const ids=Object.keys(lineCoords);if(!ids.length)return;let mnX=Infinity,mxX=-Infinity;ids.forEach(id=>{const[x,,w]=lineCoords[id];mnX=Math.min(mnX,x);mxX=Math.max(mxX,x+w);});const sp=[];for(let i=1;i<nC;i++)sp.push(mnX+((mxX-mnX)/nC)*i);const bk=Array.from({length:nC},()=>[]),cm={};ids.forEach(id=>{let c=nC-1;for(let i=0;i<sp.length;i++)if(lineSortData[id].cx<sp[i]){c=i;break;}bk[c].push(id);cm[id]=c;});const or=[];bk.forEach(b=>{b.sort((a,b)=>lineSortData[a].sy-lineSortData[b].sy);or.push(...b);});const tl=document.getElementById('text-list');or.forEach((id,i)=>{const el=tl.querySelector(\`.text-line[data-id="\${id}"]\`);if(el){el.querySelector('.line-num').textContent=i+1;el.className=\`text-line col-\${cm[id]}\`;tl.appendChild(el);}const box=document.querySelector(\`.overlay-box[data-id="\${id}"]\`);if(box){box.className=\`overlay-box col-\${cm[id]}\`;const b=box.querySelector('.overlay-order');if(b){b.textContent=i+1;b.className=\`overlay-order order-col-\${cm[id]}\`;}}});document.querySelectorAll('.col-btn').forEach((b,i)=>b.classList.toggle('active-col',i+1===nC));if(document.getElementById('text-view').style.display!=='none')buildTextView();}
+function reSort(nC){const ids=Object.keys(lineCoords);if(!ids.length)return;let mnX=Infinity,mxX=-Infinity;ids.forEach(id=>{const[x,,w]=lineCoords[id];mnX=Math.min(mnX,x);mxX=Math.max(mxX,x+w);});const sp=[];for(let i=1;i<nC;i++)sp.push(mnX+((mxX-mnX)/nC)*i);const bk=Array.from({length:nC},()=>[]),cm={};ids.forEach(id=>{let c=nC-1;for(let i=0;i<sp.length;i++)if(lineSortData[id].cx<sp[i]){c=i;break;}bk[c].push(id);cm[id]=c;});const or=[];bk.forEach(b=>{b.sort((a,b)=>lineSortData[a].sy-lineSortData[b].sy);or.push(...b);});const tl=document.getElementById('text-list');or.forEach((id,i)=>{const el=tl.querySelector(\`.text-line[data-id="\${id}"]\`);if(el){el.querySelector('.line-num').textContent=i+1;el.className=\`text-line col-\${cm[id]}\`;tl.appendChild(el);}const box=document.querySelector(\`.overlay-box[data-id="\${id}"]\`);if(box){box.className=\`overlay-box col-\${cm[id]}\`;const b=box.querySelector('.overlay-order');if(b){b.textContent=i+1;b.className=\`overlay-order order-col-\${cm[id]}\`;}}});document.getElementById('col-label').textContent=\`\${nC} column\${nC!==1?'s':''} (set manually) — changes:\`;document.querySelectorAll('.col-btn').forEach((b,i)=>b.classList.toggle('active-col',i+1===nC));if(document.getElementById('text-view').style.display!=='none')buildTextView();}
 function exportXML(){const p=allPages[currentPageIdx];const mi=document.getElementById('main-image');let xml=\`<?xml version="1.0" encoding="UTF-8"?>\\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\\n<Page imageFilename="\${escapeXml(p.title)}" imageWidth="\${mi.naturalWidth||origWidth}" imageHeight="\${mi.naturalHeight||origHeight}">\\n<TextRegion id="tr_1">\\n\`;document.querySelectorAll('#text-list .text-line').forEach((line,i)=>{const id=line.dataset.id,status=line.querySelector('.status-badge')?.dataset.status||'unreviewed',text=line.querySelector('.line-content').innerText;const pts=linePolygons[id]||(()=>{const[x,y,w,h]=lineCoords[id];return \`\${x},\${y} \${x+w},\${y} \${x+w},\${y+h} \${x},\${y+h}\`;})();xml+=\`  <TextLine id="l\${i}" custom="readingOrder {index:\${i};} correctionStatus {value:\${status};}">\\n    <Coords points="\${pts}"/><TextEquiv><Unicode>\${escapeXml(text)}</Unicode></TextEquiv>\\n  </TextLine>\\n\`;});xml+='</TextRegion>\\n</Page>\\n</PcGts>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'text/xml'}));a.download=escapeXml(p.title)+'.xml';document.body.appendChild(a);a.click();document.body.removeChild(a);}
 const rp=document.getElementById('right-panel'),hr=document.getElementById('highlight-rect');
 rp.addEventListener('mouseover',e=>{const l=e.target.closest('.text-line');if(l){const mi=document.getElementById('main-image');if(lineCoords[l.dataset.id]&&mi.naturalWidth){const[x,y,w,h]=lineCoords[l.dataset.id],r=mi.clientWidth/origWidth;hr.style.cssText=\`display:block;left:\${x*r}px;top:\${y*r}px;width:\${w*r}px;height:\${h*r}px;\`;const lp=document.getElementById('left-panel');lp.scrollTo({top:Math.max(0,y*r-lp.clientHeight/2+h*r/2+16),behavior:'smooth'});}document.querySelectorAll('.text-line').forEach(l=>l.classList.remove('active-line'));l.classList.add('active-line');}});
@@ -1833,6 +2025,97 @@ loadPage(0);
   a.href = URL.createObjectURL(blob);
   a.download = title.replace(/[^\w\s\-\.]/g,'_') + '.html';
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+// ── Strategy selector init ────────────────────────────────
+function initStrategySelectors(isPython) {
+  const uploadSel = document.getElementById('strategy-select');
+  const viewerSel = document.getElementById('viewer-strategy-select');
+  const note      = document.getElementById('strategy-note');
+
+  // In JS-only (browser) mode, projection is not implemented — disable it.
+  if (!isPython) {
+    [uploadSel, viewerSel].forEach(sel => {
+      if (!sel) return;
+      [...sel.options].forEach(o => {
+        if (o.value === 'projection') { o.disabled = true; o.text += ' (app only)'; }
+      });
+    });
+  } else {
+    if (note) note.style.display = '';
+  }
+
+  function syncStrategy(val) {
+    currentStrategy = val;
+    if (uploadSel && uploadSel.value !== val) uploadSel.value = val;
+    if (viewerSel && viewerSel.value !== val) viewerSel.value = val;
+  }
+  if (uploadSel) uploadSel.addEventListener('change', e => syncStrategy(e.target.value));
+  if (viewerSel) viewerSel.addEventListener('change', e => {
+    syncStrategy(e.target.value);
+    if (isPython && currentPageIdx !== null) reSort(0);
+  });
+}
+
+// ── PyWebView init ────────────────────────────────────────
+// ── Native file/folder dialog (PyWebView only) ────────────
+async function triggerNativeUpload(type) {
+  const mode   = type === 'img' ? imgUploadMode : xmlUploadMode;
+  const accept = type === 'img' ? 'image' : 'xml';
+
+  let pyFiles;
+  try {
+    pyFiles = await window.pywebview.api.open_dialog(mode, accept);
+  } catch(e) {
+    console.error('[seanc-has] Native dialog error:', e);
+    return;
+  }
+  if (!pyFiles || pyFiles.length === 0 || pyFiles[0]?.error) return;
+
+  const blobs = [], pathMap = new Map();
+  for (const pf of pyFiles) {
+    let blob;
+    if (pf.is_xml) {
+      blob = new Blob([pf.text || ''], { type: 'text/xml' });
+    } else {
+      const bytes = Uint8Array.from(atob(pf.content_b64), c => c.charCodeAt(0));
+      blob = new Blob([bytes]);
+    }
+    Object.defineProperty(blob, 'name', { value: pf.name, writable: false });
+    Object.defineProperty(blob, 'webkitRelativePath', { value: pf.rel_path, writable: false });
+    const stem = pf.name.replace(/\.[^.]+$/, '');
+    pathMap.set(stem, pf.rel_path);
+    blobs.push(blob);
+  }
+
+  if (type === 'img') { imgUploadMode = mode; addImages(blobs, pathMap); }
+  else                { xmlUploadMode = mode; addXMLs(blobs, pathMap);   }
+}
+
+function initPyWebView() {
+  if (!hasPyApi()) return;
+  initStrategySelectors(true);
+  console.info('[seanc-has] PyWebView API connected — using Python layout engine.');
+
+  // In PyWebView, webkitdirectory is ignored by macOS WebKit.
+  // Disable the transparent input overlays and route clicks to native dialogs.
+  ['img', 'xml'].forEach(type => {
+    document.getElementById(type + '-input').style.pointerEvents = 'none';
+    const zone = document.getElementById(type + '-zone');
+    zone.addEventListener('click', async e => {
+      if (e.target.closest('.folder-btn, .drop-clear')) return;
+      await triggerNativeUpload(type);
+    });
+  });
+}
+
+// PyWebView fires window.pywebview when the API is ready; plain browser has it immediately.
+if (window.pywebview) {
+  initPyWebView();
+} else {
+  window.addEventListener('pywebviewready', initPyWebView);
+  // If pywebviewready never fires, this is a plain browser — init in JS-only mode.
+  window.addEventListener('load', () => { if (!hasPyApi()) initStrategySelectors(false); });
 }
 </script>
 </body>

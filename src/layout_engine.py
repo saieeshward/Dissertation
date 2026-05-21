@@ -4,11 +4,24 @@ import logging
 import os
 import platform
 import re
+import sys
 import xml.etree.ElementTree as ET
-from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+# Ensure project root is on sys.path so src.* sibling imports work when this
+# file is run directly (python src/layout_engine.py) or via PyInstaller.
+_root = str(Path(__file__).resolve().parent.parent)
+if _root not in sys.path:
+    sys.path.insert(0, _root)
+
+from src.geometry import (
+    spanning_threshold as _spanning_threshold,
+    merge_nearby_splits as _merge_nearby_splits,
+    detect_splits_histogram as _detect_splits_histogram,
+    detect_splits_center_x as _detect_splits_center_x,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -151,6 +164,74 @@ def _line_reading_index(text_line_elem):
     return int(m.group(1)) if m else None
 
 
+def _parse_page_xml_root(root) -> tuple[list, tuple[int, int]]:
+    """Extract lines and canvas size from a parsed PAGE XML root element.
+
+    Shared by load_transcription (file path) and parse_xml_string (raw text).
+    Returns (lines_data, (width, height)).
+    """
+    detected_ns = root.tag.split('}')[0].lstrip('{') if '}' in root.tag else \
+        'http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15'
+    ns = {'ns': detected_ns}
+
+    page_el = root.find('.//ns:Page', ns) or root.find('Page')
+    orig_w = int(page_el.get('imageWidth',  1680)) if page_el is not None else 1680
+    orig_h = int(page_el.get('imageHeight', 2400)) if page_el is not None else 2400
+
+    region_order = _parse_reading_order(root, ns)
+    all_regions = root.findall('.//ns:TextRegion', ns)
+    if region_order:
+        region_map = {tr.get('id'): tr for tr in all_regions}
+        ordered_regions = [region_map[rid] for rid in region_order if rid in region_map]
+        seen = set(region_order)
+        ordered_regions += [tr for tr in all_regions if tr.get('id') not in seen]
+    else:
+        ordered_regions = all_regions
+
+    lines_data = []
+    for text_region in ordered_regions:
+        region_id = text_region.get('id') or f'tr_{len(lines_data)}'
+        region_lines = []
+        for text_line in text_region.findall('.//ns:TextLine', ns):
+            coords_elem = text_line.find('ns:Coords', ns)
+            baseline_elem = text_line.find('ns:Baseline', ns)
+            text_equiv = text_line.find('ns:TextEquiv/ns:Unicode', ns)
+            if coords_elem is None or text_equiv is None or not text_equiv.text:
+                continue
+            points = parse_points(coords_elem.get('points'))
+            if not points:
+                continue
+            baseline_points = (
+                parse_points(baseline_elem.get('points'))
+                if baseline_elem is not None else []
+            )
+            line_dict = _make_line(text_equiv.text, points, baseline_points)
+            line_dict['_ro_index'] = _line_reading_index(text_line)
+            line_dict['_region_id'] = region_id
+            region_lines.append(line_dict)
+
+        if any(l['_ro_index'] is not None for l in region_lines):
+            region_lines.sort(
+                key=lambda l: l['_ro_index'] if l['_ro_index'] is not None else 9999
+            )
+        lines_data.extend(region_lines)
+
+    return lines_data, (orig_w, orig_h)
+
+
+def parse_xml_string(xml_text: str) -> tuple[list, tuple[int, int]]:
+    """Parse a PAGE XML string directly — used by the PyWebView API.
+
+    Returns (lines_data, (width, height)) without needing a temp file or image.
+    Raises ValueError with a readable message on malformed XML.
+    """
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        raise ValueError(f"Malformed PAGE XML: {exc}") from exc
+    return _parse_page_xml_root(root)
+
+
 def load_transcription(input_path, image_path=None):
     """Loads a PAGE XML or Transkribus JSON transcription.
 
@@ -164,51 +245,7 @@ def load_transcription(input_path, image_path=None):
     if input_path.suffix.lower() == '.xml':
         tree = ET.parse(input_path)
         root = tree.getroot()
-        detected_ns = root.tag.split('}')[0].lstrip('{') if '}' in root.tag else \
-            'http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15'
-        ns = {'ns': detected_ns}
-
-        # Respect <ReadingOrder> for region sequence; within each region respect
-        # the per-TextLine custom readingOrder index written by Transkribus.
-        region_order = _parse_reading_order(root, ns)
-        all_regions = root.findall('.//ns:TextRegion', ns)
-        if region_order:
-            region_map = {tr.get('id'): tr for tr in all_regions}
-            ordered_regions = [region_map[rid] for rid in region_order if rid in region_map]
-            seen = set(region_order)
-            ordered_regions += [tr for tr in all_regions if tr.get('id') not in seen]
-        else:
-            ordered_regions = all_regions
-
-        for text_region in ordered_regions:
-            region_lines = []
-            for text_line in text_region.findall('.//ns:TextLine', ns):
-                coords_elem = text_line.find('ns:Coords', ns)
-                baseline_elem = text_line.find('ns:Baseline', ns)
-                text_equiv = text_line.find('ns:TextEquiv/ns:Unicode', ns)
-
-                if coords_elem is None or text_equiv is None or not text_equiv.text:
-                    continue
-
-                points = parse_points(coords_elem.get('points'))
-                if not points:
-                    continue
-
-                baseline_points = (
-                    parse_points(baseline_elem.get('points'))
-                    if baseline_elem is not None else []
-                )
-                line_dict = _make_line(text_equiv.text, points, baseline_points)
-                line_dict['_ro_index'] = _line_reading_index(text_line)
-                region_lines.append(line_dict)
-
-            # Sort within this region by Transkribus-assigned per-line index.
-            if any(l['_ro_index'] is not None for l in region_lines):
-                region_lines.sort(
-                    key=lambda l: l['_ro_index'] if l['_ro_index'] is not None else 9999
-                )
-            for line_dict in region_lines:
-                lines_data.append(line_dict)
+        lines_data, (orig_w, orig_h) = _parse_page_xml_root(root)
 
     else:
         with open(input_path, 'r', encoding='utf-8') as f:
@@ -251,33 +288,6 @@ def _infer_canvas_size(lines_data):
     return (max(2480, max_x + 100), max(3508, max_y + 100))
 
 
-def _spanning_threshold(lines_data: list, page_width: float) -> float:
-    """Data-driven threshold separating column-width lines from page-spanning lines.
-
-    Searches the full line-width distribution for the largest gap whose midpoint
-    is in the upper half of the distribution (> 20% of page width). This naturally
-    finds the break between column lines and title/header spanning lines.
-    Falls back to 60% of page width if no clear gap is found.
-    """
-    widths = sorted(item['bbox'][2] for item in lines_data if item['bbox'][2] > 0)
-    if len(widths) < 6:
-        return page_width * 0.6
-
-    min_midpoint = page_width * 0.20
-    gaps = [
-        (widths[i + 1] - widths[i], (widths[i] + widths[i + 1]) / 2)
-        for i in range(len(widths) - 1)
-        if (widths[i] + widths[i + 1]) / 2 > min_midpoint
-    ]
-    if not gaps:
-        return page_width * 0.6
-
-    best_gap, midpoint = max(gaps, key=lambda g: g[0])
-    if best_gap > page_width * 0.10 and page_width * 0.20 <= midpoint <= page_width * 0.90:
-        return midpoint
-    return page_width * 0.6
-
-
 def _infer_splits_from_columns(ordered_lines: list) -> list:
     """Infer column split x-coordinates from already-assigned 'column' labels."""
     cols: dict = {}
@@ -285,10 +295,13 @@ def _infer_splits_from_columns(ordered_lines: list) -> list:
         cols.setdefault(item.get('column', 0), []).append(item)
     if len(cols) <= 1:
         return []
+    sorted_ids = sorted(cols.keys())
     splits = []
-    for cid in sorted(cols)[:-1]:
-        right_edge = max(item['bbox'][0] + item['bbox'][2] for item in cols[cid])
-        left_edge  = min(item['bbox'][0] for item in cols[cid + 1])
+    for i in range(len(sorted_ids) - 1):
+        left_col  = sorted_ids[i]
+        right_col = sorted_ids[i + 1]
+        right_edge = max(item['bbox'][0] + item['bbox'][2] for item in cols[left_col])
+        left_edge  = min(item['bbox'][0] for item in cols[right_col])
         splits.append((right_edge + left_edge) / 2)
     return splits
 
@@ -420,108 +433,13 @@ def sort_lines_by_column(lines_data, num_columns=None, strategy='histogram', ima
 
 
 def _detect_split_points(lines_data, page_width):
-    """Auto-detects column split points via bounding-box pixel coverage histogram.
-
-    Pre-filters spanning lines (titles/headers) using a data-driven width threshold
-    so they don't fill in inter-column gaps. Then builds a pixel coverage profile
-    from the remaining column-specific lines and detects zero-coverage gaps.
-    """
-    # Exclude spanning lines (titles, page-width headers) from gap detection.
-    span_thresh = _spanning_threshold(lines_data, page_width)
-    narrow = [
-        item for item in lines_data
-        if item['bbox'][2] < span_thresh and item['text'].strip()
-    ]
-    if not narrow:
-        narrow = [item for item in lines_data if item['text'].strip()]
-    if not narrow:
-        narrow = lines_data
-
-    pixel_dist: Counter = Counter()
-    for item in narrow:
-        x, y, w, h = item['bbox']
-        pixel_dist.update(range(x, x + w + 1))
-
-    if not pixel_dist:
-        return []
-
-    all_min_x = min(item['bbox'][0] for item in narrow)
-    all_max_x = max(item['bbox'][0] + item['bbox'][2] for item in narrow)
-    max_coverage = max(pixel_dist.values())
-    # After excluding spanning lines, inter-column areas have near-zero coverage.
-    # Use 10% of peak as the gap threshold to tolerate minor line overhang.
-    gap_count_threshold = max(1, int(max_coverage * 0.10))
-    min_gap_width = max(10, int(page_width * 0.01))
-
-    in_gap = False
-    gap_start = 0
-    splits = []
-    for x in range(all_min_x, all_max_x + 1):
-        is_gap = pixel_dist.get(x, 0) <= gap_count_threshold
-        if is_gap and not in_gap:
-            in_gap, gap_start = True, x
-        elif not is_gap and in_gap:
-            if (x - gap_start) >= min_gap_width:
-                splits.append((gap_start + x) / 2)
-            in_gap = False
-
-    # Drop splits in the outermost 5% of the content area (margin indents, not column gaps).
-    content_width = all_max_x - all_min_x
-    edge_margin = content_width * 0.05
-    splits = [s for s in splits if all_min_x + edge_margin < s < all_max_x - edge_margin]
-
-    # Merge splits within 15% of page width of each other.
-    if len(splits) > 1:
-        merge_threshold = page_width * 0.15
-        merged = [splits[0]]
-        for s in splits[1:]:
-            if s - merged[-1] < merge_threshold:
-                merged[-1] = (merged[-1] + s) / 2
-            else:
-                merged.append(s)
-        splits = merged
-
-    return splits
+    """Histogram column split detection — delegates to src.geometry."""
+    return _detect_splits_histogram(lines_data, page_width)
 
 
 def _detect_split_points_center_x(lines_data, page_width):
-    """Legacy center-X gap approach (kept for comparison via strategy='center_x')."""
-    max_narrow_width = page_width * 0.6
-    narrow = [
-        item for item in lines_data
-        if item['bbox'][2] < max_narrow_width and len(item['text'].strip()) >= 3
-    ]
-    if not narrow:
-        narrow = [item for item in lines_data if item['text'].strip()]
-    if not narrow:
-        narrow = lines_data
-
-    sorted_by_x = sorted(narrow, key=lambda item: item['center_x'])
-    gap_threshold = max(100, page_width * 0.05)
-    splits = []
-    for i in range(1, len(sorted_by_x)):
-        prev, curr = sorted_by_x[i - 1], sorted_by_x[i]
-        if curr['center_x'] - prev['center_x'] > gap_threshold:
-            splits.append((prev['center_x'] + curr['center_x']) / 2)
-
-    straddle_zone = page_width * 0.10
-    n = len(narrow)
-    splits = [
-        s for s in splits
-        if sum(1 for item in narrow if abs(item['center_x'] - s) < straddle_zone) < n * 0.25
-    ]
-
-    if len(splits) > 1:
-        merge_threshold = page_width * 0.15
-        merged = [splits[0]]
-        for s in splits[1:]:
-            if s - merged[-1] < merge_threshold:
-                merged[-1] = (merged[-1] + s) / 2
-            else:
-                merged.append(s)
-        splits = merged
-
-    return splits
+    """Center-X gap split detection — delegates to src.geometry."""
+    return _detect_splits_center_x(lines_data, page_width)
 
 
 def draw_boxes_on_image(image, lines_data, show_numbers=True):
