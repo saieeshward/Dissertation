@@ -59,48 +59,69 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 
 /* ── Viewer phase ── */
 #viewer-phase{display:none;height:100vh;flex-direction:column;overflow:hidden;}
-header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;z-index:100;display:flex;flex-direction:column;gap:12px;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;z-index:100;display:flex;flex-direction:column;gap:8px;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.06);}
 .header-top{display:flex;justify-content:space-between;align-items:center;gap:12px;}
-h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw;}
-.controls-group{display:flex;gap:8px;align-items:center;flex-shrink:0;}
-.btn-back{padding:6px 12px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted);}
+.header-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
+.app-brand{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;flex-shrink:0;}
+.header-sep{color:var(--border);font-size:.9rem;flex-shrink:0;}
+h1{font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
+.header-right{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.btn-back{padding:5px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:.78rem;font-weight:600;cursor:pointer;color:var(--muted);}
 .btn-back:hover{background:var(--border);}
-.page-nav{display:flex;align-items:center;gap:6px;}
-.page-nav button{width:28px;height:28px;border:1px solid var(--border);background:var(--bg);border-radius:6px;cursor:pointer;font-size:1rem;transition:.15s;}
+.page-nav{display:flex;align-items:center;gap:4px;}
+.page-nav button{width:26px;height:26px;border:1px solid var(--border);background:var(--bg);border-radius:6px;cursor:pointer;font-size:.95rem;transition:.15s;}
 .page-nav button:hover:not(:disabled){background:var(--border);}
 .page-nav button:disabled{opacity:.35;cursor:default;}
-#page-counter{font-size:.8rem;color:var(--muted);min-width:52px;text-align:center;font-variant-numeric:tabular-nums;}
-.btn-tabs{display:flex;background:var(--bg);border-radius:8px;padding:4px;border:1px solid var(--border);}
-.btn-tabs button{padding:6px 14px;border:none;background:transparent;border-radius:4px;font-size:.875rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;}
-.btn-tabs button.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 2px rgba(0,0,0,.05);}
+#page-counter{font-size:.78rem;color:var(--muted);min-width:48px;text-align:center;font-variant-numeric:tabular-nums;}
+.btn-tabs{display:flex;background:var(--bg);border-radius:8px;padding:3px;border:1px solid var(--border);}
+.btn-tabs button{padding:5px 11px;border:none;background:transparent;border-radius:5px;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:5px;}
+.btn-tabs button.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 2px rgba(0,0,0,.06);}
 .btn-primary{background:var(--primary);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;transition:.2s;}
 .btn-primary:hover{background:var(--primary-hover);}
-.btn-dl{background:var(--success);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;transition:.2s;}
-.btn-dl:hover{background:#059669;}
-#btn-save-wrap{position:relative;display:inline-block;}
+/* Save button — primary action, visually dominant */
+#btn-save-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;}
+#btn-save{background:var(--primary);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-weight:700;font-size:.875rem;cursor:pointer;transition:.2s;min-width:76px;}
+#btn-save:hover{background:var(--primary-hover);}
 #dirty-dot{display:none;position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#f59e0b;border-radius:50%;border:2px solid #fff;pointer-events:none;}
-.toolbar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
-.toolbar{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
-.toolbar button{background:transparent;border:none;padding:6px 10px;font-size:.875rem;font-weight:600;cursor:pointer;border-radius:4px;color:var(--text);}
-.toolbar button:hover{background:var(--border);}
-.toolbar .sep{width:1px;background:var(--border);height:20px;margin:0 4px;}
-.toolbar-tip{font-size:.8rem;color:var(--muted);}
-.col-banner{display:flex;align-items:center;gap:10px;font-size:.875rem;background:var(--info-bg);padding:6px 12px;border-radius:8px;border:1px solid #bfdbfe;transition:opacity .2s;}
+#last-saved{font-size:.65rem;color:var(--muted);white-space:nowrap;display:none;line-height:1;}
+/* Export dropdown */
+.export-dropdown{position:relative;}
+.export-toggle-btn{display:flex;align-items:center;gap:5px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:.8rem;font-weight:600;color:var(--text);cursor:pointer;transition:.15s;}
+.export-toggle-btn:hover{background:var(--bg);border-color:#a1a1aa;}
+.export-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);min-width:160px;z-index:300;overflow:hidden;}
+.export-menu.open{display:block;}
+.export-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border:none;background:transparent;text-align:left;cursor:pointer;font-size:.83rem;color:var(--text);font-weight:500;}
+.export-menu button:hover{background:var(--bg);}
+.export-menu .menu-sep{height:1px;background:var(--border);margin:2px 0;}
+.toolbar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.col-banner{display:flex;align-items:center;gap:8px;font-size:.83rem;background:var(--bg);padding:5px 10px;border-radius:8px;border:1px solid var(--border);transition:opacity .2s;}
 .col-banner.loading{opacity:.5;pointer-events:none;}
-.col-banner .label{font-weight:500;color:#1e3a8a;}
-.col-btn{width:28px;height:28px;border:1px solid #93c5fd;background:#fff;color:#1e40af;border-radius:4px;cursor:pointer;font-weight:600;transition:.2s;}
-.col-btn:hover{background:#eff6ff;}
+.col-banner .label{font-weight:600;color:var(--text);font-size:.8rem;}
+.col-btn{width:26px;height:26px;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:4px;cursor:pointer;font-weight:600;font-size:.78rem;transition:.15s;}
+.col-btn:hover{background:var(--border);}
 .col-btn.active-col{background:var(--primary);color:#fff;border-color:var(--primary);}
-.zoom-controls{display:none;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px;}
+.col-sep{width:1px;height:16px;background:var(--border);margin:0 2px;}
+.strategy-select{padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.78rem;cursor:pointer;}
+.hover-hint{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.hover-hint-icon{width:15px;height:15px;border-radius:50%;background:var(--border);color:var(--muted);font-size:.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.zoom-controls{display:none;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:3px 8px;}
 .edit-mode .zoom-controls{display:flex;}
-.zoom-controls button{background:transparent;border:none;width:28px;height:28px;border-radius:4px;cursor:pointer;font-size:1.1rem;font-weight:700;color:var(--text);line-height:1;}
+.zoom-controls button{background:transparent;border:none;width:26px;height:26px;border-radius:4px;cursor:pointer;font-size:1rem;font-weight:700;color:var(--text);line-height:1;}
 .zoom-controls button:hover{background:var(--border);}
-.zoom-controls .zoom-fit-btn{width:auto;padding:0 8px;font-size:.8rem;font-weight:600;}
-.zoom-display{font-size:.8rem;color:var(--muted);min-width:42px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;}
-.zoom-hint{font-size:.75rem;color:var(--muted);white-space:nowrap;}
+.zoom-controls .zoom-fit-btn{width:auto;padding:0 8px;font-size:.75rem;font-weight:600;}
+.zoom-display{font-size:.78rem;color:var(--muted);min-width:38px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;}
+.zoom-hint{font-size:.72rem;color:var(--muted);white-space:nowrap;}
 #app{flex:1;display:flex;overflow:hidden;}
-#thumb-sidebar{width:190px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
-.thumb-header{padding:10px 14px;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;}
+#thumb-sidebar{width:190px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width .2s ease;overflow:hidden;}
+#thumb-sidebar.collapsed{width:36px;}
+#thumb-sidebar.collapsed #thumb-list{display:none;}
+#thumb-sidebar.collapsed .thumb-label{display:none;}
+#thumb-sidebar.collapsed #thumb-header-text{display:none;}
+#thumb-list{overflow-y:auto;flex:1;}
+.thumb-header{padding:8px 10px;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.thumb-actions{display:flex;gap:2px;}
+.thumb-action-btn{width:20px;height:20px;border:none;background:transparent;cursor:pointer;border-radius:4px;color:var(--muted);font-size:.7rem;display:flex;align-items:center;justify-content:center;}
+.thumb-action-btn:hover{background:var(--bg);color:var(--text);}
 .thumb-item{padding:10px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s;user-select:none;border-left:3px solid transparent;}
 .thumb-item:hover{background:var(--bg);}
 .thumb-item.active-thumb{background:#eff6ff;border-left-color:var(--primary);}
@@ -257,7 +278,8 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 <div id="upload-phase">
   <div class="up-header">
     <h1>seanc-has</h1>
-    <p>Drop your PAGE XML transcriptions and scan images — seanc-has builds the viewer right in your browser.</p>
+    <p>Drop your PAGE XML transcriptions and scan images to annotate and review historical documents.</p>
+    <p style="margin-top:6px;font-size:.78rem;color:var(--muted);">XML-only and image-only uploads are both supported &nbsp;·&nbsp; Files are processed locally, nothing is uploaded to a server</p>
   </div>
 
   <div class="existing-banner" id="existing-banner"></div>
@@ -309,7 +331,7 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
   <div id="status-bar">Upload images and/or XMLs to get started.</div>
 
   <div class="action-row">
-    <button id="btn-generate" disabled onclick="generate()">Generate Book</button>
+    <button id="btn-generate" disabled onclick="generate()">Analyse Documents</button>
   </div>
   <div id="progress-bar"><div id="progress-fill"></div></div>
   <div id="progress-label"></div>
@@ -319,8 +341,14 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 <div id="viewer-phase">
   <header>
     <div class="header-top">
-      <h1 id="page-title">—</h1>
-      <div class="controls-group">
+      <!-- Left: brand + page title -->
+      <div class="header-left">
+        <span class="app-brand">seanc-has</span>
+        <span class="header-sep">·</span>
+        <h1 id="page-title">—</h1>
+      </div>
+      <!-- Right: navigation + view tabs + actions -->
+      <div class="header-right">
         <button class="btn-back" id="btn-to-gallery" onclick="setMode('gallery')" style="display:none">← Gallery</button>
         <div class="page-nav" id="page-nav">
           <button id="btn-prev-page" onclick="navPage(-1)" disabled title="Previous (←)">&#8592;</button>
@@ -328,46 +356,51 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
           <button id="btn-next-page" onclick="navPage(1)" disabled title="Next (→)">&#8594;</button>
         </div>
         <div class="btn-tabs" id="view-tabs">
-          <button id="btn-view" onclick="setMode('view')" class="active">Side-by-Side</button>
-          <button id="btn-edit" onclick="setMode('edit')">Overlay</button>
-          <button id="btn-table" onclick="setMode('table')">Table</button>
+          <button id="btn-view" onclick="setMode('view')" class="active" title="Side-by-side view">⊟ Side-by-Side</button>
+          <button id="btn-edit" onclick="setMode('edit')" title="Overlay view">⊞ Overlay</button>
+          <button id="btn-table" onclick="setMode('table')" title="Table view">⊟ Table</button>
         </div>
-        <div id="btn-save-wrap"><button id="btn-save" onclick="triggerSave()" class="btn-primary">Save</button><span id="dirty-dot"></span></div>
-        <button onclick="exportXML()" class="btn-primary" id="btn-export-xml">Export XML</button>
-        <button onclick="exportPNG()" class="btn-primary" id="btn-export-png" style="display:none">Export PNG</button>
-        <button onclick="downloadBook()" class="btn-dl">⬇ HTML</button>
+        <!-- Save — primary action -->
+        <div id="btn-save-wrap">
+          <button id="btn-save" onclick="triggerSave()" title="Save (⌘S / Ctrl+S)">Save</button>
+          <span id="dirty-dot"></span>
+          <span id="last-saved"></span>
+        </div>
+        <!-- Export dropdown -->
+        <div class="export-dropdown">
+          <button class="export-toggle-btn" onclick="toggleExportMenu(event)" title="Export options">Export ▾</button>
+          <div class="export-menu" id="export-menu">
+            <button onclick="exportXML();closeExportMenu()">📄 &nbsp;Export XML</button>
+            <button id="btn-export-png" onclick="exportPNG();closeExportMenu()" style="display:none">🖼 &nbsp;Export PNG</button>
+            <div class="menu-sep"></div>
+            <button onclick="downloadBook();closeExportMenu()">⬇ &nbsp;Download HTML</button>
+          </div>
+        </div>
       </div>
     </div>
+    <!-- Toolbar row: column controls · hint · zoom -->
     <div class="toolbar-row">
-      <div class="toolbar">
-        <button onclick="format('bold')" title="Bold"><b>B</b></button>
-        <button onclick="format('italic')" title="Italic"><i>I</i></button>
-        <button onclick="format('underline')" title="Underline"><u>U</u></button>
-        <span class="sep"></span>
-        <button onclick="format('formatBlock','H1')">H1</button>
-        <button onclick="format('formatBlock','H2')">H2</button>
-        <button onclick="format('formatBlock','P')">P</button>
-        <span class="sep"></span>
-        <button class="toolbar-tip" disabled>Hover a line to highlight it on the image</button>
-      </div>
       <div class="col-banner">
-        <span class="label" id="col-label">— columns</span>
+        <span class="label" id="col-label">— col</span>
+        <div class="col-sep"></div>
         <div id="col-btns"></div>
-        <select id="viewer-strategy-select" title="Column detection strategy" style="margin-left:8px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.8rem;">
+        <div class="col-sep"></div>
+        <select id="viewer-strategy-select" class="strategy-select" title="Column detection strategy">
           <option value="histogram" selected>histogram</option>
           <option value="center_x">center_x</option>
           <option value="overlap_ratio">overlap_ratio</option>
           <option value="projection">projection</option>
         </select>
       </div>
+      <span class="hover-hint"><span class="hover-hint-icon">i</span>Hover a line to highlight it on the scan</span>
       <div class="zoom-controls">
         <button onclick="changeZoom(-0.25)" title="Zoom out (-)">&#8722;</button>
         <span class="zoom-display" id="zoom-display">—</span>
         <button onclick="changeZoom(0.25)" title="Zoom in (+)">+</button>
-        <button class="zoom-fit-btn" onclick="resetZoom()" title="Fit (0)">Fit</button>
-        <button class="zoom-fit-btn" onclick="zoomTo1x()" title="1:1 (1)">1:1</button>
-        <span class="zoom-hint">Scroll to zoom · drag to pan</span>
-        <span style="width:1px;background:var(--border);height:20px;margin:0 4px;"></span>
+        <button class="zoom-fit-btn" onclick="resetZoom()" title="Fit to screen (0)">Fit</button>
+        <button class="zoom-fit-btn" onclick="zoomTo1x()" title="Actual size (1)">1:1</button>
+        <span class="zoom-hint">scroll · drag to pan</span>
+        <span style="width:1px;background:var(--border);height:16px;margin:0 2px;"></span>
         <button class="zoom-fit-btn" id="toggle-boxes-btn" onclick="toggleBoxes()">Hide boxes</button>
       </div>
     </div>
@@ -393,9 +426,12 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 
   <div id="app">
     <div id="thumb-sidebar">
-      <div class="thumb-header" id="thumb-header" style="display:flex;justify-content:space-between;align-items:center;">
-        <span id="thumb-header-text">0 pages</span>
-        <button onclick="setMode('gallery')" style="font-size:.65rem;color:var(--primary);background:none;border:none;cursor:pointer;font-weight:600;padding:0;">⊞ Gallery</button>
+      <div class="thumb-header" id="thumb-header">
+        <span id="thumb-header-text">Pages</span>
+        <div class="thumb-actions">
+          <button class="thumb-action-btn" onclick="setMode('gallery')" title="Gallery view">⊞</button>
+          <button class="thumb-action-btn" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Collapse sidebar">◀</button>
+        </div>
       </div>
       <div id="thumb-list"></div>
     </div>
@@ -1210,7 +1246,7 @@ function generateTextList(lines) {
   if (!lines.length) return '<div class="no-lines-msg">No transcription available for this page.</div>';
   return lines.map((l,i) => {
     const col = l.column||0;
-    return `<div class="text-line col-${col}" data-id="${i}"><div class="line-meta"><span class="line-num">${i+1}</span><span class="status-badge" data-status="unreviewed" onclick="cycleStatus('${i}')">Unreviewed</span></div><div class="line-content" contenteditable="true">${escH(l.text)}</div></div>`;
+    return `<div class="text-line col-${col}" data-id="${i}"><div class="line-meta"><span class="line-num">${i+1}</span><span class="status-badge" data-status="unreviewed" onclick="cycleStatus('${i}')" title="Click to cycle: Unreviewed → Verified → Corrected → Uncertain">Unreviewed</span></div><div class="line-content" contenteditable="true">${escH(l.text)}</div></div>`;
   }).join('');
 }
 
@@ -1297,7 +1333,37 @@ function resetDirty() {
   const dot = document.getElementById('dirty-dot');
   if (dot) dot.style.display = 'none';
   document.title = document.title.replace(/^● /, '');
+  _lastSavedAt = Date.now();
+  const ls = document.getElementById('last-saved');
+  if (ls) { ls.textContent = 'Saved just now'; ls.style.display = 'block'; }
 }
+let _lastSavedAt = null;
+setInterval(() => {
+  if (!_lastSavedAt) return;
+  const el = document.getElementById('last-saved');
+  if (!el) return;
+  const mins = Math.floor((Date.now() - _lastSavedAt) / 60000);
+  el.textContent = mins < 1 ? 'Saved just now' : `Saved ${mins}m ago`;
+}, 30000);
+
+// ── Export dropdown ───────────────────────────────────────
+function toggleExportMenu(e) {
+  e.stopPropagation();
+  document.getElementById('export-menu').classList.toggle('open');
+}
+function closeExportMenu() {
+  document.getElementById('export-menu')?.classList.remove('open');
+}
+document.addEventListener('click', () => closeExportMenu());
+
+// ── Sidebar collapse ──────────────────────────────────────
+function toggleSidebar() {
+  const sb  = document.getElementById('thumb-sidebar');
+  const btn = document.getElementById('sidebar-toggle-btn');
+  const collapsed = sb.classList.toggle('collapsed');
+  if (btn) { btn.textContent = collapsed ? '▶' : '◀'; btn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar'; }
+}
+
 async function triggerSave() {
   const btn = document.getElementById('btn-save');
   if (btn) { btn.textContent = 'Saving…'; btn.disabled = true; }
@@ -1447,7 +1513,7 @@ async function loadPage(idx) {
   origHeight    = p.origHeight || 1;
 
   document.getElementById('col-label').textContent =
-    `${p.colCount} column${p.colCount!==1?'s':''} (${p.detectionLabel}) — changes:`;
+    `${p.colCount} col · ${p.detectionLabel === 'auto-detected' ? 'auto' : 'manual'}`;
   document.querySelectorAll('.col-btn').forEach((b,i) =>
     b.classList.toggle('active-col', i+1===p.colCount));
 
@@ -1928,7 +1994,7 @@ async function reSort(numCols) {
   document.getElementById('overlay-boxes').innerHTML = p.overlayHtml;
   document.getElementById('table-panel').innerHTML   = p.tableHtml || '';
   document.getElementById('col-label').textContent   =
-    `${p.colCount} column${p.colCount!==1?'s':''} (${p.detectionLabel}) — changes:`;
+    `${p.colCount} col · ${p.detectionLabel === 'auto-detected' ? 'auto' : 'manual'}`;
   document.querySelectorAll('.col-btn').forEach((b,i) => b.classList.toggle('active-col', i+1===p.colCount));
   scaleOverlayBoxes();
   setupSync();
@@ -2200,7 +2266,7 @@ function initPyWebView() {
   if (!hasPyApi()) return;
   initStrategySelectors(true);
   const pngBtn = document.getElementById('btn-export-png');
-  if (pngBtn) pngBtn.style.display = '';
+  if (pngBtn) pngBtn.style.removeProperty('display');
   console.info('[seanc-has] PyWebView API connected — using Python layout engine.');
 
   // In PyWebView, webkitdirectory is ignored by macOS WebKit.
