@@ -1,11 +1,20 @@
-Pillow>=10.0
+# Desktop app
 pywebview>=4.0
-pyinstaller>=6.0
+Pillow>=10.0
+
+# Layout analysis
 scipy
-flask>=3.0
-flask-cors>=4.0
-python-dotenv>=1.0.0
-ollama>=0.1.0
+
+# Engines
 kraken>=5.3.0
+ollama>=0.1.0
 tenacity>=8.2.0
+
+# Metrics
 editdistance>=0.5.3
+
+# Build
+pyinstaller>=6.0
+
+# Dev / testing
+pytest

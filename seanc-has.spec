@@ -5,7 +5,7 @@ a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
-    datas=[('seanc-has.html', '.'), ('src', 'src')],
+    datas=[('frontend/seanc-has.html', 'frontend'), ('src', 'src')],
     hiddenimports=['webview', 'webview.platforms.cocoa', 'PIL', 'PIL.Image'],
     hookspath=[],
     hooksconfig={},
