@@ -102,6 +102,68 @@ class Api:
             },
         }
 
+    def save_xml(self, abs_path: str, content: str) -> dict:
+        """Write edited XML content back to the original file on disk."""
+        try:
+            Path(abs_path).write_text(content, encoding='utf-8')
+            return {'success': True}
+        except Exception as exc:
+            return {'success': False, 'error': str(exc)}
+
+    def export_png(self, img_b64: str, lines: list, orig_w: int, orig_h: int) -> dict:
+        """Overlay column boxes on the document image and save as PNG."""
+        import base64
+        import io
+
+        try:
+            win = webview.windows[0]
+        except IndexError:
+            return {'error': 'No window available'}
+
+        save_result = win.create_file_dialog(
+            webview.SAVE_DIALOG,
+            save_filename='annotated.png',
+            file_types=('PNG image (*.png)',),
+        )
+        if not save_result:
+            return {'cancelled': True}
+        save_path = save_result[0] if isinstance(save_result, (list, tuple)) else save_result
+        if not save_path.lower().endswith('.png'):
+            save_path += '.png'
+
+        try:
+            from PIL import Image as PILImage
+            from src.layout_engine import draw_boxes_on_image
+
+            raw = img_b64.split(',', 1)[-1]
+            img = PILImage.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
+
+            sx = img.width  / (orig_w or img.width)
+            sy = img.height / (orig_h or img.height)
+
+            scaled = [
+                {
+                    'bbox':          [l['bbox'][0]*sx, l['bbox'][1]*sy,
+                                      l['bbox'][2]*sx, l['bbox'][3]*sy],
+                    'column':        l.get('column', 0),
+                    'reading_order': i + 1,
+                }
+                for i, l in enumerate(lines)
+            ]
+
+            draw_boxes_on_image(img, scaled, show_numbers=True)
+            img.save(save_path, 'PNG')
+            return {'success': True, 'path': save_path}
+        except Exception as exc:
+            return {'error': str(exc)}
+
+    def force_close(self) -> None:
+        """Destroy the window — called from JS after the save-before-close prompt."""
+        try:
+            webview.windows[0].destroy()
+        except Exception:
+            pass
+
     def get_strategies(self) -> list[str]:
         return list(STRATEGIES)
 
@@ -149,6 +211,7 @@ class Api:
                 entry: dict = {
                     'name':     f.name,
                     'rel_path': str(f.relative_to(folder.parent)),
+                    'abs_path': str(f.resolve()),
                     'is_xml':   ext == '.xml',
                 }
                 if ext == '.xml':
@@ -184,6 +247,7 @@ class Api:
                 entry = {
                     'name':     f.name,
                     'rel_path': f.name,
+                    'abs_path': str(f.resolve()),
                     'is_xml':   ext == '.xml',
                 }
                 if ext == '.xml':
@@ -196,7 +260,7 @@ class Api:
 
 if __name__ == '__main__':
     api = Api()
-    html_path = _BASE / 'seanc-has.html'
+    html_path = _BASE / 'frontend' / 'seanc-has.html'
     window = webview.create_window(
         'seanc-has',
         str(html_path),
@@ -205,4 +269,11 @@ if __name__ == '__main__':
         height=900,
         min_size=(900, 600),
     )
+
+    def on_closing():
+        """Intercept window close — let JS check for unsaved edits first."""
+        window.evaluate_js('showCloseModal()')
+        return False  # always prevent immediate close; JS calls force_close() when ready
+
+    window.events.closing += on_closing
     webview.start(debug='--debug' in sys.argv)

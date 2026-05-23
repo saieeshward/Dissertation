@@ -1,11 +1,13 @@
 __pycache__/
 *.pyc
 
+# build artefacts
+build/
+dist/
+
 # data & output (large/generated files)
 data/
 output/
-IMC_1972_DanielOConnell/
-IMC_1998_DrennanMcTier 2/
 
 # environment
 .env

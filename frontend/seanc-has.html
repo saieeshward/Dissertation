@@ -77,6 +77,8 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 .btn-primary:hover{background:var(--primary-hover);}
 .btn-dl{background:var(--success);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;transition:.2s;}
 .btn-dl:hover{background:#059669;}
+#btn-save-wrap{position:relative;display:inline-block;}
+#dirty-dot{display:none;position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#f59e0b;border-radius:50%;border:2px solid #fff;pointer-events:none;}
 .toolbar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
 .toolbar{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
 .toolbar button{background:transparent;border:none;padding:6px 10px;font-size:.875rem;font-weight:600;cursor:pointer;border-radius:4px;color:var(--text);}
@@ -330,8 +332,10 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
           <button id="btn-edit" onclick="setMode('edit')">Overlay</button>
           <button id="btn-table" onclick="setMode('table')">Table</button>
         </div>
+        <div id="btn-save-wrap"><button id="btn-save" onclick="triggerSave()" class="btn-primary">Save</button><span id="dirty-dot"></span></div>
         <button onclick="exportXML()" class="btn-primary" id="btn-export-xml">Export XML</button>
-        <button onclick="downloadBook()" class="btn-dl">⬇ Download HTML</button>
+        <button onclick="exportPNG()" class="btn-primary" id="btn-export-png" style="display:none">Export PNG</button>
+        <button onclick="downloadBook()" class="btn-dl">⬇ HTML</button>
       </div>
     </div>
     <div class="toolbar-row">
@@ -1279,6 +1283,56 @@ let viewSubset = null;           // null=all, or sorted array of allPages indice
 let loadGeneration = 0;          // guards against stale async loads
 let currentStrategy = 'histogram'; // active column-detection strategy
 let lineRegionIds = {};            // displayIdx → regionId for current page
+let isDirty = false;               // true when there are unsaved edits
+let xmlAbsPaths = new Map();       // stem → absolute path on disk (native dialog only)
+
+function markDirty() {
+  isDirty = true;
+  const dot = document.getElementById('dirty-dot');
+  if (dot) dot.style.display = 'block';
+  if (!document.title.startsWith('● ')) document.title = '● ' + document.title;
+}
+function resetDirty() {
+  isDirty = false;
+  const dot = document.getElementById('dirty-dot');
+  if (dot) dot.style.display = 'none';
+  document.title = document.title.replace(/^● /, '');
+}
+async function triggerSave() {
+  const btn = document.getElementById('btn-save');
+  if (btn) { btn.textContent = 'Saving…'; btn.disabled = true; }
+  const ok = await saveCurrentXML();
+  if (btn) { btn.disabled = false; btn.textContent = ok ? 'Saved ✓' : 'Save'; }
+  if (ok) setTimeout(() => { if (btn) btn.textContent = 'Save'; }, 1500);
+}
+async function exportPNG() {
+  if (currentPageIdx === null || !hasPyApi()) return;
+  const p = allPages[currentPageIdx];
+  let imgB64;
+  if (p.imgFile) {
+    imgB64 = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = e => res(e.target.result);
+      r.onerror = rej;
+      r.readAsDataURL(p.imgFile);
+    });
+  } else if (p.imgSrc && !p.imgSrc.startsWith('data:image/svg')) {
+    imgB64 = p.imgSrc;
+  } else {
+    alert('No image available for this page.'); return;
+  }
+  const lines = [];
+  document.querySelectorAll('#text-list .text-line').forEach((el, i) => {
+    const id  = el.dataset.id;
+    const col = parseInt(([...el.classList].find(c => c.startsWith('col-')) || 'col-0').replace('col-', ''));
+    if (lineCoords[id]) lines.push({ bbox: lineCoords[id], column: col });
+  });
+  const btn = document.getElementById('btn-export-png');
+  if (btn) { btn.textContent = 'Exporting…'; btn.disabled = true; }
+  const result = await window.pywebview.api.export_png(imgB64, lines, origWidth, origHeight);
+  if (btn) { btn.textContent = 'Export PNG'; btn.disabled = false; }
+  if (result.error) alert('PNG export failed: ' + result.error);
+}
 
 function buildViewer() {
   // Build column buttons (sidebar is built by enterViewer/buildSidebar)
@@ -1699,6 +1753,7 @@ async function setPageColumns(idx, n, strategy) {
 document.getElementById('text-list').addEventListener('input', e => {
   const lc = e.target.closest('.line-content');
   if (!lc) return;
+  markDirty();
   const id = lc.closest('.text-line').dataset.id;
   const ot = document.querySelector(`.overlay-box[data-id="${id}"] .overlay-text`);
   if (ot && ot.innerHTML !== lc.innerHTML) ot.innerHTML = lc.innerHTML;
@@ -1706,6 +1761,7 @@ document.getElementById('text-list').addEventListener('input', e => {
 document.getElementById('overlay-boxes').addEventListener('input', e => {
   const ot = e.target.closest('.overlay-text');
   if (!ot) return;
+  markDirty();
   const id = ot.closest('.overlay-box').dataset.id;
   const lc = document.querySelector(`.text-line[data-id="${id}"] .line-content`);
   if (lc && lc.innerHTML !== ot.innerHTML) lc.innerHTML = ot.innerHTML;
@@ -1771,6 +1827,7 @@ window.addEventListener('mouseup',()=>{ if(!isPanning) return; isPanning=false; 
 
 // ── Keyboard shortcuts ────────────────────────────────────
 document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();triggerSave();return;}
   if(e.target.closest('[contenteditable]')) return;
   if(document.getElementById('viewer-phase').style.display==='none') return;
   const vm = document.getElementById('viewer-phase').className==='edit-mode';
@@ -1804,6 +1861,7 @@ function setStatus(id,s){
 function cycleStatus(id){
   const b=document.querySelector(`.text-line[data-id="${id}"] .status-badge`); if(!b) return;
   setStatus(id,STATUS_CYCLE[(STATUS_CYCLE.indexOf(b.dataset.status)+1)%STATUS_CYCLE.length]);
+  markDirty();
 }
 function setupSync(){
   // No-op: sync is handled by delegated listeners wired once at startup.
@@ -1881,38 +1939,83 @@ async function reSort(numCols) {
   }
 }
 
-// ── Export XML ────────────────────────────────────────────
+// ── Export / Save XML ─────────────────────────────────────
 function escapeXml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function exportXML(){
-  const p=allPages[currentPageIdx];
-  const mi=document.getElementById('main-image');
 
-  // Group DOM lines by their original region, preserving order within each region.
-  const regionMap = new Map(); // regionId → [{displayIdx, lineEl}]
+function generateXMLString() {
+  const p  = allPages[currentPageIdx];
+  const mi = document.getElementById('main-image');
+  const regionMap = new Map();
   document.querySelectorAll('#text-list .text-line').forEach((lineEl, i) => {
     const id = lineEl.dataset.id;
     const regionId = lineRegionIds[id] || 'tr_1';
     if (!regionMap.has(regionId)) regionMap.set(regionId, []);
     regionMap.get(regionId).push({ i, id, lineEl });
   });
-
-  let readingIdx = 0;
-  let regionsXml = '';
+  let readingIdx = 0, regionsXml = '';
   for (const [regionId, entries] of regionMap) {
     regionsXml += `<TextRegion id="${escapeXml(regionId)}">\n`;
     for (const { i, id, lineEl } of entries) {
       const status = lineEl.querySelector('.status-badge')?.dataset.status || 'unreviewed';
-      const text = lineEl.querySelector('.line-content').innerText;
-      const poly = linePolygons[id] || '';
-      const pts = poly || (()=>{ const[x,y,w,h]=lineCoords[id]; return `${x},${y} ${x+w},${y} ${x+w},${y+h} ${x},${y+h}`; })();
+      const text   = lineEl.querySelector('.line-content').innerText;
+      const poly   = linePolygons[id] || '';
+      const pts    = poly || (()=>{ const[x,y,w,h]=lineCoords[id]; return `${x},${y} ${x+w},${y} ${x+w},${y+h} ${x},${y+h}`; })();
       regionsXml += `  <TextLine id="l${i}" custom="readingOrder {index:${readingIdx++};} correctionStatus {value:${status};}">\n    <Coords points="${pts}"/><TextEquiv><Unicode>${escapeXml(text)}</Unicode></TextEquiv>\n  </TextLine>\n`;
     }
     regionsXml += `</TextRegion>\n`;
   }
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\n<Page imageFilename="${escapeXml(p.title)}" imageWidth="${mi.naturalWidth||origWidth}" imageHeight="${mi.naturalHeight||origHeight}">\n${regionsXml}</Page>\n</PcGts>`;
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([xml],{type:'text/xml'})); a.download=escapeXml(p.title)+'.xml'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\n<Page imageFilename="${escapeXml(p.title)}" imageWidth="${mi.naturalWidth||origWidth}" imageHeight="${mi.naturalHeight||origHeight}">\n${regionsXml}</Page>\n</PcGts>`;
 }
+
+function exportXML() {
+  const xml = generateXMLString();
+  const p   = allPages[currentPageIdx];
+  const a   = document.createElement('a');
+  a.href    = URL.createObjectURL(new Blob([xml], {type:'text/xml'}));
+  a.download = escapeXml(p.title) + '.xml';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+async function saveCurrentXML() {
+  if (currentPageIdx === null) return false;
+  const p    = allPages[currentPageIdx];
+  const stem = p.title.replace(/\.[^.]+$/, '');
+  const xml  = generateXMLString();
+
+  if (hasPyApi() && xmlAbsPaths.has(stem)) {
+    const result = await window.pywebview.api.save_xml(xmlAbsPaths.get(stem), xml);
+    if (result.success) { resetDirty(); return true; }
+    alert('Save failed: ' + result.error);
+    return false;
+  }
+  // Fallback: browser download when no abs path available
+  exportXML();
+  resetDirty();
+  return true;
+}
+
+// ── Save-before-close modal ───────────────────────────────
+function showCloseModal() {
+  if (!isDirty) {
+    // No unsaved changes — close immediately
+    if (hasPyApi()) window.pywebview.api.force_close();
+    return;
+  }
+  document.getElementById('close-modal').style.display = 'flex';
+}
+
+async function closeModalAction(action) {
+  document.getElementById('close-modal').style.display = 'none';
+  if (action === 'cancel') return;
+  if (action === 'save') await saveCurrentXML();
+  if (hasPyApi()) window.pywebview.api.force_close();
+  else window.close();
+}
+
+// ── Warn on browser tab close/refresh ────────────────────
+window.addEventListener('beforeunload', e => {
+  if (isDirty) { e.preventDefault(); e.returnValue = ''; }
+});
 
 // ── Download complete book HTML ───────────────────────────
 async function downloadBook(){
@@ -2085,6 +2188,7 @@ async function triggerNativeUpload(type) {
     Object.defineProperty(blob, 'webkitRelativePath', { value: pf.rel_path, writable: false });
     const stem = pf.name.replace(/\.[^.]+$/, '');
     pathMap.set(stem, pf.rel_path);
+    if (pf.is_xml && pf.abs_path) xmlAbsPaths.set(stem, pf.abs_path);
     blobs.push(blob);
   }
 
@@ -2095,6 +2199,8 @@ async function triggerNativeUpload(type) {
 function initPyWebView() {
   if (!hasPyApi()) return;
   initStrategySelectors(true);
+  const pngBtn = document.getElementById('btn-export-png');
+  if (pngBtn) pngBtn.style.display = '';
   console.info('[seanc-has] PyWebView API connected — using Python layout engine.');
 
   // In PyWebView, webkitdirectory is ignored by macOS WebKit.
@@ -2118,5 +2224,18 @@ if (window.pywebview) {
   window.addEventListener('load', () => { if (!hasPyApi()) initStrategySelectors(false); });
 }
 </script>
+
+<!-- Save-before-close modal -->
+<div id="close-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:32px 28px;max-width:400px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,.3);">
+    <h3 style="margin:0 0 10px;font-size:1.15rem;color:#18181b;">Unsaved changes</h3>
+    <p style="margin:0 0 24px;color:#52525b;font-size:.95rem;line-height:1.5;">You have unsaved edits on this page. Would you like to save them before closing?</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button onclick="closeModalAction('cancel')"  style="padding:8px 18px;border:1px solid #d4d4d8;border-radius:6px;background:#fff;cursor:pointer;font-size:.9rem;">Cancel</button>
+      <button onclick="closeModalAction('discard')" style="padding:8px 18px;border:1px solid #fca5a5;border-radius:6px;background:#fff;color:#dc2626;cursor:pointer;font-size:.9rem;">Discard &amp; Close</button>
+      <button onclick="closeModalAction('save')"    style="padding:8px 18px;border:none;border-radius:6px;background:#0f766e;color:#fff;cursor:pointer;font-size:.9rem;font-weight:600;">Save &amp; Close</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
