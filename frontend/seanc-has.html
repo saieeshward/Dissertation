@@ -22,6 +22,10 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 
 /* ── Upload phase ── */
 #upload-phase{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 24px;}
+.upload-back-row{width:100%;max-width:860px;margin-bottom:16px;display:none;}
+.upload-back-row.visible{display:block;}
+.upload-back-btn{padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:.8rem;font-weight:600;color:var(--text);cursor:pointer;}
+.upload-back-btn:hover{background:var(--bg);border-color:#a1a1aa;}
 .up-header{text-align:center;margin-bottom:36px;}
 .up-header h1{font-size:1.6rem;font-weight:700;margin-bottom:6px;}
 .up-header p{color:var(--muted);font-size:0.9rem;}
@@ -59,48 +63,71 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,s
 
 /* ── Viewer phase ── */
 #viewer-phase{display:none;height:100vh;flex-direction:column;overflow:hidden;}
-header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 24px;z-index:100;display:flex;flex-direction:column;gap:12px;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,.05);}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;z-index:100;display:flex;flex-direction:column;gap:8px;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.06);}
 .header-top{display:flex;justify-content:space-between;align-items:center;gap:12px;}
-h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw;}
-.controls-group{display:flex;gap:8px;align-items:center;flex-shrink:0;}
-.btn-back{padding:6px 12px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted);}
+.header-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;}
+.app-brand{font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;flex-shrink:0;}
+.header-sep{color:var(--border);font-size:.9rem;flex-shrink:0;}
+h1{font-size:1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
+.header-right{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+.btn-back{padding:5px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);font-size:.78rem;font-weight:600;cursor:pointer;color:var(--muted);}
 .btn-back:hover{background:var(--border);}
-.page-nav{display:flex;align-items:center;gap:6px;}
-.page-nav button{width:28px;height:28px;border:1px solid var(--border);background:var(--bg);border-radius:6px;cursor:pointer;font-size:1rem;transition:.15s;}
+.page-nav{display:flex;align-items:center;gap:4px;}
+.page-nav button{width:26px;height:26px;border:1px solid var(--border);background:var(--bg);border-radius:6px;cursor:pointer;font-size:.95rem;transition:.15s;}
 .page-nav button:hover:not(:disabled){background:var(--border);}
 .page-nav button:disabled{opacity:.35;cursor:default;}
-#page-counter{font-size:.8rem;color:var(--muted);min-width:52px;text-align:center;font-variant-numeric:tabular-nums;}
-.btn-tabs{display:flex;background:var(--bg);border-radius:8px;padding:4px;border:1px solid var(--border);}
-.btn-tabs button{padding:6px 14px;border:none;background:transparent;border-radius:4px;font-size:.875rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;}
-.btn-tabs button.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 2px rgba(0,0,0,.05);}
+#page-counter{font-size:.78rem;color:var(--muted);min-width:48px;text-align:center;font-variant-numeric:tabular-nums;}
+.btn-tabs{display:flex;background:var(--bg);border-radius:8px;padding:3px;border:1px solid var(--border);}
+.btn-tabs button{padding:5px 11px;border:none;background:transparent;border-radius:5px;font-size:.8rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s;display:flex;align-items:center;gap:5px;}
+.btn-tabs button.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 2px rgba(0,0,0,.06);}
 .btn-primary{background:var(--primary);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;transition:.2s;}
 .btn-primary:hover{background:var(--primary-hover);}
-.btn-dl{background:var(--success);color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;transition:.2s;}
-.btn-dl:hover{background:#059669;}
-#btn-save-wrap{position:relative;display:inline-block;}
+/* Save button — primary action, visually dominant */
+#btn-save-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;}
+#btn-save{background:var(--primary);color:#fff;border:none;padding:8px 20px;border-radius:8px;font-weight:700;font-size:.875rem;cursor:pointer;transition:.2s;min-width:76px;}
+#btn-save:hover{background:var(--primary-hover);}
 #dirty-dot{display:none;position:absolute;top:-3px;right:-3px;width:8px;height:8px;background:#f59e0b;border-radius:50%;border:2px solid #fff;pointer-events:none;}
-.toolbar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
-.toolbar{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:8px;border:1px solid var(--border);}
-.toolbar button{background:transparent;border:none;padding:6px 10px;font-size:.875rem;font-weight:600;cursor:pointer;border-radius:4px;color:var(--text);}
-.toolbar button:hover{background:var(--border);}
-.toolbar .sep{width:1px;background:var(--border);height:20px;margin:0 4px;}
-.toolbar-tip{font-size:.8rem;color:var(--muted);}
-.col-banner{display:flex;align-items:center;gap:10px;font-size:.875rem;background:var(--info-bg);padding:6px 12px;border-radius:8px;border:1px solid #bfdbfe;transition:opacity .2s;}
+#last-saved{font-size:.65rem;color:var(--muted);white-space:nowrap;display:none;line-height:1;}
+/* Export dropdown */
+.export-dropdown{position:relative;}
+.export-toggle-btn{display:flex;align-items:center;gap:5px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:.8rem;font-weight:600;color:var(--text);cursor:pointer;transition:.15s;}
+.export-toggle-btn:hover{background:var(--bg);border-color:#a1a1aa;}
+.export-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.1);min-width:160px;z-index:300;overflow:hidden;}
+.export-menu.open{display:block;}
+.export-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border:none;background:transparent;text-align:left;cursor:pointer;font-size:.83rem;color:var(--text);font-weight:500;}
+.export-menu button:hover{background:var(--bg);}
+.export-menu .menu-sep{height:1px;background:var(--border);margin:2px 0;}
+.toolbar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.col-banner{display:flex;align-items:center;gap:8px;font-size:.83rem;background:var(--bg);padding:5px 10px;border-radius:8px;border:1px solid var(--border);transition:opacity .2s;}
 .col-banner.loading{opacity:.5;pointer-events:none;}
-.col-banner .label{font-weight:500;color:#1e3a8a;}
-.col-btn{width:28px;height:28px;border:1px solid #93c5fd;background:#fff;color:#1e40af;border-radius:4px;cursor:pointer;font-weight:600;transition:.2s;}
-.col-btn:hover{background:#eff6ff;}
+.col-banner .label{font-weight:600;color:var(--text);font-size:.8rem;}
+.col-btn{width:26px;height:26px;border:1px solid #93c5fd;background:#fff;color:#1e40af;border-radius:4px;cursor:pointer;font-weight:600;font-size:.78rem;transition:.15s;}
+.col-btn:hover{background:#dbeafe;border-color:#60a5fa;}
 .col-btn.active-col{background:var(--primary);color:#fff;border-color:var(--primary);}
-.zoom-controls{display:none;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px;}
+.col-sep{width:1px;height:16px;background:var(--border);margin:0 2px;}
+.strategy-select{padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.78rem;cursor:pointer;}
+.hover-hint{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.hover-hint-icon{width:15px;height:15px;border-radius:50%;background:var(--border);color:var(--muted);font-size:.65rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.zoom-controls{display:none;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:3px 8px;}
 .edit-mode .zoom-controls{display:flex;}
-.zoom-controls button{background:transparent;border:none;width:28px;height:28px;border-radius:4px;cursor:pointer;font-size:1.1rem;font-weight:700;color:var(--text);line-height:1;}
+.zoom-controls button{background:transparent;border:none;width:26px;height:26px;border-radius:4px;cursor:pointer;font-size:1rem;font-weight:700;color:var(--text);line-height:1;}
 .zoom-controls button:hover{background:var(--border);}
-.zoom-controls .zoom-fit-btn{width:auto;padding:0 8px;font-size:.8rem;font-weight:600;}
-.zoom-display{font-size:.8rem;color:var(--muted);min-width:42px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;}
-.zoom-hint{font-size:.75rem;color:var(--muted);white-space:nowrap;}
+.zoom-controls .zoom-fit-btn{width:auto;padding:0 8px;font-size:.75rem;font-weight:600;}
+.zoom-display{font-size:.78rem;color:var(--muted);min-width:38px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;}
+.zoom-hint{font-size:.72rem;color:var(--muted);white-space:nowrap;}
 #app{flex:1;display:flex;overflow:hidden;}
-#thumb-sidebar{width:190px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;}
-.thumb-header{padding:10px 14px;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;}
+#thumb-sidebar{width:190px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width .2s ease;overflow:hidden;}
+#thumb-sidebar.collapsed{width:36px;}
+#thumb-sidebar.collapsed #thumb-list{display:none;}
+#thumb-sidebar.collapsed .thumb-label{display:none;}
+#thumb-sidebar.collapsed #thumb-header-text{display:none;}
+#thumb-sidebar.collapsed .thumb-header{padding:8px 4px;justify-content:center;}
+#thumb-sidebar.collapsed .thumb-action-btn:not(#sidebar-toggle-btn){display:none;}
+#thumb-list{overflow-y:auto;flex:1;}
+.thumb-header{padding:8px 10px;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.thumb-actions{display:flex;gap:2px;}
+.thumb-action-btn{width:20px;height:20px;border:none;background:transparent;cursor:pointer;border-radius:4px;color:var(--muted);font-size:.7rem;display:flex;align-items:center;justify-content:center;}
+.thumb-action-btn:hover{background:var(--bg);color:var(--text);}
 .thumb-item{padding:10px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s;user-select:none;border-left:3px solid transparent;}
 .thumb-item:hover{background:var(--bg);}
 .thumb-item.active-thumb{background:#eff6ff;border-left-color:var(--primary);}
@@ -124,6 +151,8 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 .rp-hint{font-size:.72rem;color:var(--muted);}
 #text-list{padding:8px 16px 16px;}
 #text-view{display:none;padding:16px;}
+#text-view ::selection{background:#fde68a;color:#18181b;}
+#text-view ::-moz-selection{background:#fde68a;color:#18181b;}
 .tv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
 .tv-label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
 .tv-copy-btn{font-size:.8rem;font-weight:600;padding:5px 14px;background:var(--primary);color:#fff;border:none;border-radius:6px;cursor:pointer;transition:background .2s;}
@@ -255,9 +284,13 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 
 <!-- ═══════════════════════════ UPLOAD PHASE ═══════════════════════════ -->
 <div id="upload-phase">
+  <div class="upload-back-row" id="upload-back-row">
+    <button class="upload-back-btn" onclick="backFromUploadToFolders()">← Back to folders</button>
+  </div>
   <div class="up-header">
     <h1>seanc-has</h1>
-    <p>Drop your PAGE XML transcriptions and scan images — seanc-has builds the viewer right in your browser.</p>
+    <p>Drop your PAGE XML transcriptions and scan images to annotate and review historical documents.</p>
+    <p style="margin-top:6px;font-size:.78rem;color:var(--muted);">XML-only and image-only uploads are both supported &nbsp;·&nbsp; Files are processed locally, nothing is uploaded to a server</p>
   </div>
 
   <div class="existing-banner" id="existing-banner"></div>
@@ -309,7 +342,7 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
   <div id="status-bar">Upload images and/or XMLs to get started.</div>
 
   <div class="action-row">
-    <button id="btn-generate" disabled onclick="generate()">Generate Book</button>
+    <button id="btn-generate" disabled onclick="generate()">Analyse Documents</button>
   </div>
   <div id="progress-bar"><div id="progress-fill"></div></div>
   <div id="progress-label"></div>
@@ -319,8 +352,14 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 <div id="viewer-phase">
   <header>
     <div class="header-top">
-      <h1 id="page-title">—</h1>
-      <div class="controls-group">
+      <!-- Left: brand + page title -->
+      <div class="header-left">
+        <span class="app-brand">seanc-has</span>
+        <span class="header-sep">·</span>
+        <h1 id="page-title">—</h1>
+      </div>
+      <!-- Right: navigation + view tabs + actions -->
+      <div class="header-right">
         <button class="btn-back" id="btn-to-gallery" onclick="setMode('gallery')" style="display:none">← Gallery</button>
         <div class="page-nav" id="page-nav">
           <button id="btn-prev-page" onclick="navPage(-1)" disabled title="Previous (←)">&#8592;</button>
@@ -328,46 +367,51 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
           <button id="btn-next-page" onclick="navPage(1)" disabled title="Next (→)">&#8594;</button>
         </div>
         <div class="btn-tabs" id="view-tabs">
-          <button id="btn-view" onclick="setMode('view')" class="active">Side-by-Side</button>
-          <button id="btn-edit" onclick="setMode('edit')">Overlay</button>
-          <button id="btn-table" onclick="setMode('table')">Table</button>
+          <button id="btn-view" onclick="setMode('view')" class="active" title="Side-by-side view">⊟ Side-by-Side</button>
+          <button id="btn-edit" onclick="setMode('edit')" title="Overlay view">⊞ Overlay</button>
+          <button id="btn-table" onclick="setMode('table')" title="Table view">⊟ Table</button>
         </div>
-        <div id="btn-save-wrap"><button id="btn-save" onclick="triggerSave()" class="btn-primary">Save</button><span id="dirty-dot"></span></div>
-        <button onclick="exportXML()" class="btn-primary" id="btn-export-xml">Export XML</button>
-        <button onclick="exportPNG()" class="btn-primary" id="btn-export-png" style="display:none">Export PNG</button>
-        <button onclick="downloadBook()" class="btn-dl">⬇ HTML</button>
+        <!-- Save — primary action -->
+        <div id="btn-save-wrap">
+          <button id="btn-save" onclick="triggerSave()" title="Save (⌘S / Ctrl+S)">Save</button>
+          <span id="dirty-dot"></span>
+          <span id="last-saved"></span>
+        </div>
+        <!-- Export dropdown -->
+        <div class="export-dropdown">
+          <button class="export-toggle-btn" onclick="toggleExportMenu(event)" title="Export options">Export ▾</button>
+          <div class="export-menu" id="export-menu">
+            <button onclick="exportXML();closeExportMenu()">📄 &nbsp;Export XML</button>
+            <button id="btn-export-png" onclick="exportPNG();closeExportMenu()">🖼 &nbsp;Export PNG</button>
+            <div class="menu-sep"></div>
+            <button onclick="downloadBook();closeExportMenu()">⬇ &nbsp;Download HTML</button>
+          </div>
+        </div>
       </div>
     </div>
+    <!-- Toolbar row: column controls · hint · zoom -->
     <div class="toolbar-row">
-      <div class="toolbar">
-        <button onclick="format('bold')" title="Bold"><b>B</b></button>
-        <button onclick="format('italic')" title="Italic"><i>I</i></button>
-        <button onclick="format('underline')" title="Underline"><u>U</u></button>
-        <span class="sep"></span>
-        <button onclick="format('formatBlock','H1')">H1</button>
-        <button onclick="format('formatBlock','H2')">H2</button>
-        <button onclick="format('formatBlock','P')">P</button>
-        <span class="sep"></span>
-        <button class="toolbar-tip" disabled>Hover a line to highlight it on the image</button>
-      </div>
       <div class="col-banner">
-        <span class="label" id="col-label">— columns</span>
+        <span class="label" id="col-label">— col</span>
+        <div class="col-sep"></div>
         <div id="col-btns"></div>
-        <select id="viewer-strategy-select" title="Column detection strategy" style="margin-left:8px;padding:3px 7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.8rem;">
+        <div class="col-sep"></div>
+        <select id="viewer-strategy-select" class="strategy-select" title="Column detection strategy">
           <option value="histogram" selected>histogram</option>
           <option value="center_x">center_x</option>
           <option value="overlap_ratio">overlap_ratio</option>
           <option value="projection">projection</option>
         </select>
       </div>
+      <span class="hover-hint"><span class="hover-hint-icon">i</span>Hover a line to highlight it on the scan</span>
       <div class="zoom-controls">
         <button onclick="changeZoom(-0.25)" title="Zoom out (-)">&#8722;</button>
         <span class="zoom-display" id="zoom-display">—</span>
         <button onclick="changeZoom(0.25)" title="Zoom in (+)">+</button>
-        <button class="zoom-fit-btn" onclick="resetZoom()" title="Fit (0)">Fit</button>
-        <button class="zoom-fit-btn" onclick="zoomTo1x()" title="1:1 (1)">1:1</button>
-        <span class="zoom-hint">Scroll to zoom · drag to pan</span>
-        <span style="width:1px;background:var(--border);height:20px;margin:0 4px;"></span>
+        <button class="zoom-fit-btn" onclick="resetZoom()" title="Fit to screen (0)">Fit</button>
+        <button class="zoom-fit-btn" onclick="zoomTo1x()" title="Actual size (1)">1:1</button>
+        <span class="zoom-hint">scroll · drag to pan</span>
+        <span style="width:1px;background:var(--border);height:16px;margin:0 2px;"></span>
         <button class="zoom-fit-btn" id="toggle-boxes-btn" onclick="toggleBoxes()">Hide boxes</button>
       </div>
     </div>
@@ -393,9 +437,12 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
 
   <div id="app">
     <div id="thumb-sidebar">
-      <div class="thumb-header" id="thumb-header" style="display:flex;justify-content:space-between;align-items:center;">
-        <span id="thumb-header-text">0 pages</span>
-        <button onclick="setMode('gallery')" style="font-size:.65rem;color:var(--primary);background:none;border:none;cursor:pointer;font-weight:600;padding:0;">⊞ Gallery</button>
+      <div class="thumb-header" id="thumb-header">
+        <span id="thumb-header-text">Pages</span>
+        <div class="thumb-actions">
+          <button class="thumb-action-btn" onclick="setMode('gallery')" title="Gallery view">⊞</button>
+          <button class="thumb-action-btn" id="sidebar-toggle-btn" onclick="toggleSidebar()" title="Collapse sidebar">◀</button>
+        </div>
       </div>
       <div id="thumb-list"></div>
     </div>
@@ -409,9 +456,11 @@ h1{font-size:1.1rem;font-weight:600;white-space:nowrap;overflow:hidden;text-over
         </div>
         <div id="right-panel" class="panel">
           <div class="rp-header">
-            <div class="rp-toggle">
-              <button id="btn-lines" onclick="setRightMode('lines')" class="active">Lines</button>
-              <button id="btn-textview" onclick="setRightMode('text')">Text</button>
+            <div class="rp-toggle" role="tablist" aria-label="Transcription view">
+              <button id="btn-lines" onclick="setRightMode('lines')" class="active"
+                      title="Edit each transcribed line on its own row, with status and column colour">Line-by-line</button>
+              <button id="btn-textview" onclick="setRightMode('text')"
+                      title="See the columns rendered as continuous reading text, ready to copy">Reading view</button>
             </div>
             <span class="rp-hint">Select text to copy</span>
           </div>
@@ -846,7 +895,7 @@ async function analyzeWithPython(xmlText, numCols, strategy, imgFile) {
     points: l.points || [],
     sort_y: l.sort_y,
     center_x: l.center_x,
-    column: l.column,
+    column: Math.max(l.column ?? 0, 0),  // clamp spanning lines (-1) to col 0
     _regionId: l.region_id || 'tr_1',
   }));
   const ci = result.colInfo;
@@ -1209,14 +1258,14 @@ function escH(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').r
 function generateTextList(lines) {
   if (!lines.length) return '<div class="no-lines-msg">No transcription available for this page.</div>';
   return lines.map((l,i) => {
-    const col = l.column||0;
-    return `<div class="text-line col-${col}" data-id="${i}"><div class="line-meta"><span class="line-num">${i+1}</span><span class="status-badge" data-status="unreviewed" onclick="cycleStatus('${i}')">Unreviewed</span></div><div class="line-content" contenteditable="true">${escH(l.text)}</div></div>`;
+    const col = (l.column >= 0) ? l.column : 0; // -1 = spanning line → treat as col 0
+    return `<div class="text-line col-${col}" data-id="${i}"><div class="line-meta"><span class="line-num">${i+1}</span><span class="status-badge" data-status="unreviewed" onclick="cycleStatus('${i}')" title="Click to cycle: Unreviewed → Verified → Corrected → Uncertain">Unreviewed</span></div><div class="line-content" contenteditable="true">${escH(l.text)}</div></div>`;
   }).join('');
 }
 
 function generateOverlayBoxes(lines) {
   return lines.map((l,i) => {
-    const [x,y,w,h] = l.bbox, col = l.column||0, fs = Math.max(10,Math.round(h*0.6));
+    const [x,y,w,h] = l.bbox, col = (l.column >= 0) ? l.column : 0, fs = Math.max(10,Math.round(h*0.6));
     return `<div class="overlay-box col-${col}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${fs}px;line-height:${h}px;" data-id="${i}"><span class="overlay-order order-col-${col}">${i+1}</span><span class="overlay-status" data-status="unreviewed" onclick="cycleStatus('${i}')" title="Change status"></span><div class="overlay-text" contenteditable="true" style="line-height:${h}px;">${escH(l.text)}</div></div>`;
   }).join('');
 }
@@ -1231,7 +1280,7 @@ function generateTableHtml(sortedLines, numCols, pageMinX, pageWidth) {
   const bands = [];
   let curBand = null, bandBottom = -Infinity, usedCols = new Set();
   for (const l of byY) {
-    const col = Math.min(l.column || 0, numCols - 1);
+    const col = Math.min(Math.max(l.column >= 0 ? l.column : 0, 0), numCols - 1);
     if (curBand === null || l.bbox[1] >= bandBottom || usedCols.has(col)) {
       curBand = [l]; bandBottom = l.bbox[1] + l.bbox[3]; usedCols = new Set([col]); bands.push(curBand);
     } else {
@@ -1255,7 +1304,7 @@ function generateTableHtml(sortedLines, numCols, pageMinX, pageWidth) {
     } else {
       const buckets = Array.from({ length: numCols }, () => null);
       for (const l of band) {
-        const c = Math.min(l.column || 0, numCols - 1);
+        const c = Math.min(Math.max(l.column >= 0 ? l.column : 0, 0), numCols - 1);
         if (!buckets[c]) buckets[c] = l;
       }
       for (let c = 0; c < numCols; c++) {
@@ -1291,13 +1340,45 @@ function markDirty() {
   const dot = document.getElementById('dirty-dot');
   if (dot) dot.style.display = 'block';
   if (!document.title.startsWith('● ')) document.title = '● ' + document.title;
+  if (hasPyApi()) window.pywebview.api.set_dirty(true);
 }
 function resetDirty() {
   isDirty = false;
   const dot = document.getElementById('dirty-dot');
   if (dot) dot.style.display = 'none';
   document.title = document.title.replace(/^● /, '');
+  _lastSavedAt = Date.now();
+  const ls = document.getElementById('last-saved');
+  if (ls) { ls.textContent = 'Saved just now'; ls.style.display = 'block'; }
+  if (hasPyApi()) window.pywebview.api.set_dirty(false);
 }
+let _lastSavedAt = null;
+setInterval(() => {
+  if (!_lastSavedAt) return;
+  const el = document.getElementById('last-saved');
+  if (!el) return;
+  const mins = Math.floor((Date.now() - _lastSavedAt) / 60000);
+  el.textContent = mins < 1 ? 'Saved just now' : `Saved ${mins}m ago`;
+}, 30000);
+
+// ── Export dropdown ───────────────────────────────────────
+function toggleExportMenu(e) {
+  e.stopPropagation();
+  document.getElementById('export-menu').classList.toggle('open');
+}
+function closeExportMenu() {
+  document.getElementById('export-menu')?.classList.remove('open');
+}
+document.addEventListener('click', () => closeExportMenu());
+
+// ── Sidebar collapse ──────────────────────────────────────
+function toggleSidebar() {
+  const sb  = document.getElementById('thumb-sidebar');
+  const btn = document.getElementById('sidebar-toggle-btn');
+  const collapsed = sb.classList.toggle('collapsed');
+  if (btn) { btn.textContent = collapsed ? '▶' : '◀'; btn.title = collapsed ? 'Expand sidebar' : 'Collapse sidebar'; }
+}
+
 async function triggerSave() {
   const btn = document.getElementById('btn-save');
   if (btn) { btn.textContent = 'Saving…'; btn.disabled = true; }
@@ -1306,32 +1387,168 @@ async function triggerSave() {
   if (ok) setTimeout(() => { if (btn) btn.textContent = 'Save'; }, 1500);
 }
 async function exportPNG() {
-  if (currentPageIdx === null || !hasPyApi()) return;
+  if (currentPageIdx === null) return;
   const p = allPages[currentPageIdx];
-  let imgB64;
-  if (p.imgFile) {
-    imgB64 = await new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = e => res(e.target.result);
-      r.onerror = rej;
-      r.readAsDataURL(p.imgFile);
-    });
-  } else if (p.imgSrc && !p.imgSrc.startsWith('data:image/svg')) {
-    imgB64 = p.imgSrc;
-  } else {
-    alert('No image available for this page.'); return;
-  }
-  const lines = [];
-  document.querySelectorAll('#text-list .text-line').forEach((el, i) => {
-    const id  = el.dataset.id;
-    const col = parseInt(([...el.classList].find(c => c.startsWith('col-')) || 'col-0').replace('col-', ''));
-    if (lineCoords[id]) lines.push({ bbox: lineCoords[id], column: col });
-  });
   const btn = document.getElementById('btn-export-png');
   if (btn) { btn.textContent = 'Exporting…'; btn.disabled = true; }
-  const result = await window.pywebview.api.export_png(imgB64, lines, origWidth, origHeight);
-  if (btn) { btn.textContent = 'Export PNG'; btn.disabled = false; }
-  if (result.error) alert('PNG export failed: ' + result.error);
+
+  try {
+    // ── Collect lines grouped by column ────────────────────
+    // Always read from text-list even if it's display:none (Text mode).
+    // Use innerHTML trick to force WebKit to expose hidden subtree.
+    const colLines = new Map();
+    const numCols  = p.colCount || 1;
+    for (let i = 0; i < numCols; i++) colLines.set(i, []);
+
+    // Parse from the stored linesHtml if text-list is hidden (WebKit display:none bug)
+    const textList = document.getElementById('text-list');
+    const isHidden = textList.style.display === 'none';
+    let lineEls;
+    if (isHidden) {
+      // Temporarily show, query, re-hide
+      textList.style.display = '';
+      lineEls = [...textList.querySelectorAll('.text-line')];
+      textList.style.display = 'none';
+    } else {
+      lineEls = [...textList.querySelectorAll('.text-line')];
+    }
+
+    lineEls.forEach(el => {
+      const col  = parseInt(([...el.classList].find(c => c.startsWith('col-')) || 'col-0').replace('col-',''));
+      const text = el.querySelector('.line-content')?.innerText?.trim() || '';
+      const num  = el.querySelector('.line-num')?.textContent?.trim() || '';
+      const key  = Math.min(col, numCols - 1);
+      if (!colLines.has(key)) colLines.set(key, []);
+      colLines.get(key).push({ num, text });
+    });
+
+    // ── Canvas layout constants ─────────────────────────────
+    const SCALE    = 2;           // retina
+    const PW       = 1200 * SCALE;
+    const MARGIN_X = 56  * SCALE;
+    const MARGIN_T = 72  * SCALE;
+    const MARGIN_B = 64  * SCALE;
+    const COL_GAP  = 28  * SCALE;
+    const LINE_H   = 26  * SCALE;
+    const FONT_SZ  = 15  * SCALE;
+    const NUM_SZ   = 11  * SCALE;
+    const TITLE_SZ = 16  * SCALE;
+    const NUM_W    = 28  * SCALE;
+
+    // Column accent colours (match --col-0..5 CSS vars)
+    const COL_COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+
+    const colW   = (PW - MARGIN_X * 2 - COL_GAP * (numCols - 1)) / numCols;
+    const maxRows = Math.max(...[...colLines.values()].map(ls => ls.length), 1);
+    const PH     = MARGIN_T + maxRows * LINE_H + MARGIN_B;
+
+    const canvas = document.createElement('canvas');
+    canvas.width  = PW;
+    canvas.height = PH;
+    const ctx = canvas.getContext('2d');
+
+    // White background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, PW, PH);
+
+    // Title
+    ctx.font      = `600 ${TITLE_SZ}px Inter, system-ui, sans-serif`;
+    ctx.fillStyle = '#18181b';
+    ctx.fillText(p.title || '', MARGIN_X, MARGIN_T - 28 * SCALE);
+
+    // Column dividers (only if multi-column)
+    if (numCols > 1) {
+      ctx.strokeStyle = '#e4e4e7';
+      ctx.lineWidth   = 1 * SCALE;
+      for (let c = 1; c < numCols; c++) {
+        const dx = MARGIN_X + c * (colW + COL_GAP) - COL_GAP / 2;
+        ctx.beginPath();
+        ctx.moveTo(dx, MARGIN_T - 12 * SCALE);
+        ctx.lineTo(dx, PH - MARGIN_B);
+        ctx.stroke();
+      }
+    }
+
+    // Text lines per column
+    for (let c = 0; c < numCols; c++) {
+      const lines = colLines.get(c) || [];
+      const colX  = MARGIN_X + c * (colW + COL_GAP);
+      const accentColor = COL_COLORS[c % COL_COLORS.length];
+
+      // Column header label (multi-col only)
+      if (numCols > 1) {
+        ctx.font      = `600 ${NUM_SZ}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = accentColor;
+        ctx.fillText(`Column ${c + 1}`, colX + NUM_W, MARGIN_T - 10 * SCALE);
+      }
+
+      lines.forEach(({ num, text }, row) => {
+        const y = MARGIN_T + row * LINE_H + FONT_SZ;
+
+        // Line number
+        ctx.font      = `${NUM_SZ}px Inter, system-ui, sans-serif`;
+        ctx.fillStyle = '#a1a1aa';
+        ctx.textAlign = 'right';
+        ctx.fillText(num, colX + NUM_W - 4 * SCALE, y);
+
+        // Line text
+        ctx.font      = `${FONT_SZ}px "Times New Roman", Times, serif`;
+        ctx.fillStyle = '#18181b';
+        ctx.textAlign = 'left';
+
+        // Wrap long lines to fit column width
+        const maxW  = colW - NUM_W - 4 * SCALE;
+        const words = text.split(' ');
+        let line    = '';
+        let wy      = y;
+        words.forEach(word => {
+          const test = line ? line + ' ' + word : word;
+          if (ctx.measureText(test).width > maxW && line) {
+            ctx.fillText(line, colX + NUM_W, wy);
+            line = word;
+            wy  += LINE_H;
+          } else {
+            line = test;
+          }
+        });
+        if (line) ctx.fillText(line, colX + NUM_W, wy);
+      });
+    }
+
+    // Footer rule
+    ctx.strokeStyle = '#e4e4e7';
+    ctx.lineWidth   = 1 * SCALE;
+    ctx.beginPath();
+    ctx.moveTo(MARGIN_X, PH - MARGIN_B + 10 * SCALE);
+    ctx.lineTo(PW - MARGIN_X, PH - MARGIN_B + 10 * SCALE);
+    ctx.stroke();
+    ctx.font      = `${NUM_SZ}px Inter, system-ui, sans-serif`;
+    ctx.fillStyle = '#a1a1aa';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${numCols} column${numCols !== 1 ? 's' : ''} · ${p.detectionLabel || ''} · seanc-has`, MARGIN_X, PH - 18 * SCALE);
+
+    // ── Save ───────────────────────────────────────────────
+    const dataUrl  = canvas.toDataURL('image/png');
+    const filename = (p.title || 'export').replace(/[/\\:*?"<>|]/g, '_') + '.png';
+
+    if (hasPyApi()) {
+      // PyWebView: <a download> clicks are blocked — route through Python native dialog
+      const result = await window.pywebview.api.save_png_data(dataUrl, filename);
+      if (result.error) throw new Error(result.error);
+    } else {
+      // Browser: standard anchor download
+      const a    = document.createElement('a');
+      a.download = filename;
+      a.href     = dataUrl;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  } catch (e) {
+    alert('PNG export failed: ' + e.message);
+  } finally {
+    if (btn) { btn.textContent = '🖼 Export PNG'; btn.disabled = false; }
+  }
 }
 
 function buildViewer() {
@@ -1362,6 +1579,7 @@ function uploadMore() {
   const up = document.getElementById('upload-phase');
   up.style.display = '';
   document.getElementById('btn-generate').disabled = true;
+  const backRow = document.getElementById('upload-back-row');
   if (allPages.length > 0) {
     const uploads = [...new Set(allPages.map(p => p.group).filter(Boolean))].length;
     const standalones = allPages.filter(p => !p.group).length;
@@ -1375,8 +1593,22 @@ function uploadMore() {
         ? `${summary} already loaded — new files will be added to folder "${uploadContext}".`
         : `${summary} already loaded — new files will be added as a new independent upload.`;
     document.getElementById('existing-banner').classList.add('visible');
+    backRow.classList.add('visible');
+  } else {
+    backRow.classList.remove('visible');
   }
   refreshUI();
+}
+
+function backFromUploadToFolders() {
+  if (allPages.length === 0) return;  // nothing to go back to
+  document.getElementById('upload-phase').style.display = 'none';
+  document.getElementById('existing-banner').classList.remove('visible');
+  document.getElementById('upload-back-row').classList.remove('visible');
+  document.getElementById('viewer-phase').style.display = 'flex';
+  galleryFolder = null;
+  buildGallery();
+  setMode('gallery');
 }
 
 function savePage(idx) {
@@ -1447,7 +1679,7 @@ async function loadPage(idx) {
   origHeight    = p.origHeight || 1;
 
   document.getElementById('col-label').textContent =
-    `${p.colCount} column${p.colCount!==1?'s':''} (${p.detectionLabel}) — changes:`;
+    `${p.colCount} col · ${p.detectionLabel === 'auto-detected' ? 'auto' : 'manual'}`;
   document.querySelectorAll('.col-btn').forEach((b,i) =>
     b.classList.toggle('active-col', i+1===p.colCount));
 
@@ -1531,7 +1763,6 @@ function setMode(mode) {
   document.getElementById('btn-to-gallery').style.display  = isGallery ? 'none' : '';
   document.getElementById('page-nav').style.display        = isGallery ? 'none' : '';
   document.getElementById('view-tabs').style.display       = isGallery ? 'none' : '';
-  document.getElementById('btn-export-xml').style.display  = isGallery ? 'none' : '';
 
   document.getElementById('btn-view').classList.toggle('active', mode === 'view');
   document.getElementById('btn-edit').classList.toggle('active', mode === 'edit');
@@ -1717,7 +1948,10 @@ function navPage(dir) {
 
 async function setPageColumns(idx, n, strategy) {
   const p = allPages[idx];
-  if (!p.rawLines || !p.rawLines.length) return;
+  // Only bail if there is truly nothing to work with — no XML text for Python
+  // and no JS-parsed raw lines either. Some XMLs parse fine in Python but return
+  // empty from the JS parser (namespace variants), so don't block on rawLines alone.
+  if (!p.xmlText && (!p.rawLines || !p.rawLines.length)) return;
 
   let sortedLines, colInfo;
   const strat = strategy || document.getElementById('viewer-strategy-select')?.value || currentStrategy;
@@ -1729,10 +1963,12 @@ async function setPageColumns(idx, n, strategy) {
       colInfo = pyResult.colInfo;
     } catch (e) {
       console.warn('[seanc-has] Python re-sort failed, using JS fallback:', e.message);
+      if (!p.rawLines || !p.rawLines.length) return; // no fallback data
       const linesCopy = p.rawLines.map(l => ({ ...l, bbox: [...l.bbox], points: (l.points||[]).map(pt=>[...pt]) }));
       ({ sortedLines, colInfo } = sortLinesByColumn(linesCopy, n, strat));
     }
   } else {
+    if (!p.rawLines || !p.rawLines.length) return;
     const linesCopy = p.rawLines.map(l => ({ ...l, bbox: [...l.bbox], points: (l.points||[]).map(pt=>[...pt]) }));
     ({ sortedLines, colInfo } = sortLinesByColumn(linesCopy, n, strat));
   }
@@ -1828,6 +2064,7 @@ window.addEventListener('mouseup',()=>{ if(!isPanning) return; isPanning=false; 
 // ── Keyboard shortcuts ────────────────────────────────────
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();triggerSave();return;}
+  if((e.ctrlKey||e.metaKey)&&(e.key==='q'||e.key==='Q')){e.preventDefault();quitApp();return;}
   if(e.target.closest('[contenteditable]')) return;
   if(document.getElementById('viewer-phase').style.display==='none') return;
   const vm = document.getElementById('viewer-phase').className==='edit-mode';
@@ -1894,10 +2131,15 @@ function buildTextView(linesOverride){
   const lines = linesOverride || [...document.querySelectorAll('#text-list .text-line')];
   const colMap=new Map();
   lines.forEach(line=>{ const col=([...line.classList].find(c=>c.startsWith('col-'))||'col-0').replace('col-',''); if(!colMap.has(col)) colMap.set(col,[]); colMap.get(col).push(line); });
-  const n=colMap.size;
+  // Pad up to the page's expected column count so manually-selected columns
+  // always show the right number even when some columns have no lines.
+  const expectedCols = (currentPageIdx !== null && allPages[currentPageIdx]) ? allPages[currentPageIdx].colCount : 0;
+  const maxIdx = Math.max(expectedCols - 1, ...[...colMap.keys()].map(Number), 0);
+  for (let i = 0; i <= maxIdx; i++) { if (!colMap.has(String(i))) colMap.set(String(i), []); }
+  const sorted = [...colMap.entries()].sort((a,b) => Number(a[0]) - Number(b[0]));
+  const n=sorted.length;
   let html=`<div class="tv-header"><span class="tv-label">${n} column${n!==1?'s':''}</span><button class="tv-copy-btn" id="copy-all-btn" onclick="copyAllText()">Copy all</button></div><div class="tv-cols">`;
-  let ci=0;
-  colMap.forEach((cols,col)=>{ html+=`<div class="tv-col col-${col}">`; if(n>1) html+=`<div class="tv-col-header">Column ${ci+1}</div>`; cols.forEach(line=>{ const num=line.querySelector('.line-num').textContent, content=line.querySelector('.line-content').innerHTML; html+=`<div class="tv-line-row"><span class="tv-line-num">${num}</span><p class="tv-line-text">${content}</p></div>`; }); html+='</div>'; ci++; });
+  sorted.forEach(([col,cols],ci)=>{ html+=`<div class="tv-col col-${col}">`; if(n>1) html+=`<div class="tv-col-header">Column ${ci+1}</div>`; cols.forEach(line=>{ const num=line.querySelector('.line-num').textContent, content=line.querySelector('.line-content').innerHTML; html+=`<div class="tv-line-row"><span class="tv-line-num">${num}</span><p class="tv-line-text">${content}</p></div>`; }); html+='</div>'; });
   html+='</div>'; tv.innerHTML=html;
 }
 function copyAllText(){
@@ -1928,7 +2170,7 @@ async function reSort(numCols) {
   document.getElementById('overlay-boxes').innerHTML = p.overlayHtml;
   document.getElementById('table-panel').innerHTML   = p.tableHtml || '';
   document.getElementById('col-label').textContent   =
-    `${p.colCount} column${p.colCount!==1?'s':''} (${p.detectionLabel}) — changes:`;
+    `${p.colCount} col · ${p.detectionLabel === 'auto-detected' ? 'auto' : 'manual'}`;
   document.querySelectorAll('.col-btn').forEach((b,i) => b.classList.toggle('active-col', i+1===p.colCount));
   scaleOverlayBoxes();
   setupSync();
@@ -2012,6 +2254,14 @@ async function closeModalAction(action) {
   else window.close();
 }
 
+// Cmd+Q / Ctrl+Q — explicit quit that always terminates the process,
+// even if macOS skips the window's closing event.
+function quitApp() {
+  if (isDirty) { showCloseModal(); return; }
+  if (hasPyApi()) window.pywebview.api.force_close();
+  else window.close();
+}
+
 // ── Warn on browser tab close/refresh ────────────────────
 window.addEventListener('beforeunload', e => {
   if (isDirty) { e.preventDefault(); e.returnValue = ''; }
@@ -2038,90 +2288,56 @@ async function downloadBook(){
     }
     hideProgress();
   }
-  const n=allPages.length;
-  const title=allPages[0].title+(n>1?` — ${n} pages`:'');
-  let thumbsHtml=allPages.map((p,i)=>`<div class="thumb-item ${i===0?'active-thumb':''}" onclick="loadPage(${i})"><img class="thumb-img" src="${p.thumbSrc}"><span class="thumb-label">${escH(p.title)}</span></div>`).join('\n');
-  const colBtns=[1,2,3,4,5].map(n=>`<button class="col-btn" onclick="reSort(${n})">${n}</button>`).join(' ');
-  const pagesJson=JSON.stringify(allPages);
 
-  // Inline the CSS from this page (grab it from the <style> tag)
-  const css=document.querySelector('style').textContent;
+  // Strip non-serialisable fields (File/Blob objects) before JSON serialisation
+  const pagesJson = JSON.stringify(allPages.map(p => {
+    const { imgFile, xmlText, ...rest } = p;
+    return rest;
+  }));
 
-  const html=`<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escH(title)}</title>
+  const title = allPages[0].title + (allPages.length > 1 ? ` — ${allPages.length} pages` : '');
+
+  // ── Embed the FULL current page, injecting preloaded data ──
+  // This gives the recipient the complete app (upload + analysis + viewer)
+  // not just a cut-down viewer stub.
+  const css = document.querySelector('style').textContent;
+
+  // Extract the full script from this page so all analysis functions are included
+  const scriptEl = [...document.scripts].find(s => s.textContent.includes('async function downloadBook'));
+  const fullScript = scriptEl ? scriptEl.textContent : '';
+
+  // Grab the body structure (upload zone + viewer zone) with dynamic content cleared
+  const bodyClone = document.body.cloneNode(true);
+  // Clear live dynamic content that will be repopulated by loadPage()
+  ['main-image','overlay-image'].forEach(id => { const el = bodyClone.querySelector('#'+id); if(el) el.src=''; });
+  ['text-list','overlay-boxes','table-panel','thumb-list','gallery-grid'].forEach(id => {
+    const el = bodyClone.querySelector('#'+id); if(el) el.innerHTML='';
+  });
+  // Remove the existing <script> tag from the clone (we embed our own below)
+  bodyClone.querySelectorAll('script').forEach(s => s.remove());
+  // Remove the close-modal (not needed in browser standalone)
+  const cm = bodyClone.querySelector('#close-modal'); if(cm) cm.remove();
+  const bodyHtml = bodyClone.innerHTML;
+
+  const html = `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${escH(title)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 ${css}
-/* standalone viewer resets */
-#upload-phase{display:none!important;}
-#viewer-phase{display:flex!important;}
-body{overflow:hidden;}
-</style></head>
+</style>
+</head>
 <body>
-<div id="upload-phase"></div>
-<div id="viewer-phase" style="display:flex;height:100vh;flex-direction:column;overflow:hidden;">
-<header>
-<div class="header-top">
-<h1 id="page-title">${escH(allPages[0].title)}</h1>
-<div class="controls-group">
-<div class="page-nav"><button id="btn-prev-page" onclick="loadPage(currentPageIdx-1)" disabled>&#8592;</button><span id="page-counter">1 / ${n}</span><button id="btn-next-page" onclick="loadPage(currentPageIdx+1)" ${n===1?'disabled':''}>&#8594;</button></div>
-<div class="btn-tabs"><button id="btn-view" onclick="setMode('view')" class="active">Side-by-Side</button><button id="btn-edit" onclick="setMode('edit')">Overlay</button><button id="btn-table" onclick="setMode('table')">Table</button></div>
-<button onclick="exportXML()" class="btn-primary">Export XML</button>
-</div></div>
-<div class="toolbar-row">
-<div class="toolbar"><button onclick="format('bold')"><b>B</b></button><button onclick="format('italic')"><i>I</i></button><button onclick="format('underline')"><u>U</u></button><span class="sep"></span><button onclick="format('formatBlock','H1')">H1</button><button onclick="format('formatBlock','H2')">H2</button><button onclick="format('formatBlock','P')">P</button></div>
-<div class="col-banner"><span class="label" id="col-label">— columns</span><div>${colBtns}</div></div>
-<div class="zoom-controls"><button onclick="changeZoom(-0.25)">&#8722;</button><span class="zoom-display" id="zoom-display">—</span><button onclick="changeZoom(0.25)">+</button><button class="zoom-fit-btn" onclick="resetZoom()">Fit</button><button class="zoom-fit-btn" onclick="zoomTo1x()">1:1</button><span class="zoom-hint">Scroll to zoom · drag to pan</span><span style="width:1px;background:var(--border);height:20px;margin:0 4px;"></span><button class="zoom-fit-btn" id="toggle-boxes-btn" onclick="toggleBoxes()">Hide boxes</button></div>
-</div></header>
-<div id="app">
-<div id="thumb-sidebar"><div class="thumb-header">${n} page${n!==1?'s':''}</div>${thumbsHtml}</div>
-<div id="main-area"><div id="workspace">
-<div id="left-panel" class="panel"><div class="image-container"><div id="highlight-rect" class="highlight-box"></div><img id="main-image" src="" alt="Scan"></div></div>
-<div id="right-panel" class="panel"><div class="rp-header"><div class="rp-toggle"><button id="btn-lines" onclick="setRightMode('lines')" class="active">Lines</button><button id="btn-textview" onclick="setRightMode('text')">Text</button></div><span class="rp-hint">Select text to copy</span></div><div id="text-list"></div><div id="text-view"></div></div>
-<div id="overlay-container" class="panel"><div id="overlay-wrapper"><img src="" class="overlay-img" id="overlay-image"><div id="overlay-boxes"></div></div></div>
-<div id="table-panel" class="panel"></div>
-</div></div></div></div>
+${bodyHtml}
 <script>
-const allPages=${pagesJson};
-let currentPageIdx=null,lineCoords={},lineSortData={},linePolygons={},origWidth=1,origHeight=1,zoomLevel=null;
-const STATUS_CYCLE=['unreviewed','verified','corrected','uncertain'];
-const STATUS_LABELS={unreviewed:'Unreviewed',verified:'Verified',corrected:'Corrected',uncertain:'Uncertain'};
-function escH(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function escapeXml(s){return escH(s);}
-function savePage(idx){const p=allPages[idx];document.querySelectorAll('#text-list .text-line').forEach(el=>{const id=el.dataset.id;p.texts[id]=el.querySelector('.line-content').innerHTML;p.statuses[id]=el.querySelector('.status-badge')?.dataset.status||'unreviewed';});p.tableEdits=p.tableEdits||{};document.querySelectorAll('#table-panel [data-id]').forEach(el=>{const t=el.querySelector('.tbl-text');if(t)p.tableEdits[el.dataset.id]=t.innerHTML;});}
-function loadPage(idx){if(idx<0||idx>=allPages.length)return;if(currentPageIdx!==null)savePage(currentPageIdx);currentPageIdx=idx;const p=allPages[idx];document.getElementById('page-title').textContent=p.title;document.title=p.title;const mi=document.getElementById('main-image'),oi=document.getElementById('overlay-image');mi.src='';oi.src='';requestAnimationFrame(()=>{mi.src=p.imgSrc;oi.src=p.imgSrc;});document.getElementById('text-list').innerHTML=p.linesHtml;document.getElementById('overlay-boxes').innerHTML=p.overlayHtml;document.getElementById('table-panel').innerHTML=p.tableHtml||'';Object.entries(p.tableEdits||{}).forEach(([id,h])=>{const c=document.querySelector(\`#table-panel [data-id="\${id}"] .tbl-text\`);if(c)c.innerHTML=h;});Object.entries(p.texts).forEach(([id,h])=>{const lc=document.querySelector(\`#text-list .text-line[data-id="\${id}"] .line-content\`);if(lc)lc.innerHTML=h;const ot=document.querySelector(\`.overlay-box[data-id="\${id}"] .overlay-text\`);if(ot)ot.innerHTML=h;});Object.entries(p.statuses).forEach(([id,s])=>setStatus(id,s));lineCoords=p.lineCoords;lineSortData=p.lineSortData;linePolygons=p.linePolygons;origWidth=p.origWidth||1;origHeight=p.origHeight||1;document.getElementById('col-label').textContent=\`\${p.colCount} column\${p.colCount!==1?'s':''} (\${p.detectionLabel}) — changes:\`;document.querySelectorAll('.col-btn').forEach((b,i)=>b.classList.toggle('active-col',i+1===p.colCount));setupSync();zoomLevel=null;document.querySelectorAll('.thumb-item').forEach((t,i)=>t.classList.toggle('active-thumb',i===idx));document.querySelectorAll('.thumb-item')[idx]?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('btn-prev-page').disabled=idx===0;document.getElementById('btn-next-page').disabled=idx===allPages.length-1;document.getElementById('page-counter').textContent=\`\${idx+1} / \${allPages.length}\`;if(document.getElementById('text-view').style.display!=='none')buildTextView();const bb=document.getElementById('toggle-boxes-btn');if(bb&&bb.textContent==='Show boxes')document.getElementById('overlay-boxes').classList.add('boxes-hidden');}
-function getFitZoom(){const c=document.getElementById('overlay-container'),img=document.getElementById('overlay-image');if(!img.naturalWidth)return 1;return Math.min(1,(c.clientWidth-32)/img.naturalWidth);}
-function applyZoom(){const img=document.getElementById('overlay-image');if(!img.naturalWidth)return;if(zoomLevel===null)zoomLevel=getFitZoom();img.style.width=(img.naturalWidth*zoomLevel)+'px';img.style.height='auto';scaleOverlayBoxes();const el=document.getElementById('zoom-display');if(el)el.textContent=Math.round(zoomLevel*100)+'%';}
-function zoomAt(d,fx,fy){if(zoomLevel===null)zoomLevel=getFitZoom();const oz=zoomLevel,nz=Math.min(4,Math.max(0.1,oz+d));if(nz===oz)return;const c=document.getElementById('overlay-container'),img=document.getElementById('overlay-image'),w=document.getElementById('overlay-wrapper');const cr=c.getBoundingClientRect(),wr=w.getBoundingClientRect(),wL=wr.left-cr.left+c.scrollLeft,wT=wr.top-cr.top+c.scrollTop;const iX=(c.scrollLeft+fx-wL)/oz,iY=(c.scrollTop+fy-wT)/oz;zoomLevel=nz;applyZoom();const cw=c.clientWidth,nWW=img.naturalWidth*nz,nWL=nWW<cw?(cw-nWW)/2:0;c.scrollLeft=Math.max(0,iX*nz+nWL-fx);c.scrollTop=Math.max(0,iY*nz+wT-fy);}
-function changeZoom(d){const c=document.getElementById('overlay-container');zoomAt(d,c.clientWidth/2,c.clientHeight/2);}
-function resetZoom(){zoomLevel=getFitZoom();applyZoom();const c=document.getElementById('overlay-container');c.scrollLeft=0;c.scrollTop=0;}
-function zoomTo1x(){const c=document.getElementById('overlay-container');zoomAt(1-(zoomLevel||getFitZoom()),c.clientWidth/2,c.clientHeight/2);}
-function setMode(m){document.getElementById('viewer-phase').className=m+'-mode';document.getElementById('btn-view').className=m==='view'?'active':'';document.getElementById('btn-edit').className=m==='edit'?'active':'';document.getElementById('btn-table').className=m==='table'?'active':'';if(m==='edit')requestAnimationFrame(applyZoom);}
-function syncFromTable(id,el){const h=el.innerHTML;const lc=document.querySelector(\`#text-list .text-line[data-id="\${id}"] .line-content\`);if(lc&&lc.innerHTML!==h)lc.innerHTML=h;const ot=document.querySelector(\`.overlay-box[data-id="\${id}"] .overlay-text\`);if(ot&&ot.innerHTML!==h)ot.innerHTML=h;}
-function scaleOverlayBoxes(){const img=document.getElementById('overlay-image'),boxes=document.getElementById('overlay-boxes');if(!img.naturalWidth)return;const r=img.clientWidth/origWidth;boxes.style.cssText=\`position:absolute;top:0;left:0;width:\${img.clientWidth}px;height:\${origHeight*r}px;\`;document.querySelectorAll('.overlay-box').forEach(box=>{const id=box.dataset.id;if(!lineCoords[id])return;const[x,y,w,h]=lineCoords[id],sH=h*r;box.style.left=x*r+'px';box.style.top=y*r+'px';box.style.width=w*r+'px';box.style.height=sH+'px';box.style.fontSize=Math.max(8,Math.round(sH*0.6))+'px';box.style.lineHeight=sH+'px';const t=box.querySelector('.overlay-text');if(t)t.style.lineHeight=sH+'px';});}
-window.addEventListener('resize',()=>{if(document.getElementById('viewer-phase').className==='edit-mode')applyZoom();});
-const oc=document.getElementById('overlay-container');
-oc.addEventListener('wheel',e=>{if(document.getElementById('viewer-phase').className!=='edit-mode')return;e.preventDefault();const r=oc.getBoundingClientRect();zoomAt(e.deltaY<0?0.12:-0.12,e.clientX-r.left,e.clientY-r.top);},{passive:false});
-let _pan=false,_ps={};
-oc.addEventListener('mousedown',e=>{if(document.getElementById('viewer-phase').className!=='edit-mode')return;if(e.target.closest('.overlay-box'))return;_pan=true;_ps={x:e.clientX,y:e.clientY,sl:oc.scrollLeft,st:oc.scrollTop};oc.classList.add('panning');document.body.style.userSelect='none';e.preventDefault();});
-window.addEventListener('mousemove',e=>{if(!_pan)return;oc.scrollLeft=_ps.sl-(e.clientX-_ps.x);oc.scrollTop=_ps.st-(e.clientY-_ps.y);});
-window.addEventListener('mouseup',()=>{if(!_pan)return;_pan=false;oc.classList.remove('panning');document.body.style.userSelect='';});
-document.addEventListener('keydown',e=>{if(e.target.closest('[contenteditable]'))return;const em=document.getElementById('viewer-phase').className==='edit-mode';if(em){if(e.key==='+'||e.key==='='){e.preventDefault();changeZoom(0.25);}else if(e.key==='-'){e.preventDefault();changeZoom(-0.25);}else if(e.key==='0'){e.preventDefault();resetZoom();}else if(e.key==='1'){e.preventDefault();zoomTo1x();}else if(e.key==='h'||e.key==='H'){e.preventDefault();toggleBoxes();}}if(e.key==='ArrowLeft')loadPage(currentPageIdx-1);if(e.key==='ArrowRight')loadPage(currentPageIdx+1);});
-function toggleBoxes(){const b=document.getElementById('overlay-boxes'),btn=document.getElementById('toggle-boxes-btn');const h=b.classList.toggle('boxes-hidden');btn.textContent=h?'Show boxes':'Hide boxes';btn.style.opacity=h?'0.5':'';}
-function format(c,v){document.execCommand(c,false,v||null);}
-function setStatus(id,s){const b=document.querySelector(\`.text-line[data-id="\${id}"] .status-badge\`);if(b){b.dataset.status=s;b.textContent=STATUS_LABELS[s];}const d=document.querySelector(\`.overlay-box[data-id="\${id}"] .overlay-status\`);if(d)d.dataset.status=s;}
-function cycleStatus(id){const b=document.querySelector(\`.text-line[data-id="\${id}"] .status-badge\`);if(!b)return;setStatus(id,STATUS_CYCLE[(STATUS_CYCLE.indexOf(b.dataset.status)+1)%STATUS_CYCLE.length]);}
-function setupSync(){document.querySelectorAll('.line-content').forEach(el=>{const id=el.closest('.text-line').dataset.id;el.addEventListener('input',()=>{const b=document.querySelector(\`.overlay-box[data-id="\${id}"] .overlay-text\`);if(b&&b.innerHTML!==el.innerHTML)b.innerHTML=el.innerHTML;});});document.querySelectorAll('.overlay-text').forEach(el=>{const id=el.closest('.overlay-box').dataset.id;el.addEventListener('input',()=>{const v=document.querySelector(\`.text-line[data-id="\${id}"] .line-content\`);if(v&&v.innerHTML!==el.innerHTML)v.innerHTML=el.innerHTML;});});}
-function setRightMode(m){const iL=m==='lines';document.getElementById('text-list').style.display=iL?'':'none';document.getElementById('text-view').style.display=iL?'none':'block';document.getElementById('btn-lines').className=iL?'active':'';document.getElementById('btn-textview').className=iL?'':'active';if(!iL)buildTextView();}
-function buildTextView(){const tv=document.getElementById('text-view'),lines=[...document.querySelectorAll('#text-list .text-line')];const cm=new Map();lines.forEach(l=>{const c=([...l.classList].find(c=>c.startsWith('col-'))||'col-0').replace('col-','');if(!cm.has(c))cm.set(c,[]);cm.get(c).push(l);});const n=cm.size;let html=\`<div class="tv-header"><span class="tv-label">\${n} column\${n!==1?'s':''}</span><button class="tv-copy-btn" id="copy-all-btn" onclick="copyAllText()">Copy all</button></div><div class="tv-cols">\`;let ci=0;cm.forEach((cols,col)=>{html+=\`<div class="tv-col col-\${col}">\`;if(n>1)html+=\`<div class="tv-col-header">Column \${ci+1}</div>\`;cols.forEach(l=>{html+=\`<div class="tv-line-row"><span class="tv-line-num">\${l.querySelector('.line-num').textContent}</span><p class="tv-line-text">\${l.querySelector('.line-content').innerHTML}</p></div>\`;});html+='</div>';ci++;});html+='</div>';tv.innerHTML=html;}
-function copyAllText(){const parts=[];document.querySelectorAll('#text-view .tv-col').forEach(col=>{const ls=[...col.querySelectorAll('.tv-line-text')].map(p=>p.innerText.trim()).filter(Boolean);if(ls.length)parts.push(ls.join('\\n'));});const text=parts.join('\\n\\n'),btn=document.getElementById('copy-all-btn');const done=()=>{btn.textContent='Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy all';btn.classList.remove('copied');},1800);};if(navigator.clipboard)navigator.clipboard.writeText(text).then(done).catch(()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();});else{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0;';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done();}}
-function reSort(nC){const ids=Object.keys(lineCoords);if(!ids.length)return;let mnX=Infinity,mxX=-Infinity;ids.forEach(id=>{const[x,,w]=lineCoords[id];mnX=Math.min(mnX,x);mxX=Math.max(mxX,x+w);});const sp=[];for(let i=1;i<nC;i++)sp.push(mnX+((mxX-mnX)/nC)*i);const bk=Array.from({length:nC},()=>[]),cm={};ids.forEach(id=>{let c=nC-1;for(let i=0;i<sp.length;i++)if(lineSortData[id].cx<sp[i]){c=i;break;}bk[c].push(id);cm[id]=c;});const or=[];bk.forEach(b=>{b.sort((a,b)=>lineSortData[a].sy-lineSortData[b].sy);or.push(...b);});const tl=document.getElementById('text-list');or.forEach((id,i)=>{const el=tl.querySelector(\`.text-line[data-id="\${id}"]\`);if(el){el.querySelector('.line-num').textContent=i+1;el.className=\`text-line col-\${cm[id]}\`;tl.appendChild(el);}const box=document.querySelector(\`.overlay-box[data-id="\${id}"]\`);if(box){box.className=\`overlay-box col-\${cm[id]}\`;const b=box.querySelector('.overlay-order');if(b){b.textContent=i+1;b.className=\`overlay-order order-col-\${cm[id]}\`;}}});document.getElementById('col-label').textContent=\`\${nC} column\${nC!==1?'s':''} (set manually) — changes:\`;document.querySelectorAll('.col-btn').forEach((b,i)=>b.classList.toggle('active-col',i+1===nC));if(document.getElementById('text-view').style.display!=='none')buildTextView();}
-function exportXML(){const p=allPages[currentPageIdx];const mi=document.getElementById('main-image');let xml=\`<?xml version="1.0" encoding="UTF-8"?>\\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\\n<Page imageFilename="\${escapeXml(p.title)}" imageWidth="\${mi.naturalWidth||origWidth}" imageHeight="\${mi.naturalHeight||origHeight}">\\n<TextRegion id="tr_1">\\n\`;document.querySelectorAll('#text-list .text-line').forEach((line,i)=>{const id=line.dataset.id,status=line.querySelector('.status-badge')?.dataset.status||'unreviewed',text=line.querySelector('.line-content').innerText;const pts=linePolygons[id]||(()=>{const[x,y,w,h]=lineCoords[id];return \`\${x},\${y} \${x+w},\${y} \${x+w},\${y+h} \${x},\${y+h}\`;})();xml+=\`  <TextLine id="l\${i}" custom="readingOrder {index:\${i};} correctionStatus {value:\${status};}">\\n    <Coords points="\${pts}"/><TextEquiv><Unicode>\${escapeXml(text)}</Unicode></TextEquiv>\\n  </TextLine>\\n\`;});xml+='</TextRegion>\\n</Page>\\n</PcGts>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'text/xml'}));a.download=escapeXml(p.title)+'.xml';document.body.appendChild(a);a.click();document.body.removeChild(a);}
-const rp=document.getElementById('right-panel'),hr=document.getElementById('highlight-rect');
-rp.addEventListener('mouseover',e=>{const l=e.target.closest('.text-line');if(l){const mi=document.getElementById('main-image');if(lineCoords[l.dataset.id]&&mi.naturalWidth){const[x,y,w,h]=lineCoords[l.dataset.id],r=mi.clientWidth/origWidth;hr.style.cssText=\`display:block;left:\${x*r}px;top:\${y*r}px;width:\${w*r}px;height:\${h*r}px;\`;const lp=document.getElementById('left-panel');lp.scrollTo({top:Math.max(0,y*r-lp.clientHeight/2+h*r/2+16),behavior:'smooth'});}document.querySelectorAll('.text-line').forEach(l=>l.classList.remove('active-line'));l.classList.add('active-line');}});
-rp.addEventListener('mouseleave',()=>{hr.style.display='none';document.querySelectorAll('.text-line').forEach(l=>l.classList.remove('active-line'));});
-loadPage(0);
-<\/script></body></html>`;
+// Pre-loaded pages from the original session — auto-entered into the viewer on startup.
+// The friend can also upload their own files via the upload zone.
+window._preloadedPages = ${pagesJson};
+${fullScript.replace(/<\/script>/gi, '<\\/script>')}
+<\/script>
+</body></html>`;
 
   const blob = new Blob([html], { type: 'text/html' });
   const a = document.createElement('a');
@@ -2199,8 +2415,6 @@ async function triggerNativeUpload(type) {
 function initPyWebView() {
   if (!hasPyApi()) return;
   initStrategySelectors(true);
-  const pngBtn = document.getElementById('btn-export-png');
-  if (pngBtn) pngBtn.style.display = '';
   console.info('[seanc-has] PyWebView API connected — using Python layout engine.');
 
   // In PyWebView, webkitdirectory is ignored by macOS WebKit.
@@ -2215,13 +2429,29 @@ function initPyWebView() {
   });
 }
 
+// ── Standalone preload (downloaded HTML shared to a friend) ──
+// When downloadBook() embeds this page, it sets window._preloadedPages before
+// the script runs. We detect that here and auto-enter the viewer with those pages.
+if (window._preloadedPages && window._preloadedPages.length) {
+  window.addEventListener('load', () => {
+    allPages     = window._preloadedPages;
+    window._preloadedPages = null;
+    viewSubset   = null;
+    buildViewer();
+    buildSidebar();
+    setMode('view');
+    loadPage(0);
+    initStrategySelectors(false); // JS-only mode
+  });
+}
+
 // PyWebView fires window.pywebview when the API is ready; plain browser has it immediately.
 if (window.pywebview) {
   initPyWebView();
 } else {
   window.addEventListener('pywebviewready', initPyWebView);
   // If pywebviewready never fires, this is a plain browser — init in JS-only mode.
-  window.addEventListener('load', () => { if (!hasPyApi()) initStrategySelectors(false); });
+  window.addEventListener('load', () => { if (!hasPyApi() && !window._preloadedPages) initStrategySelectors(false); });
 }
 </script>
 

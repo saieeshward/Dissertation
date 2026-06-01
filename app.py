@@ -31,6 +31,12 @@ from src.column_strategies import STRATEGIES
 class Api:
     """Methods exposed to JavaScript via window.pywebview.api.*"""
 
+    _dirty: bool = False  # mirrors JS isDirty; updated by set_dirty()
+
+    def set_dirty(self, dirty: bool) -> None:
+        """JS calls this whenever the unsaved-changes flag changes."""
+        Api._dirty = bool(dirty)
+
     def analyze(self, xml_text: str, num_cols: int = 0,
                 strategy: str = 'histogram', img_b64: str = '') -> dict:
         """Parse XML and sort lines into reading order.
@@ -88,7 +94,7 @@ class Api:
                     'points': [list(p) for p in l.get('points', [])],
                     'sort_y': l.get('sort_y', l['bbox'][1]),
                     'center_x': l.get('center_x', l['bbox'][0] + l['bbox'][2] / 2),
-                    'column': l.get('column', 0),
+                    'column': max(l.get('column', 0), 0),  # -1 = spanning; display as col 0
                     'region_id': l.get('_region_id', 'tr_1'),
                 }
                 for l in sorted_lines
@@ -111,7 +117,11 @@ class Api:
             return {'success': False, 'error': str(exc)}
 
     def export_png(self, img_b64: str, lines: list, orig_w: int, orig_h: int) -> dict:
-        """Overlay column boxes on the document image and save as PNG."""
+        """Legacy — kept for compatibility but no longer called by the frontend."""
+        return {'error': 'Use save_png_data instead'}
+
+    def save_png_data(self, png_b64: str, filename: str) -> dict:
+        """Receive a canvas-rendered PNG (base64) from JS and save it via native dialog."""
         import base64
         import io
 
@@ -122,7 +132,7 @@ class Api:
 
         save_result = win.create_file_dialog(
             webview.SAVE_DIALOG,
-            save_filename='annotated.png',
+            save_filename=filename or 'export.png',
             file_types=('PNG image (*.png)',),
         )
         if not save_result:
@@ -133,25 +143,8 @@ class Api:
 
         try:
             from PIL import Image as PILImage
-            from src.layout_engine import draw_boxes_on_image
-
-            raw = img_b64.split(',', 1)[-1]
-            img = PILImage.open(io.BytesIO(base64.b64decode(raw))).convert('RGB')
-
-            sx = img.width  / (orig_w or img.width)
-            sy = img.height / (orig_h or img.height)
-
-            scaled = [
-                {
-                    'bbox':          [l['bbox'][0]*sx, l['bbox'][1]*sy,
-                                      l['bbox'][2]*sx, l['bbox'][3]*sy],
-                    'column':        l.get('column', 0),
-                    'reading_order': i + 1,
-                }
-                for i, l in enumerate(lines)
-            ]
-
-            draw_boxes_on_image(img, scaled, show_numbers=True)
+            raw = png_b64.split(',', 1)[-1]
+            img = PILImage.open(io.BytesIO(base64.b64decode(raw)))
             img.save(save_path, 'PNG')
             return {'success': True, 'path': save_path}
         except Exception as exc:
@@ -159,10 +152,14 @@ class Api:
 
     def force_close(self) -> None:
         """Destroy the window — called from JS after the save-before-close prompt."""
+        import os
         try:
             webview.windows[0].destroy()
         except Exception:
             pass
+        # Ensure the Python process actually exits — webview.start() doesn't always
+        # return cleanly after destroy() on macOS.
+        os._exit(0)
 
     def get_strategies(self) -> list[str]:
         return list(STRATEGIES)
@@ -271,9 +268,33 @@ if __name__ == '__main__':
     )
 
     def on_closing():
-        """Intercept window close — let JS check for unsaved edits first."""
-        window.evaluate_js('showCloseModal()')
-        return False  # always prevent immediate close; JS calls force_close() when ready
+        """Intercept window close — show native dialog if there are unsaved edits."""
+        import os
+        if not Api._dirty:
+            os._exit(0)
+
+        try:
+            confirmed = window.create_confirmation_dialog(
+                'Unsaved changes',
+                'You have unsaved edits. Close without saving?',
+            )
+        except Exception:
+            # Dialog backend unavailable — better to quit than strand the user.
+            os._exit(0)
+
+        if confirmed:
+            os._exit(0)
+        return False
+
+    def on_closed():
+        """Last-chance guarantee that the process exits once the window is gone."""
+        import os
+        os._exit(0)
 
     window.events.closing += on_closing
-    webview.start(debug='--debug' in sys.argv)
+    window.events.closed += on_closed
+    try:
+        webview.start(debug='--debug' in sys.argv)
+    finally:
+        # Cmd+Q on macOS can make webview.start() return without firing closing.
+        import os; os._exit(0)

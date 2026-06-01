@@ -15,8 +15,13 @@ logger = logging.getLogger(__name__)
 
 def image_to_base64(image_path):
     """Converts image to base64 string for embedding"""
-    with open(image_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode('utf-8')
+    try:
+        with open(image_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode('utf-8')
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            f"Image not found: {image_path}. Check --image-path argument."
+        ) from None
 
 def generate_html(lines_data, image_path, output_path, title="Annotation Interface", column_info=None):
     img_b64 = image_to_base64(image_path)
