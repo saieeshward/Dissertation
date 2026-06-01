@@ -1,0 +1,39 @@
+\chapter{Research Topic Summary}
+%content of this chapter work 50 percent of assignment mark
+
+\section{Motivation for Research Topic}
+The digitization of the "Virtual Treasury" of historical Irish records is a monumental task involving millions of pages. However, this effort is currently hindered by a critical limitation of standard Handwritten Text Recognition (HTR) platforms: a fundamental failure in geometric analysis. Standard tools like Transkribus frequently fail on 2-column or 3-column prints, misidentifying the reading order and producing jumbled text streams (Line 1 Col~A $\rightarrow$ Line 1 Col~B instead of the correct Line 1 Col~A $\rightarrow$ Line 2 Col~A).
+
+Beyond layout errors, even when the reading order is correct, the raw transcription output still requires expert review. Historians and archivists must verify that automated reconstructions preserve the original archival intent — particularly for documents with irregular layouts such as L-shaped text blocks, marginalia, and mixed handwritten and printed sections. There is therefore a need not only for robust geometric layout recovery, but also for a \textbf{Human-in-the-Loop (HITL)} annotation environment in which domain experts can inspect, correct, and validate the recovered reading order before it enters downstream scholarship.
+
+This project addresses both needs: it proposes and implements a post-processing pipeline that applies geometric heuristics to recover correct multi-column reading order from PAGE XML \cite{pletschacher2010page} transcriptions, and delivers a desktop annotation interface (\textit{seanc-has}) in which historians can review, correct, and export validated results.
+
+\section{Research Question}
+How can a post-processing pipeline combining geometric heuristics for layout recovery with a human-in-the-loop annotation interface improve the accuracy and usability of historical multi-column HTR outputs?
+
+\subsection{List of Research Objectives}
+
+\begin{enumerate}
+\item \textbf{Conduct a Comprehensive Literature Review:} Perform a systematic review of existing research on document layout analysis, Handwritten Text Recognition (HTR) systems, and human-in-the-loop verification workflows to identify gaps and inform the proposed methodology.
+\item \textbf{Develop a Geometric Layout Engine:} Design and implement a custom coordinate sorting algorithm to correctly resolve reading order in 1, 2, and 3-column historical documents, with multiple configurable detection strategies.
+\item \textbf{Develop a Human-in-the-Loop Annotation Interface:} Design and implement a desktop annotation tool (\textit{seanc-has}) enabling historians to review, verify, and correct the recovered reading order and transcribed text in a structured workflow, exporting validated PAGE XML.
+\item \textbf{Benchmark Performance:} Quantify improvements in layout recovery using \textbf{Average Relative Distance (ARD)} against raw Transkribus baselines, and assess usability through structured historian evaluation using standard instruments (SUS and PSSUQ).
+\end{enumerate}
+
+\subsection{Approach/Methods Planned to Achieve Research Objectives}
+
+\begin{enumerate}
+\item \textbf{Geometric Layout Recovery:} Apply a custom algorithm to re-sort text lines based on spatial heuristics applied to PAGE XML bounding-box coordinates. Four detection strategies are implemented — histogram-based gap analysis (default), centre-X gap detection, pixel projection profiles, and pairwise overlap ratio — allowing the most appropriate method to be selected per document type.
+\item \textbf{Human-in-the-Loop Annotation Tool:} The recovered reading order is surfaced in \textit{seanc-has}, a PyWebView desktop application. Historians can inspect line-by-line assignments in a side-by-side scan/transcription view, adjust column assignments, and export corrected PAGE XML. This ensures the automated output is verified by a domain expert before entering archival records.
+\item \textbf{Evaluation with Domain Specialists:} The pipeline and interface are evaluated with historian participants using quantitative layout metrics (ARD, CER) against ground-truth annotations, and usability questionnaires (SUS for overall usability; PSSUQ for task-specific effectiveness) to assess the fitness of the tool for archival workflows.
+\end{enumerate}
+
+\subsection{Summary of Evaluation}
+The evaluation strategy combines quantitative accuracy measurement with structured usability assessment.
+
+For layout quality, the primary metric is \textbf{Average Relative Distance (ARD)} \cite{wang2021layoutreader}, which measures the mean normalised positional deviation of predicted reading order from ground truth. This is complemented by \textbf{Character Error Rate (CER)} and \textbf{Word Error Rate (WER)} to assess overall transcription quality relative to a manually annotated ground-truth dataset.
+
+For usability, historian participants complete the \textbf{ISO System Usability Scale (SUS)} \cite{brooke1996sus} after free exploration of the interface, and the \textbf{Post-Study System Usability Questionnaire (PSSUQ)} \cite{lewis1992pssuq} after completing a set of representative archival tasks. Together these instruments capture both perceived usability and task-specific effectiveness.
+
+\subsection{Anticipated Contributions}
+This research contributes two concrete artefacts to the Digital Humanities toolchain: (1) a configurable geometric layout engine that correctly resolves multi-column reading order from PAGE XML transcriptions, demonstrated on a dataset of historical Irish documents; and (2) \textit{seanc-has}, a human-in-the-loop desktop annotation interface that allows historians to verify and export corrected reading order without requiring programming expertise. Together, these produce structurally sound transcription data suitable for downstream NLP analysis on the Virtual Treasury corpus.

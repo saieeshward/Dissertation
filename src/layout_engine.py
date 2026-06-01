@@ -97,6 +97,8 @@ def parse_points(points_str):
 
 def get_bounding_box(points):
     """Returns (min_x, min_y, max_x, max_y) from a list of points."""
+    if not points:
+        raise ValueError("get_bounding_box requires at least one point")
     xs = [p[0] for p in points]
     ys = [p[1] for p in points]
     return min(xs), min(ys), max(xs), max(ys)
@@ -199,7 +201,11 @@ def _parse_page_xml_root(root) -> tuple[list, tuple[int, int]]:
             if coords_elem is None or text_equiv is None or not text_equiv.text:
                 continue
             points = parse_points(coords_elem.get('points'))
-            if not points:
+            if len(points) < 2:
+                logger.warning(
+                    "Skipping line in region %s: needs >=2 points, got %d",
+                    region_id, len(points),
+                )
                 continue
             baseline_points = (
                 parse_points(baseline_elem.get('points'))
@@ -257,7 +263,10 @@ def load_transcription(input_path, image_path=None):
         for region in data.get('regions', []):
             for line in region.get('lines', []):
                 points = parse_points(line.get('coords', {}).get('points', ''))
-                if not points:
+                if len(points) < 2:
+                    logger.warning(
+                        "Skipping JSON line: needs >=2 points, got %d", len(points),
+                    )
                     continue
                 baseline_points = parse_points(line.get('baseline', {}).get('points', ''))
                 lines_data.append(_make_line(line.get('text', ''), points, baseline_points))
@@ -361,7 +370,10 @@ def sort_lines_by_column(lines_data, num_columns=None, strategy='histogram', ima
         }
 
     # Determine split points via the chosen strategy.
-    if num_columns and num_columns > 1:
+    if num_columns == 1:
+        # Explicit single-column: no splits regardless of strategy.
+        split_points = []
+    elif num_columns and num_columns > 1:
         col_width = page_width / num_columns
         split_points = [all_min_x + col_width * (i + 1) for i in range(num_columns - 1)]
     elif strategy == 'projection':
