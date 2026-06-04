@@ -111,3 +111,15 @@ pip install -r requirements.txt
 ```
 
 Requires Python 3.9+.
+
+## License
+
+The **source code** in this repository is licensed under the [MIT License](LICENSE).
+
+The following are **not** covered by the MIT License:
+
+- **Dissertation text** (`writing/`) — © Sai Eeshwar Divaakar; subject to Trinity College Dublin thesis copyright rules.
+- **Historical document scans and transcriptions** (`data/`, e.g. TNA SP 63/313) — reproduced from The National Archives and other archival sources; reuse is governed by the originating archive's terms.
+- **Reference material** (`docs/references/`) — third-party publications, all rights reserved by their respective authors.
+
+Datasets and annotations created as part of this project are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
