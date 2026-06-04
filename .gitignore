@@ -8,10 +8,13 @@ dist/
 # data & output (large/generated files)
 data/
 output/
+Sai-Eeshwar-Divaakar-Masters-Project/
 
 # environment
 .env
 VRTI/
+
+.claude/
 
 # misc
 .DS_Store
