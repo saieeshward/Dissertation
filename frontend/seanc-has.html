@@ -1447,7 +1447,6 @@ async function exportPNG() {
     canvas.height = PH;
     const ctx = canvas.getContext('2d');
 
-    // White background
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, PW, PH);
 
@@ -1485,13 +1484,11 @@ async function exportPNG() {
       lines.forEach(({ num, text }, row) => {
         const y = MARGIN_T + row * LINE_H + FONT_SZ;
 
-        // Line number
         ctx.font      = `${NUM_SZ}px Inter, system-ui, sans-serif`;
         ctx.fillStyle = '#a1a1aa';
         ctx.textAlign = 'right';
         ctx.fillText(num, colX + NUM_W - 4 * SCALE, y);
 
-        // Line text
         ctx.font      = `${FONT_SZ}px "Times New Roman", Times, serif`;
         ctx.fillStyle = '#18181b';
         ctx.textAlign = 'left';

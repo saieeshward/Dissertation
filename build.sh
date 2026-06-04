@@ -3,6 +3,7 @@
 set -euo pipefail
 
 python3 -m PyInstaller \
+  --noconfirm \
   --name "seanc-has" \
   --windowed \
   --onedir \
