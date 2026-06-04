@@ -1,0 +1,235 @@
+\chapter{Implementation}
+\label{chap:implementation}
+
+This chapter describes how the design from Chapter~\ref{chap:design} was realised in Python and JavaScript. The full system comprises five Python modules in \texttt{src/}, a Python entry point \texttt{app.py} that hosts the desktop application, and a single-file HTML/JavaScript frontend at \texttt{frontend/seanc-has.html}. The codebase is open-source; commit hashes for the version evaluated in Chapter~\ref{chap:evaluation} are recorded in Appendix~\ref{app:source}.
+
+\section{Repository Layout}
+\label{sec:impl-layout}
+
+The implementation is organised into four logical groupings: the layout engine, the desktop application host, the frontend, and supporting tests. Each Python module has a single responsibility:
+
+\begin{itemize}
+    \item \texttt{src/layout\_engine.py} --- PAGE XML / JSON parsing, line normalisation, the top-level \texttt{sort\_lines\_by\_column} entry point, and rendering of reconstructed layouts.
+    \item \texttt{src/column\_strategies.py} --- the projection-profile and overlap-ratio strategies, plus the \texttt{STRATEGIES} registry exposed to the frontend.
+    \item \texttt{src/geometry.py} --- shared low-level primitives used by both of the above: \texttt{detect\_splits\_histogram}, \texttt{detect\_splits\_center\_x}, \texttt{spanning\_threshold}, and \texttt{merge\_nearby\_splits}.
+    \item \texttt{src/metrics.py} --- the evaluation metrics: \texttt{reading\_order\_ard}, \texttt{cer}, \texttt{wer}.
+    \item \texttt{src/annotation\_viz.py} --- a standalone HTML annotation exporter retained as a fall-back distribution format.
+    \item \texttt{src/batch\_processor.py} --- bulk processing CLI for whole-corpus runs.
+    \item \texttt{app.py} --- PyWebView host process and Python$\leftrightarrow$JS API bridge.
+    \item \texttt{frontend/seanc-has.html} --- the entire \textit{seanc-has} user interface as a single self-contained HTML document.
+\end{itemize}
+
+This deliberate separation lets the layout engine be exercised both interactively (through the desktop application) and non-interactively (through the batch processor). It also keeps the geometric algorithms testable in isolation; the unit-test suite in \texttt{tests/} runs against the geometry and metric modules without instantiating the GUI.
+
+\section{The Layout Engine}
+\label{sec:impl-layout-engine}
+
+The layout engine is the project's most substantive Python contribution. It accepts a PAGE XML or Transkribus JSON file, parses the document's text regions and line geometry, applies the chosen column-detection strategy, and returns lines annotated with a \texttt{reading\_order} index and a \texttt{column} label. The top-level entry point is \texttt{sort\_lines\_by\_column} in \texttt{layout\_engine.py:309}.
+
+\subsection{Parsing PAGE XML}
+\label{sec:impl-parsing}
+
+PAGE XML is the primary input format because it is the format Transkribus emits and the format archival systems expect on re-import. The parser \texttt{\_parse\_page\_xml\_root} handles three concerns simultaneously: namespace autodetection, region-level reading-order resolution, and line-level coordinate extraction.
+
+Namespace handling is tolerant by design because PAGE XML in the wild appears in at least three schema versions, each with a slightly different XML namespace string. Rather than hard-code a single namespace and fail on the others, the parser inspects the root element's tag and uses whichever namespace it finds, falling back to the 2013 schema URI:
+
+\begin{lstlisting}[caption={Namespace autodetection in \texttt{\_parse\_page\_xml\_root}.}]
+detected_ns = root.tag.split('}')[0].lstrip('{') if '}' in root.tag else \
+    'http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15'
+ns = {'ns': detected_ns}
+\end{lstlisting}
+
+Region-level reading order is resolved before line-level ordering. PAGE XML records reading order in two places: a \texttt{<ReadingOrder>} element listing region IDs, and a per-line \texttt{custom="readingOrder \{index:N;\}"} attribute. The parser respects both --- regions are ordered by the \texttt{<ReadingOrder>} element when present, and within each region lines are sorted by their custom index when at least one line has one (\texttt{layout\_engine.py:213}). This faithful reproduction is important: the engine should never silently re-order content that the source already ordered correctly.
+
+Line geometry is normalised through \texttt{\_make\_line} into a dictionary with keys \texttt{text}, \texttt{bbox}, \texttt{points}, \texttt{baseline\_points}, \texttt{center\_x}, and \texttt{sort\_y}. The \texttt{bbox} is a $(x, y, w, h)$ tuple derived from the polygon points via \texttt{get\_bounding\_box}; the \texttt{sort\_y} is taken from the baseline midpoint where available, falling back to the bbox centre when the source has no baseline. This single dictionary structure is used uniformly by every downstream component.
+
+Two defensive checks guard against malformed input: lines with fewer than two coordinate points are skipped with a logged warning, and \texttt{get\_bounding\_box} raises a clear \texttt{ValueError} on empty input rather than the bare \texttt{min()} error that prompted the original bug report. Both guards were added as part of the bug-fix pass documented in Chapter~\ref{chap:evaluation}.
+
+\subsection{Reading-Order Reconstruction}
+\label{sec:impl-reading-order}
+
+Once lines are parsed and normalised, \texttt{sort\_lines\_by\_column} reconstructs the reading order in three steps: detect column split points using the chosen strategy; separate page-spanning lines (titles, headers) from column-bound content; bucket each narrow line into a column index, sort within columns by \texttt{sort\_y}, and merge spanning lines back at their correct vertical position.
+
+The third step is the subtle one. A naive concatenation of column buckets would place a centred page title \emph{after} all column content. The engine instead treats spanning lines as a separate ordered stream and interleaves them with the columnar stream during the final flatten:
+
+\begin{lstlisting}[caption={Interleave of spanning lines into the columnar stream (\texttt{layout\_engine.py:415}).}]
+final_order = []
+si = 0
+for item in narrow_ordered:
+    while si < len(spanning_sorted) and spanning_sorted[si]['sort_y'] < item['sort_y']:
+        final_order.append(spanning_sorted[si])
+        si += 1
+    final_order.append(item)
+final_order.extend(spanning_sorted[si:])
+\end{lstlisting}
+
+The threshold for ``spanning'' is itself data-driven. \texttt{spanning\_threshold} in \texttt{geometry.py:11} searches the width distribution of all lines for the largest gap whose midpoint sits above 20\% of page width, defaulting to 60\% if no such gap is found. This adapts to documents with anything from short marginalia to wide title bars without per-document tuning.
+
+\subsection{Output and Re-Emission}
+\label{sec:impl-output}
+
+The engine emits two artefacts: an annotated PAGE XML document with the recovered \texttt{readingOrder} written into the custom attributes, and an optional reconstructed image of the document text drawn at the original coordinates (\texttt{draw\_layout}, \texttt{layout\_engine.py:473}). The reconstructed image is primarily a debugging aid --- it lets a human compare the recovered reading order against the original scan at a glance --- but it is also useful as a thumbnail when the source scan is unavailable.
+
+PAGE XML round-tripping is the contract that makes the system useful in real archival workflows. A Transkribus user can export a document, run it through the engine, and re-import the result without losing any other annotations. This contract is enforced by treating the parser and emitter as inverses: every region attribute, every custom field, every namespace declaration that the parser reads is preserved verbatim on the way out.
+
+\section{Column-Detection Strategies}
+\label{sec:impl-strategies}
+
+The engine supports four interchangeable strategies, selected by string argument to \texttt{sort\_lines\_by\_column}. The default is \texttt{histogram}; the others are available for documents the default mis-handles. The rationale for offering four rather than one was set out in Section~\ref{sec:design-strategies}; this section describes how each is implemented.
+
+\subsection{Histogram-Based Gap Analysis}
+\label{sec:impl-histogram}
+
+The histogram strategy (\texttt{geometry.py:49}, \texttt{detect\_splits\_histogram}) builds a pixel-coverage profile from the narrow (column-bound) lines and detects zero-coverage runs as column gaps. It runs entirely in coordinate space; no scan image is required, which makes it the only strategy that can run on JSON-only or XML-only datasets.
+
+The implementation has three calibrated thresholds: the \texttt{gap\_count\_threshold} (set to 10\% of the maximum coverage, treating low-coverage runs as effective gaps); the \texttt{min\_gap\_width} (set to the larger of 10 pixels or 1\% of page width, to ignore intra-word whitespace); and the \texttt{edge\_margin} (5\% of content width, to ignore splits in the page margins). Detected splits are then merged with \texttt{merge\_nearby\_splits} so that two splits closer than 15\% of page width collapse into one. The thresholds were tuned on a small held-out subset of the test corpus and held constant for the evaluation in Chapter~\ref{chap:evaluation}.
+
+\subsection{Centre-X Gap Detection}
+\label{sec:impl-centerx}
+
+The centre-X strategy (\texttt{geometry.py:95}, \texttt{detect\_splits\_center\_x}) sorts line centres by $x$-coordinate and looks for gaps larger than $\max(100, 0.05 \times \mathrm{page\_width})$ pixels. It is the simplest of the four and is retained as a regression baseline: any improvement in the histogram or projection strategies must be demonstrable against it.
+
+To prevent a single straddling line from being misinterpreted as a column gap, the strategy filters out splits whose ``straddle zone'' (a 10\%-of-page-width band centred on the split) contains more than 25\% of all narrow lines. This filter rejects spurious splits in documents where many lines coincidentally share a left edge.
+
+\subsection{Pixel Projection Profile}
+\label{sec:impl-projection}
+
+The projection strategy (\texttt{column\_strategies.py:41}, \texttt{detect\_splits\_projection}) operates on the source scan image rather than on coordinate data. It binarises the image at threshold 200 (\texttt{1 = ink, 0 = paper}), dilates horizontally with a $1\times5$ kernel to bridge intra-word whitespace, sums vertically to obtain a coverage profile, and reports zero-coverage runs of at least \texttt{min\_gap\_px = 15} pixels as column gaps.
+
+This is the only strategy that can detect column structure in regions where HTR has missed lines entirely. On a degraded scan where the recogniser produced no text in the bottom third of column~B, the histogram strategy sees no lines to cluster and would happily merge column~A and column~C into a single wide column; the projection strategy still sees the white gap between the original columns and reports it correctly. The cost is a hard dependency on \texttt{scipy} for the binary dilation, and a requirement that the source scan be available --- both of which prevent it from being the default.
+
+The dilation approach follows Barman et al.\ \cite{barman2021historical} \S3.1: short bursts of whitespace that genuinely belong to intra-line gaps are bridged before the gap detector runs, and only the genuinely page-spanning white channels survive.
+
+\subsection{Pairwise Overlap-Ratio Sort}
+\label{sec:impl-overlap}
+
+The overlap-ratio strategy (\texttt{column\_strategies.py:88}, \texttt{overlap\_ratio\_sort}) replaces the split-point + bucket pipeline entirely with a pairwise comparator-based sort. For any two lines $a$ and $b$, it computes the horizontal overlap ratio:
+
+\[
+\rho(a, b) = \frac{\max(0,\ \min(x_a + w_a,\ x_b + w_b) - \max(x_a, x_b))}{\min(w_a, w_b)}
+\]
+
+If $\rho > 0.10$ the two lines are treated as co-column and ordered by $y$; otherwise they are different columns and ordered by $x$. The comparator is wrapped through \texttt{functools.cmp\_to\_key} and passed directly to Python's built-in \texttt{sorted}.
+
+Column labels are then assigned post-hoc by clustering line centres against the histogram splits, rather than by incrementally walking the sorted sequence. The empirical reason: pairwise incrementing cascades on short lines, producing one column per line in pathological cases. Re-using the histogram clustering gives a stable assignment without giving up the overlap comparator's ability to handle inset captions and partial marginalia.
+
+\section{Evaluation Metrics}
+\label{sec:impl-metrics}
+
+The metrics module is small but central: it defines the numbers reported in Chapter~\ref{chap:evaluation}. All three metrics are implemented from first principles in \texttt{src/metrics.py}.
+
+\subsection{Average Relative Distance}
+\label{sec:impl-ard}
+
+\texttt{reading\_order\_ard} (\texttt{metrics.py:4}) implements the metric of Wang et al.\ \cite{wang2021layoutreader}. For each element at position $k$ in the ground-truth sequence, it adds $|k - \mathrm{predicted\_position}|$ to a running total; elements missing from the prediction are penalised by the full page length $n$:
+
+\begin{lstlisting}[caption={The full ARD implementation.}]
+def reading_order_ard(ground_truth, predicted):
+    n = len(ground_truth)
+    if n == 0:
+        return 0.0
+    pred_index = {e: i for i, e in enumerate(predicted)}
+    total = sum(
+        abs(k - pred_index[eid]) if eid in pred_index else n
+        for k, eid in enumerate(ground_truth)
+    )
+    return total / n
+\end{lstlisting}
+
+The metric is bounded below by 0 (perfect order) and grows linearly in the magnitude of mis-orderings. A naive left-to-right top-to-bottom heuristic scores roughly 8.46 on the ReadingBank benchmark \cite{wang2021layoutreader}; the geometric engine is calibrated against an internal target of $<4.0$.
+
+\subsection{Character and Word Error Rate}
+\label{sec:impl-cer-wer}
+
+\texttt{cer} and \texttt{wer} (\texttt{metrics.py:28} and \texttt{metrics.py:40}) are standard Levenshtein-based error rates implemented on top of \texttt{editdistance}. Both return a value in $[0.0, 1.0]$, normalised by reference length. The companion functions \texttt{batch\_cer} and \texttt{batch\_wer} average across multiple samples. These metrics serve as a sanity check that the round-trip through PAGE XML preserves transcribed content exactly; they are not the headline numbers because the engine does not modify text.
+
+\section{Batch Processing}
+\label{sec:impl-batch}
+
+\texttt{batch\_processor.py} is a non-interactive CLI wrapper around the layout engine. It walks a directory tree, finds every \texttt{.xml} and \texttt{.json} transcription, locates the matching source image where possible, runs the full \texttt{load\_transcription} $\rightarrow$ \texttt{sort\_lines\_by\_column} $\rightarrow$ \texttt{draw\_layout} pipeline, and writes the reconstructed image plus reordered plain text to a mirrored output directory. This is the tool used to generate the corpus-wide evaluation runs reported in Chapter~\ref{chap:evaluation}.
+
+The output directory structure mirrors the input but inserts \texttt{images/} and \texttt{text/} subdirectories at the appropriate level, so that a nested dataset such as \texttt{two-column/print/DGZ\_1800\_7045/} produces two parallel output trees rather than collisions in a flat output folder.
+
+\section{The seanc-has Desktop Application}
+\label{sec:impl-seanc-has}
+
+\textit{seanc-has} is the interactive face of the system: a cross-platform desktop application that surfaces the layout engine's output to a historian and lets them inspect, correct, and export the result. The application runs as a single process composed of a Python host (\texttt{app.py}) and an HTML/JavaScript frontend (\texttt{frontend/seanc-has.html}) bridged through PyWebView's \texttt{js\_api} mechanism.
+
+The choice of PyWebView over an Electron-style runtime was deliberate: PyWebView ships an entire end-user application in a handful of megabytes (compared to over 100~MB for an Electron bundle), uses the host OS's native WebView so the application looks like a native application on macOS and Windows, and --- crucially --- keeps the layout-engine Python code in-process. There is no IPC overhead and no second language to maintain.
+
+\subsection{The PyWebView Host}
+\label{sec:impl-pywebview-host}
+
+\texttt{app.py} creates a single \texttt{webview.create\_window} pointing at the bundled HTML file, exposes an \texttt{Api} class as the \texttt{js\_api}, and registers two window event handlers: \texttt{on\_closing} and \texttt{on\_closed}. The \texttt{Api} class exposes the functions JavaScript can call back into Python:
+
+\begin{itemize}
+    \item \texttt{analyze(xml\_text, num\_cols, strategy, img\_b64)} --- the primary bridge. JS passes raw PAGE XML and (optionally) a base64-encoded scan; Python returns a JSON-serialisable layout result.
+    \item \texttt{save\_xml(abs\_path, content)} --- write edited XML back to its original on-disk path.
+    \item \texttt{save\_png\_data(png\_b64, filename)} --- save a canvas-rendered annotation overlay via a native file dialog.
+    \item \texttt{open\_dialog(mode, accept)} --- present a native folder- or file-picker.
+    \item \texttt{set\_dirty(dirty)} --- propagate the JS-side unsaved-edits flag into Python so the closing dialog can be skipped when there is nothing to save.
+    \item \texttt{force\_close()} --- terminate the application cleanly.
+    \item \texttt{get\_strategies()} --- enumerate the strategies registered in \texttt{column\_strategies.STRATEGIES}.
+\end{itemize}
+
+PyInstaller packaging is supported via the standard frozen-binary detection idiom at the top of the file: when \texttt{sys.frozen} is set, paths are resolved relative to \texttt{sys.\_MEIPASS} instead of \texttt{\_\_file\_\_}. This single check is enough to make the same source file run both from \texttt{python app.py} during development and from a packaged \texttt{.app} bundle in distribution.
+
+\subsection{Frontend Architecture}
+\label{sec:impl-frontend}
+
+The frontend is a single HTML file containing the entire UI, styled with embedded CSS and driven by embedded JavaScript. The decision to ship a single file rather than a webpack bundle was driven by two constraints: the application must work offline, and the standalone-HTML book export (Section~\ref{sec:impl-export}) must produce a self-contained file that runs in any browser. Both are simplified when the frontend has no external dependencies beyond a Google Fonts CSS link.
+
+The UI is organised into two top-level phases controlled by \texttt{display} toggling: an \emph{upload phase} (\texttt{\#upload-phase}) and a \emph{viewer phase} (\texttt{\#viewer-phase}). Inside the viewer phase, a mode state machine (\texttt{setMode}) selects between four views: \emph{gallery}, \emph{side-by-side}, \emph{overlay edit}, and \emph{table}. Mode transitions hide and show the appropriate panels and update header controls.
+
+\subsection{The Gallery and Folder Navigation}
+\label{sec:impl-gallery}
+
+The gallery view is the application's home screen after content has been loaded. When multiple folders have been uploaded it renders folder cards; clicking a folder card drills in to the per-page gallery for that folder. A ``$\leftarrow$ Back to folders'' button on the upload screen lets the user return to the gallery when at least one folder has already been loaded, addressing the navigation gap identified in the supervisor meeting (see Section~\ref{sec:design-ux}).
+
+Folder grouping is derived from the upload context: files uploaded together with a folder picker share a \texttt{group} attribute; single-file uploads have no group and appear as standalone cards at the folder root. This grouping is purely in-memory --- the application has no database --- but is preserved across the upload$\rightarrow$gallery$\rightarrow$viewer$\rightarrow$gallery loop so that a historian can work through a folder, return to the gallery, and pick up the next document without re-uploading.
+
+\subsection{Side-by-Side Viewer}
+\label{sec:impl-viewer}
+
+The side-by-side view (the default editing mode) renders the scan image on the left and the per-line transcription on the right. The right pane has its own two-mode toggle, originally labelled \emph{Lines} and \emph{Text} but renamed during the usability iteration to \emph{Line-by-line} and \emph{Reading view} to reduce ambiguity for non-technical users. The line-by-line mode shows each transcribed line as its own editable row, colour-coded by column and tagged with a status badge (unreviewed / verified / corrected / uncertain). The reading view collapses the column structure into flowing paragraphs grouped by column, suitable for proofreading or copy-paste into external documents.
+
+Hovering a line on the right pane highlights the corresponding region on the scan via a translucent overlay rectangle, anchoring the textual edit to its visual source. This cross-pane highlight is critical for correction work: it is the affordance that turns the application from ``a list of text strings'' into ``an annotation interface''.
+
+\subsection{Overlay Edit Mode}
+\label{sec:impl-overlay}
+
+The overlay mode renders text bounding boxes directly on top of the scan image, with each box editable in place. This mode is for cases where the historian wants to see exactly where on the page their correction will land. Pan-and-zoom controls (mouse wheel, drag-to-pan) make it usable on large scans, and a ``hide/show boxes'' toggle lets the historian remove the overlay temporarily to inspect the underlying scan.
+
+\subsection{Status Tracking and Per-Line Edits}
+\label{sec:impl-status}
+
+Every line carries an editable status (\texttt{unreviewed}, \texttt{verified}, \texttt{corrected}, \texttt{uncertain}). A historian working through a document can click the status badge to cycle to the next state. This per-line state is persisted in the in-memory page object and is round-tripped through PAGE XML export, so that a partly-reviewed document can be re-opened later and the previously-set statuses recovered.
+
+Edits are tracked through a single \texttt{isDirty} flag updated by \texttt{markDirty} on every content or status change and reset by \texttt{resetDirty} after every successful save. The flag is mirrored into Python via \texttt{api.set\_dirty} so that the \texttt{on\_closing} handler in \texttt{app.py} can decide whether to show a save-confirmation dialog or quit immediately.
+
+\subsection{Export and PAGE XML Round-Trip}
+\label{sec:impl-export}
+
+Three export paths are supported:
+
+\begin{enumerate}
+    \item \textbf{PAGE XML} --- the primary archival output. Edits are written back into the original on-disk XML when an absolute path is known (the native-dialog upload path); a browser-style download is offered as a fallback.
+    \item \textbf{PNG} --- a flat image of the scan plus overlay, suitable for inclusion in reports. Rendered through an HTML \texttt{<canvas>} element and saved through the \texttt{save\_png\_data} Python API.
+    \item \textbf{Standalone HTML book} --- the entire application bundled with the current dataset embedded as preloaded data, producing a single shareable file that runs in any browser without requiring Python.
+\end{enumerate}
+
+The standalone HTML export is implemented by cloning the current DOM, stripping live dynamic content, embedding the page data as a JavaScript constant, and re-emitting the full stylesheet and script inline. The result is a single self-contained file --- it is, in effect, the application running as a static asset --- and is the format used for sharing review results with collaborators who do not have the application installed.
+
+\subsection{Quit and Unsaved-Changes Handling}
+\label{sec:impl-quit}
+
+Reliable termination is a non-trivial requirement on macOS: the standard \texttt{Cmd+Q}, the app-menu \emph{Quit}, and the window close button can each enter the application through different Cocoa code paths, and PyWebView does not surface all of them through a single event. The application addresses this by registering two complementary event handlers (\texttt{on\_closing} and \texttt{on\_closed}), wrapping any UI dialog in a try/except so that a dialog failure cannot strand the process, calling \texttt{os.\_exit(0)} as a last-resort hard exit, and adding a JavaScript \texttt{Cmd+Q} shortcut that explicitly invokes \texttt{api.force\_close()} in case the OS-level shortcut is intercepted before PyWebView sees it. Together these guarantee that every standard quit path terminates the Python process cleanly.
+
+When unsaved edits are present, the closing handler shows a native confirmation dialog (\textit{``You have unsaved edits. Close without saving?''}). A confirmation calls \texttt{os.\_exit(0)} immediately; a cancellation returns \texttt{False} from the handler, which PyWebView interprets as a request to keep the window open.
+
+\section{Logging, Bug Tracking, and Defensive Programming}
+\label{sec:impl-defensive}
+
+Two defensive patterns are used consistently throughout the codebase. First, every parser path that consumes external input (PAGE XML, JSON, scan images) is wrapped in tolerant exception handling that logs the offending input and continues, rather than failing the whole batch. The \texttt{batch\_processor} run completes even when individual documents are malformed; the missing outputs are reported in the final summary. Second, every API method exposed to JavaScript returns a dictionary with an explicit \texttt{error} or \texttt{success} key rather than raising into the bridge, so that the frontend can render a useful message regardless of what failed in Python.
+
+These patterns were adopted iteratively in response to bugs found during the bug-fixing pass tracked in the project's Notion checklist. Three bug fixes are worth noting because they each surfaced a class of defect rather than a single failure: \texttt{image\_to\_base64} originally raised a bare \texttt{FileNotFoundError} with no path, making mis-located scans hard to diagnose; \texttt{get\_bounding\_box} raised an opaque \texttt{ValueError} on empty polygon data; and Quit on macOS could leave the Python process running if the closing event handler was bypassed. All three were fixed by tightening the corresponding boundary (clear error message, explicit guard, multiple termination paths), and the fixes are themselves part of the system being evaluated.

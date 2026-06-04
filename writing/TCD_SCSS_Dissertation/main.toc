@@ -1,0 +1,83 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Overview}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Motivation}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Research Objectives}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Existing Research}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Thesis Structure}{4}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Background and Literature Review}{5}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Handwritten Text Recognition Systems}{5}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Document Layout Analysis}{7}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Reading Order Detection}{8}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Irish Manuscripts and Comparable Datasets}{9}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Interchange Formats: PAGE XML}{9}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Human-in-the-Loop Tools in Digital Humanities}{10}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Usability Assessment Instruments}{11}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Commercial State of the Art}{12}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Positioning of This Work}{12}{section.2.9}%
+\contentsline {chapter}{\numberline {3}Relevant Concepts}{13}{chapter.3}%
+\contentsline {section}{\numberline {3.1}The PAGE XML Format}{13}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Coordinate Spaces in Document Images}{14}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Projection Profiles}{14}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Histogram-Based Column Detection}{15}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Reading Order as a Sortable Problem}{16}{section.3.5}%
+\contentsline {section}{\numberline {3.6}The Average Relative Distance Metric}{16}{section.3.6}%
+\contentsline {section}{\numberline {3.7}The PyWebView Desktop Runtime}{17}{section.3.7}%
+\contentsline {chapter}{\numberline {4}Design}{19}{chapter.4}%
+\contentsline {section}{\numberline {4.1}System Overview}{19}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Rationale for Four Detection Strategies}{20}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Designing the seanc-has Interface}{21}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Self-Explanatory Labels}{22}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Folder View as Home}{22}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Honest Affordances}{22}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Side-by-Side as the Default View}{23}{subsection.4.3.4}%
+\contentsline {section}{\numberline {4.4}Data Flow and Persistence}{23}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Evaluation Design}{24}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Quantitative Layout Evaluation}{24}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Qualitative Usability Evaluation}{25}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Ethical Considerations}{26}{subsection.4.5.3}%
+\contentsline {chapter}{\numberline {5}Implementation}{27}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Repository Layout}{27}{section.5.1}%
+\contentsline {section}{\numberline {5.2}The Layout Engine}{28}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Parsing PAGE XML}{28}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Reading-Order Reconstruction}{29}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Output and Re-Emission}{29}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Column-Detection Strategies}{30}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Histogram-Based Gap Analysis}{30}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Centre-X Gap Detection}{30}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Pixel Projection Profile}{31}{subsection.5.3.3}%
+\contentsline {subsection}{\numberline {5.3.4}Pairwise Overlap-Ratio Sort}{31}{subsection.5.3.4}%
+\contentsline {section}{\numberline {5.4}Evaluation Metrics}{32}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Average Relative Distance}{32}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Character and Word Error Rate}{32}{subsection.5.4.2}%
+\contentsline {section}{\numberline {5.5}Batch Processing}{33}{section.5.5}%
+\contentsline {section}{\numberline {5.6}The seanc-has Desktop Application}{33}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}The PyWebView Host}{33}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Frontend Architecture}{34}{subsection.5.6.2}%
+\contentsline {subsection}{\numberline {5.6.3}The Gallery and Folder Navigation}{34}{subsection.5.6.3}%
+\contentsline {subsection}{\numberline {5.6.4}Side-by-Side Viewer}{35}{subsection.5.6.4}%
+\contentsline {subsection}{\numberline {5.6.5}Overlay Edit Mode}{35}{subsection.5.6.5}%
+\contentsline {subsection}{\numberline {5.6.6}Status Tracking and Per-Line Edits}{35}{subsection.5.6.6}%
+\contentsline {subsection}{\numberline {5.6.7}Export and PAGE XML Round-Trip}{35}{subsection.5.6.7}%
+\contentsline {subsection}{\numberline {5.6.8}Quit and Unsaved-Changes Handling}{36}{subsection.5.6.8}%
+\contentsline {section}{\numberline {5.7}Logging, Bug Tracking, and Defensive Programming}{36}{section.5.7}%
+\contentsline {chapter}{\numberline {6}Evaluation}{38}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Test Corpus}{38}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Quantitative Layout-Recovery Results}{38}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Strategy Ablation}{38}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Transcription Quality}{38}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Historian Usability Study}{39}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Participants and Procedure}{39}{subsection.6.5.1}%
+\contentsline {subsection}{\numberline {6.5.2}SUS Results}{39}{subsection.6.5.2}%
+\contentsline {subsection}{\numberline {6.5.3}PSSUQ Results}{39}{subsection.6.5.3}%
+\contentsline {subsection}{\numberline {6.5.4}Qualitative Themes}{39}{subsection.6.5.4}%
+\contentsline {section}{\numberline {6.6}Limitations}{39}{section.6.6}%
+\contentsline {chapter}{\numberline {7}Conclusion}{40}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Contribution}{40}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Future Work}{40}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Conclusion}{40}{section.7.3}%
+\contentsline {chapter}{\numberline {A1}PAGE XML Example}{44}{appendix.A}%
+\contentsline {chapter}{\numberline {A2}Evaluation Task List}{45}{appendix.B}%
+\contentsline {chapter}{\numberline {A3}Usability Questionnaires}{46}{appendix.C}%
+\contentsline {chapter}{\numberline {A4}Detailed User-Study Results}{47}{appendix.D}%
+\contentsline {chapter}{\numberline {A5}Source Code}{48}{appendix.E}%

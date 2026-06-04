@@ -1,0 +1,44 @@
+\chapter{Evaluation}
+\label{chap:evaluation}
+
+\todo[inline]{The biggest chapter after Implementation. Pulls together quantitative layout results and the historian usability study.}
+
+\section{Test Corpus}
+\label{sec:eval-corpus}
+
+\todo[inline]{Describe the dataset folders used: One-Column-Handwritten, One-Column-Print, Two-Column-Print\_new, Three-Column-Print. Counts per category. Provenance (Virtual Treasury sample, Transkribus exports). Ground-truth annotation method.}
+
+\section{Quantitative Layout-Recovery Results}
+\label{sec:eval-layout}
+
+\todo[inline]{Run the four strategies across the test corpus, report ARD per strategy per column count. Table with ARD mean and SD. Comment on which strategy wins where.}
+
+\section{Strategy Ablation}
+\label{sec:eval-ablation}
+
+\todo[inline]{Dig into the failure cases for each strategy. Marginalia, spanning headers, scan rotation, irregular line spacing. Figures of misordered output side-by-side with corrected output.}
+
+\section{Transcription Quality}
+\label{sec:eval-cer-wer}
+
+\todo[inline]{CER and WER against ground truth. Note that the engine does not modify text content; this section is mainly a sanity check that the round-trip through PAGE XML preserves content.}
+
+\section{Historian Usability Study}
+\label{sec:eval-user-study}
+
+\subsection{Participants and Procedure}
+\todo[inline]{Number of participants, recruitment context, session format (in-person / moderated remote / independent --- to be confirmed with Eamonn). Briefing protocol, free-exploration phase, structured task list, post-task questionnaires.}
+
+\subsection{SUS Results}
+\todo[inline]{Per-participant SUS scores. Mean, SD, comparison against the published SUS benchmark.}
+
+\subsection{PSSUQ Results}
+\todo[inline]{PSSUQ subscale scores: System Usefulness, Information Quality, Interface Quality, Overall. Note divergences from SUS where they occur.}
+
+\subsection{Qualitative Themes}
+\todo[inline]{Group recurring observations from the debrief. What surprised participants, what they wanted, what they ignored. Anchor to the lazy-user design rule and report whether the interface lived up to it.}
+
+\section{Limitations}
+\label{sec:eval-limitations}
+
+\todo[inline]{Be honest. Small participant pool, no longitudinal study, no comparison against a control tool. Document types limited to the dataset folders. The four strategies are not exhaustive (graph-based reading-order models are out of scope). Geometric heuristics break on highly irregular handwritten documents.}
