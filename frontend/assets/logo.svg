@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="seanc-has logo">
+  <!-- Manuscript leaf: drop-cap S (seanchas) + text lines breaking into two columns (column detection) -->
+  <rect x="4.5" y="4.5" width="55" height="55" rx="12" fill="#fcf9f1" stroke="#211d16" stroke-width="2.4"/>
+  <text x="12" y="33" font-family="Iowan Old Style,Palatino,Baskerville,Georgia,serif" font-size="27" font-weight="700" fill="#8c2f1b">S</text>
+  <g stroke="#211d16" stroke-width="2.6" stroke-linecap="round" opacity=".82">
+    <line x1="33" y1="17.5" x2="50" y2="17.5"/>
+    <line x1="33" y1="24.5" x2="50" y2="24.5"/>
+    <line x1="33" y1="31.5" x2="45" y2="31.5"/>
+    <line x1="14" y1="40" x2="28.5" y2="40"/><line x1="35.5" y1="40" x2="50" y2="40"/>
+    <line x1="14" y1="47" x2="28.5" y2="47"/><line x1="35.5" y1="47" x2="50" y2="47"/>
+  </g>
+</svg>

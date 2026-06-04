@@ -32,6 +32,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=['frontend/assets/seanc-has.icns'],
 )
 coll = COLLECT(
     exe,
@@ -45,6 +46,6 @@ coll = COLLECT(
 app = BUNDLE(
     coll,
     name='seanc-has.app',
-    icon=None,
+    icon='frontend/assets/seanc-has.icns',
     bundle_identifier=None,
 )

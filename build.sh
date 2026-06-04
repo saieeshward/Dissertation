@@ -7,6 +7,7 @@ python3 -m PyInstaller \
   --name "seanc-has" \
   --windowed \
   --onedir \
+  --icon "frontend/assets/seanc-has.icns" \
   --add-data "frontend/seanc-has.html:frontend" \
   --add-data "src:src" \
   --hidden-import "webview" \
