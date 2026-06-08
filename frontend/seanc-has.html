@@ -163,8 +163,8 @@ h1{font-family:var(--font-display);font-size:1rem;font-weight:600;white-space:no
 .rp-hint{font-size:.72rem;color:var(--muted);}
 #text-list{padding:8px 16px 16px;}
 #text-view{display:none;padding:16px;}
-#text-view ::selection{background:#ecd9a4;color:#211d16;}
-#text-view ::-moz-selection{background:#ecd9a4;color:#211d16;}
+::selection{background:#e3b94f;color:#211d16;}
+::-moz-selection{background:#e3b94f;color:#211d16;}
 .tv-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
 .tv-label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
 .tv-copy-btn{font-size:.8rem;font-weight:600;padding:5px 14px;background:var(--primary);color:#fdf8ef;border:none;border-radius:5px;cursor:pointer;transition:background .2s;}
@@ -201,6 +201,9 @@ h1{font-family:var(--font-display);font-size:1rem;font-weight:600;white-space:no
 .overlay-box:hover{background:rgba(252,249,241,.2);z-index:50;overflow:visible;}
 .overlay-box:focus-within{background:var(--surface);z-index:51;box-shadow:0 10px 15px rgba(70,50,25,.2);overflow:visible;white-space:normal;}
 #overlay-boxes.boxes-hidden .overlay-box{visibility:hidden;pointer-events:none;}
+/* Boxes are injected at raw XML coords and only valid after scaleOverlayBoxes —
+   keep them invisible until then so the unscaled state never flashes. */
+#overlay-boxes.unscaled .overlay-box{visibility:hidden;pointer-events:none;}
 .overlay-text{outline:none;width:100%;}
 .overlay-order{position:absolute;top:-10px;left:-10px;width:22px;height:22px;border-radius:50%;font-size:.75rem;font-weight:600;color:#fdf8ef;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 1px 2px rgba(40,28,12,.3);}
 .overlay-status{position:absolute;top:-8px;right:-8px;width:16px;height:16px;border-radius:50%;border:2px solid var(--surface);cursor:pointer;z-index:3;box-shadow:0 1px 2px rgba(40,28,12,.3);transition:transform .2s;}
@@ -267,7 +270,7 @@ h1{font-family:var(--font-display);font-size:1rem;font-weight:600;white-space:no
 .existing-banner.visible{display:block;}
 
 /* Gallery header */
-.gallery-header{display:flex;justify-content:space-between;align-items:center;padding:0 0 16px;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--border);margin-bottom:18px;}
+.gallery-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:sticky;top:-24px;z-index:20;margin:-24px -24px 18px;padding:18px 24px 14px;background:var(--bg) var(--grain);border-bottom:1px solid var(--border-strong);box-shadow:0 2px 6px rgba(70,50,25,.07);}
 .gallery-header-left{display:flex;gap:8px;align-items:center;}
 .gallery-sel-count{font-size:.78rem;color:var(--muted);min-width:72px;}
 #gallery-folder-label{font-family:var(--font-display);}
@@ -281,6 +284,11 @@ h1{font-family:var(--font-display);font-size:1rem;font-weight:600;white-space:no
 .gallery-card:hover .gc-check{border-color:var(--primary);}
 .gc-check.checked{background:var(--primary);border-color:var(--primary);color:#fdf8ef;}
 .gallery-card{position:relative;}
+/* Skip render/decode of off-screen cards — keeps large galleries (1000s of
+   pages) responsive. contain-intrinsic-size reserves space so the scrollbar
+   stays accurate before a card is first painted. */
+.gallery-card,.folder-card{content-visibility:auto;contain-intrinsic-size:auto 250px;}
+.thumb-item{content-visibility:auto;contain-intrinsic-size:auto 150px;}
 
 /* Folder cards */
 .folder-card{background:var(--surface);border:1px solid var(--border-strong);border-radius:5px;overflow:hidden;cursor:pointer;transition:.2s;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(70,50,25,.1);}
@@ -1107,7 +1115,20 @@ function makePlaceholderSVG(stem, w=840, h=1180) {
 }
 function makeThumbSVG(stem) {
   const [w,h]=[180,260];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#ddd3bd" rx="4"/><text x="${w/2}" y="${h/2}" text-anchor="middle" font-family="system-ui" font-size="10" fill="#7a6f5b">${escH(stem.slice(-22))}</text></svg>`;
+  // Show the full stem, wrapped onto two lines (split at the separator nearest the middle)
+  let l1 = stem, l2 = '';
+  if (stem.length > 20) {
+    const mid = Math.ceil(stem.length / 2);
+    let best = -1;
+    for (let i = 0; i < stem.length - 1; i++) {
+      if (stem[i] === '_' || stem[i] === '-') {
+        if (best === -1 || Math.abs(i - mid) < Math.abs(best - mid)) best = i;
+      }
+    }
+    const cut = best !== -1 ? best + 1 : mid;
+    l1 = stem.slice(0, cut); l2 = stem.slice(cut);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#ddd3bd" rx="4"/><text x="${w/2}" y="${h/2-7}" text-anchor="middle" font-family="system-ui" font-size="10" fill="#7a6f5b">${escH(l1)}</text><text x="${w/2}" y="${h/2+9}" text-anchor="middle" font-family="system-ui" font-size="10" fill="#7a6f5b">${escH(l2)}</text></svg>`;
   return 'data:image/svg+xml;base64,' + b64enc(svg);
 }
 function b64enc(str) { return btoa(unescape(encodeURIComponent(str))); }
@@ -1667,7 +1688,9 @@ async function loadPage(idx) {
   requestAnimationFrame(() => { mainImg.src = p.imgSrc; overlayImg.src = p.imgSrc; });
 
   document.getElementById('text-list').innerHTML    = p.linesHtml;
-  document.getElementById('overlay-boxes').innerHTML = p.overlayHtml;
+  const obEl = document.getElementById('overlay-boxes');
+  obEl.classList.add('unscaled');   // hidden until scaleOverlayBoxes positions them
+  obEl.innerHTML = p.overlayHtml;
   document.getElementById('table-panel').innerHTML   = p.tableHtml || '';
   Object.entries(p.tableEdits || {}).forEach(([id, html]) => {
     const cell = document.querySelector(`#table-panel [data-id="${id}"] .tbl-text`);
@@ -1864,7 +1887,7 @@ function buildPageGallery(entries) {
     ).join('');
     return `<div class="gallery-card${sel?' selected':''}" onclick="toggleSelect(${i})">
       <div class="gc-check${sel?' checked':''}">${sel?'✓':''}</div>
-      <img class="gc-thumb" src="${p.thumbSrc}" alt="${escH(p.title)}">
+      <img class="gc-thumb" src="${p.thumbSrc}" alt="${escH(p.title)}" loading="lazy" decoding="async">
       <div class="gc-body">
         <div class="gc-title">${escH(p.title)}</div>
         <div class="gc-meta">${lineCount} line${lineCount!==1?'s':''}</div>
@@ -2049,11 +2072,22 @@ function scaleOverlayBoxes() {
     box.style.lineHeight=sH+'px';
     const t=box.querySelector('.overlay-text'); if (t) t.style.lineHeight=sH+'px';
   });
+  boxes.classList.remove('unscaled');  // positions are now valid — reveal
 }
 
 window.addEventListener('resize',()=>{ if(document.getElementById('viewer-phase').className==='edit-mode') applyZoom(); });
 
 // ── Pan/zoom events ───────────────────────────────────────
+// Re-fit once the scan finishes decoding — applyZoom bails on naturalWidth=0,
+// so without this, boxes injected at raw XML coords are never rescaled when
+// edit mode is entered before a large image has loaded.
+document.getElementById('overlay-image').addEventListener('load', () => {
+  if (document.getElementById('viewer-phase').className === 'edit-mode') {
+    // rAF lets the freshly-decoded image participate in layout before fit-zoom
+    // measures the container — measuring immediately can capture a stale width.
+    requestAnimationFrame(() => { zoomLevel = null; applyZoom(); });
+  }
+});
 const oc = document.getElementById('overlay-container');
 oc.addEventListener('wheel',e=>{
   if(document.getElementById('viewer-phase').className!=='edit-mode') return;
@@ -2217,7 +2251,10 @@ function generateXMLString() {
     }
     regionsXml += `</TextRegion>\n`;
   }
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\n<Page imageFilename="${escapeXml(p.title)}" imageWidth="${mi.naturalWidth||origWidth}" imageHeight="${mi.naturalHeight||origHeight}">\n${regionsXml}</Page>\n</PcGts>`;
+  // Coords are in the original XML coordinate space, so the declared page size
+  // must be origWidth/origHeight — NOT the displayed image's natural size, which
+  // can differ when transcription was done on a downscaled copy (e.g. NLI sets).
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<PcGts><Metadata><Creator>seanc-has</Creator></Metadata>\n<Page imageFilename="${escapeXml(p.title)}" imageWidth="${origWidth||mi.naturalWidth}" imageHeight="${origHeight||mi.naturalHeight}">\n${regionsXml}</Page>\n</PcGts>`;
 }
 
 function exportXML() {

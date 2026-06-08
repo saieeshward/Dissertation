@@ -80,6 +80,12 @@ def detect_splits_projection(image_path: str | Path, page_width: float,
                 splits.append((gap_start + x) / 2)
             in_gap = False
 
+    # Splits are in image-pixel x; rescale into document coordinate space, which
+    # can be smaller than the scan when transcription used a downscaled copy.
+    img_width = img.shape[1]
+    if img_width and abs(img_width - page_width) > 1:
+        splits = [s * page_width / img_width for s in splits]
+
     return _merge_nearby_splits(splits, page_width, threshold_ratio=0.10)
 
 

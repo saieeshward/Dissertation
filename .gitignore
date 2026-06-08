@@ -10,6 +10,18 @@ data/
 output/
 Sai-Eeshwar-Divaakar-Masters-Project/
 
+# dataset samples (not for publication)
+NLI_Keane_A_1_vtls000929078/
+test-samples/
+
+# images & xml (dataset/source artefacts)
+*.png
+*.jpg
+*.jpeg
+*.tif
+*.tiff
+*.xml
+
 # environment
 .env
 VRTI/

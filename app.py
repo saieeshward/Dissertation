@@ -265,6 +265,7 @@ if __name__ == '__main__':
         width=1400,
         height=900,
         min_size=(900, 600),
+        text_select=True,  # pywebview suppresses text selection by default
     )
 
     def on_closing():

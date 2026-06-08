@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>seanc-has — System Architecture</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f1117; color: #e2e8f0; max-width: 1300px; margin: 0 auto; padding: 24px; }
+
+    h1 { background: linear-gradient(135deg, #1a1f35 0%, #2d1b69 50%, #1a1f35 100%);
+         border: 1px solid #4a3f8a; border-radius: 12px; padding: 32px 40px; margin-bottom: 32px; }
+    h1 .title { font-size: 2rem; font-weight: 700; color: #c4b5fd; letter-spacing: -0.5px; }
+    h1 .sub   { font-size: 1rem; color: #94a3b8; margin-top: 8px; }
+    h1 .badges { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .badge { font-size: 0.72rem; padding: 4px 10px; border-radius: 20px; font-weight: 600; letter-spacing: 0.3px; }
+    .badge-py   { background: #1e3a5f; color: #60a5fa; border: 1px solid #2563eb44; }
+    .badge-js   { background: #3d2e00; color: #fbbf24; border: 1px solid #d97706aa; }
+    .badge-xml  { background: #1a3320; color: #4ade80; border: 1px solid #16a34a44; }
+    .badge-desk { background: #2d1b40; color: #c084fc; border: 1px solid #9333ea44; }
+
+    h2 { font-size: 1.1rem; font-weight: 700; color: #c4b5fd; text-transform: uppercase;
+         letter-spacing: 1px; margin-bottom: 16px; padding-bottom: 8px;
+         border-bottom: 1px solid #2d2f45; }
+    .section { margin-bottom: 36px; }
+
+    .svg-wrap { background: #151822; border: 1px solid #2d2f45; border-radius: 10px;
+                padding: 24px; overflow-x: auto; }
+    svg text { font-family: system-ui, sans-serif; }
+
+    .pipeline { display: flex; align-items: stretch; gap: 0; }
+    .pipe-stage { flex: 1; background: #151822; border: 1px solid #2d2f45;
+                  border-radius: 0; padding: 18px 14px; position: relative; }
+    .pipe-stage:first-child { border-radius: 10px 0 0 10px; }
+    .pipe-stage:last-child  { border-radius: 0 10px 10px 0; }
+    .pipe-stage + .pipe-stage::before {
+      content: '→'; position: absolute; left: -14px; top: 50%;
+      transform: translateY(-50%); color: #64748b; font-size: 1.2rem; z-index:1;
+    }
+    .pipe-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+                  letter-spacing: 1px; margin-bottom: 10px; }
+    .pipe-items { list-style: none; }
+    .pipe-items li { font-size: 0.78rem; color: #94a3b8; padding: 3px 0;
+                     padding-left: 12px; position: relative; }
+    .pipe-items li::before { content: '·'; position: absolute; left: 0; color: #4b5563; }
+    .c-blue   { color: #60a5fa !important; }
+    .c-orange { color: #fbbf24 !important; }
+    .c-purple { color: #c084fc !important; }
+    .c-green  { color: #4ade80 !important; }
+
+    .layers { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .layer { border-radius: 10px; padding: 20px 24px; }
+    .layer-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+                   letter-spacing: 1.5px; margin-bottom: 12px; }
+    .layer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .module { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 12px 14px; }
+    .module-name { font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .module-desc { font-size: 0.73rem; color: #94a3b8; line-height: 1.5; }
+
+    .layer-input  { background: #0e1e30; border: 1px solid #1e3a5f; }
+    .layer-engine { background: #0e1e1a; border: 1px solid #14532d; }
+    .layer-host   { background: #1c1030; border: 1px solid #4c1d95; }
+    .layer-ui     { background: #1c1800; border: 1px solid #78350f; }
+
+    .flow { display: flex; flex-direction: column; }
+    .flow-step { display: flex; gap: 16px; align-items: flex-start; }
+    .flow-line { display: flex; flex-direction: column; align-items: center; }
+    .flow-dot  { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .flow-connector { width: 2px; flex: 1; min-height: 24px; background: #2d2f45; }
+    .flow-body { background: #151822; border: 1px solid #2d2f45; border-radius: 8px;
+                 padding: 14px 18px; margin-bottom: 12px; flex: 1; }
+    .flow-title  { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .flow-detail { font-size: 0.75rem; color: #94a3b8; line-height: 1.6; }
+    .flow-code   { font-family: 'SF Mono','Fira Code',monospace; font-size: 0.72rem;
+                   background: #0d1117; border: 1px solid #2d2f45; border-radius: 4px;
+                   padding: 8px 12px; margin-top: 8px; color: #a5f3fc; line-height: 1.7; white-space: pre; }
+
+    .strategies { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .strategy { background: #151822; border: 1px solid #2d2f45; border-radius: 10px; padding: 16px; }
+    .strat-name { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+    .strat-badge { font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; font-weight: 600;
+                   display: inline-block; margin-bottom: 8px; }
+    .badge-default  { background: #14532d; color: #4ade80; }
+    .badge-baseline { background: #1e3a5f; color: #60a5fa; }
+    .badge-recovery { background: #3d2e00; color: #fbbf24; }
+    .badge-pairwise { background: #2d1b40; color: #c084fc; }
+    .strat-how  { font-size: 0.75rem; color: #94a3b8; margin-bottom: 6px; line-height: 1.5; }
+    .strat-req  { font-size: 0.7rem; margin-top: 8px; padding: 4px 8px; border-radius: 4px;
+                  background: #0d1117; border: 1px solid #2d2f45; color: #94a3b8; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { background: #1e2030; color: #94a3b8; text-transform: uppercase; font-size: 0.68rem;
+         letter-spacing: 0.8px; padding: 10px 14px; text-align: left; border-bottom: 1px solid #2d2f45; }
+    td { padding: 10px 14px; border-bottom: 1px solid #1e2030; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .method { font-family: monospace; color: #a5f3fc; }
+
+    .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .metric { background: #151822; border: 1px solid #2d2f45; border-radius: 8px; padding: 16px; }
+    .metric-name    { font-size: 0.8rem; font-weight: 700; color: #c084fc; margin-bottom: 4px; }
+    .metric-formula { font-family: monospace; font-size: 0.73rem; color: #a5f3fc;
+                      background: #0d1117; padding: 6px 10px; border-radius: 4px; margin: 8px 0; }
+    .metric-desc    { font-size: 0.73rem; color: #94a3b8; line-height: 1.5; }
+
+    .issues { display: grid; gap: 10px; }
+    .issue { display: flex; gap: 12px; align-items: flex-start; background: #151822;
+             border: 1px solid #2d2f45; border-radius: 8px; padding: 14px; }
+    .sev { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 4px;
+           white-space: nowrap; flex-shrink: 0; }
+    .sev-crit { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .sev-high { background: #431407; color: #fdba74; border: 1px solid #7c2d12; }
+    .sev-med  { background: #1c1800; color: #fde68a; border: 1px solid #78350f; }
+    .issue-text { font-size: 0.8rem; color: #cbd5e1; line-height: 1.5; }
+    .issue-text strong { color: #e2e8f0; }
+  </style>
+</head>
+<body>
+
+<h1>
+  <div class="title">seanc-has — System Architecture</div>
+  <div class="sub">Post-processing pipeline for historical multi-column document reading-order recovery &amp; Human-in-the-Loop annotation</div>
+  <div class="badges">
+    <span class="badge badge-py">Python 3 · PyWebView</span>
+    <span class="badge badge-js">HTML/JS · Single-file frontend (2471 lines)</span>
+    <span class="badge badge-xml">PAGE XML · Transkribus pipeline</span>
+    <span class="badge badge-desk">Desktop · macOS / Windows / Linux</span>
+  </div>
+</h1>
+
+
+<!-- ── 1. Data Flow ── -->
+<div class="section">
+  <h2>Data Flow</h2>
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1100 270" xmlns="http://www.w3.org/2000/svg" style="min-width:700px">
+      <defs>
+        <marker id="arr"  markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4b5563"/></marker>
+        <marker id="arrg" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4ade80"/></marker>
+      </defs>
+      <!-- Transkribus -->
+      <rect x="10" y="85" width="130" height="100" rx="8" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="75" y="112" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="700">Transkribus</text>
+      <text x="75" y="128" text-anchor="middle" fill="#94a3b8" font-size="9">HTR platform</text>
+      <text x="75" y="144" text-anchor="middle" fill="#94a3b8" font-size="9">emits PAGE XML</text>
+      <text x="75" y="160" text-anchor="middle" fill="#94a3b8" font-size="9">+ scan images</text>
+      <!-- Arrow 1 -->
+      <line x1="140" y1="135" x2="185" y2="135" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="162" y="127" text-anchor="middle" fill="#64748b" font-size="9">XML + images</text>
+      <!-- Upload -->
+      <rect x="190" y="85" width="140" height="100" rx="8" fill="#1c1800" stroke="#d97706" stroke-width="1.5"/>
+      <text x="260" y="112" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">Upload Phase</text>
+      <text x="260" y="128" text-anchor="middle" fill="#94a3b8" font-size="9">open_dialog() folder picker</text>
+      <text x="260" y="144" text-anchor="middle" fill="#94a3b8" font-size="9">JS reads XML + images</text>
+      <text x="260" y="160" text-anchor="middle" fill="#94a3b8" font-size="9">parseXML() client-side</text>
+      <text x="260" y="174" text-anchor="middle" fill="#64748b" font-size="8">seanc-has.html</text>
+      <!-- Arrow 2 -->
+      <line x1="330" y1="135" x2="375" y2="135" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="352" y="127" text-anchor="middle" fill="#64748b" font-size="9">xml_text</text>
+      <text x="352" y="145" text-anchor="middle" fill="#64748b" font-size="9">+ img_b64</text>
+      <!-- Layout Engine -->
+      <rect x="380" y="65" width="160" height="140" rx="8" fill="#0e1e1a" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="460" y="92" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="700">Layout Engine</text>
+      <text x="460" y="110" text-anchor="middle" fill="#94a3b8" font-size="9">parse_xml_string()</text>
+      <text x="460" y="124" text-anchor="middle" fill="#94a3b8" font-size="9">sort_lines_by_column()</text>
+      <text x="460" y="138" text-anchor="middle" fill="#94a3b8" font-size="9">4 detection strategies</text>
+      <text x="460" y="152" text-anchor="middle" fill="#94a3b8" font-size="9">spanning-line detection</text>
+      <text x="460" y="166" text-anchor="middle" fill="#94a3b8" font-size="9">ARD / CER / WER</text>
+      <text x="460" y="190" text-anchor="middle" fill="#64748b" font-size="8">src/ · Python</text>
+      <!-- Arrow 3 -->
+      <line x1="540" y1="135" x2="585" y2="135" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="562" y="127" text-anchor="middle" fill="#64748b" font-size="9">lines[]</text>
+      <text x="562" y="145" text-anchor="middle" fill="#64748b" font-size="9">+ colInfo</text>
+      <!-- Viewer -->
+      <rect x="590" y="65" width="160" height="140" rx="8" fill="#1c1030" stroke="#9333ea" stroke-width="1.5"/>
+      <text x="670" y="92" text-anchor="middle" fill="#c084fc" font-size="11" font-weight="700">Viewer / Editor</text>
+      <text x="670" y="110" text-anchor="middle" fill="#94a3b8" font-size="9">Side-by-side layout</text>
+      <text x="670" y="124" text-anchor="middle" fill="#94a3b8" font-size="9">Column colour-coding</text>
+      <text x="670" y="138" text-anchor="middle" fill="#94a3b8" font-size="9">Overlay edit mode</text>
+      <text x="670" y="152" text-anchor="middle" fill="#94a3b8" font-size="9">Per-line status badges</text>
+      <text x="670" y="166" text-anchor="middle" fill="#94a3b8" font-size="9">Table view</text>
+      <text x="670" y="190" text-anchor="middle" fill="#64748b" font-size="8">JS · seanc-has.html</text>
+      <!-- Arrow 4 -->
+      <line x1="750" y1="135" x2="795" y2="135" stroke="#4ade80" stroke-width="1.5" marker-end="url(#arrg)"/>
+      <text x="772" y="127" text-anchor="middle" fill="#4ade80" font-size="9">corrected</text>
+      <text x="772" y="145" text-anchor="middle" fill="#4ade80" font-size="9">XML / PNG</text>
+      <!-- Outputs -->
+      <rect x="800" y="55" width="140" height="160" rx="8" fill="#0e1e30" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="870" y="82" text-anchor="middle" fill="#60a5fa" font-size="11" font-weight="700">Outputs</text>
+      <text x="870" y="102" text-anchor="middle" fill="#4ade80" font-size="9">✓  PAGE XML (corrected)</text>
+      <text x="870" y="117" text-anchor="middle" fill="#94a3b8" font-size="9">   → re-import Transkribus</text>
+      <text x="870" y="137" text-anchor="middle" fill="#c084fc" font-size="9">✓  PNG annotation overlay</text>
+      <text x="870" y="152" text-anchor="middle" fill="#94a3b8" font-size="9">   → reports / publication</text>
+      <text x="870" y="172" text-anchor="middle" fill="#fbbf24" font-size="9">✓  Standalone HTML book</text>
+      <text x="870" y="187" text-anchor="middle" fill="#94a3b8" font-size="9">   → share without app</text>
+      <!-- Back arrow -->
+      <path d="M870,215 L870,248 L75,248 L75,187" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrg)"/>
+      <text x="460" y="263" text-anchor="middle" fill="#4ade80" font-size="9">re-import corrected PAGE XML into Transkribus</text>
+      <!-- Bridge label -->
+      <rect x="462" y="22" width="238" height="22" rx="4" fill="#1c1030" stroke="#9333ea33"/>
+      <text x="581" y="37" text-anchor="middle" fill="#c084fc" font-size="9">PyWebView js_api bridge  (app.py ↔ JS)</text>
+    </svg>
+  </div>
+</div>
+
+
+<!-- ── 2. Architecture Layers ── -->
+<div class="section">
+  <h2>Architecture Layers</h2>
+  <div class="layers">
+    <div class="layer layer-input">
+      <div class="layer-label c-blue">Input Layer</div>
+      <div class="layer-grid">
+        <div class="module">
+          <div class="module-name c-blue">PAGE XML</div>
+          <div class="module-desc">Transkribus / Kraken exports. Contains TextRegion, TextLine, Coords, Baseline, ReadingOrder. Namespace-versioned — 3 schemas in the wild; parser autodetects.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-blue">Scan Images</div>
+          <div class="module-desc">JPEG / PNG / TIFF / BMP / WebP. Matched by filename stem to XML. Required for projection strategy; optional for histogram, center_x, overlap_ratio.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-blue">Transkribus JSON</div>
+          <div class="module-desc">Legacy alternative input. Parsed by layout_engine.py as fallback when no XML root element is detected.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer layer-engine">
+      <div class="layer-label c-green">Layout Engine — src/</div>
+      <div class="layer-grid">
+        <div class="module">
+          <div class="module-name c-green">layout_engine.py</div>
+          <div class="module-desc">Core. parse_xml_string() → _parse_page_xml_root() → sort_lines_by_column(). Handles namespace autodetect, region reading order, spanning-line interleaving, output annotation.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-green">geometry.py</div>
+          <div class="module-desc">Shared primitives: detect_splits_histogram(), detect_splits_center_x(), spanning_threshold(), merge_nearby_splits(), get_bounding_box().</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-green">column_strategies.py</div>
+          <div class="module-desc">detect_splits_projection() — scipy + binarise + horizontal dilation. overlap_ratio_sort() — pairwise comparator via cmp_to_key. STRATEGIES registry.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-green">metrics.py</div>
+          <div class="module-desc">reading_order_ard(), cer(), wer(), batch_cer(), batch_wer(). Levenshtein via editdistance. ARD used for evaluation; CER/WER as round-trip sanity checks.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-green">batch_processor.py</div>
+          <div class="module-desc">CLI for whole-corpus evaluation. Walks directory tree, runs full pipeline per file, writes reconstructed images + text to mirrored output/ tree. Used for Chapter 6 ARD results.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-green">annotation_viz.py</div>
+          <div class="module-desc">Standalone HTML annotation exporter. Legacy path — retained as fallback if PyWebView is unavailable.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer layer-host">
+      <div class="layer-label c-purple">Application Host — app.py</div>
+      <div class="layer-grid">
+        <div class="module">
+          <div class="module-name c-purple">Api class</div>
+          <div class="module-desc">Exposes Python methods to JS via window.pywebview.api.*. analyze(), save_xml(), save_png_data(), open_dialog(), set_dirty(), force_close(), get_strategies().</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-purple">PyWebView window</div>
+          <div class="module-desc">Wraps native WebKit (macOS) / WebView2 (Windows) / WebKitGTK (Linux). create_window() loads seanc-has.html. Width 1400×900, min 900×600.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-purple">Quit / dirty-flag</div>
+          <div class="module-desc">Api._dirty mirrors JS isDirty via set_dirty(). on_closing checks flag → native confirmation. os._exit(0) in on_closed + finally block guarantees clean exit on all macOS paths.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-purple">File dialogs</div>
+          <div class="module-desc">open_dialog() → FOLDER_DIALOG or OPEN_DIALOG. save_png_data() → SAVE_DIALOG. Returns file contents inline (XML as UTF-8, images as base64).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer layer-ui">
+      <div class="layer-label c-orange">Frontend — frontend/seanc-has.html (2471 lines, self-contained)</div>
+      <div class="layer-grid">
+        <div class="module">
+          <div class="module-name c-orange">Upload Phase</div>
+          <div class="module-desc">Two drop-zones (images + XML). Strategy dropdown + column-count field. open_dialog() call → parseXML() per file → builds allPages[]. Status bar shows match counts.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-orange">Gallery Phase</div>
+          <div class="module-desc">Folder cards → per-page thumbnails with SVG previews. Cols:1/2/3/4 per-card override triggers re-analyze. View All / View Selected entry points.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-orange">Side-by-Side Viewer</div>
+          <div class="module-desc">Scan (left) + line list (right). Column colour-coding (CSS col-0/1/2 classes). Hover-to-highlight via overlay rect. Line-by-line ↔ Reading-view toggle. Inline edit + status cycling.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-orange">Overlay Edit</div>
+          <div class="module-desc">Text boxes on top of scan. Pan (drag) + zoom (scroll). Hide/show boxes toggle. In-place editing. Best for precise spatial verification.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-orange">Table View</div>
+          <div class="module-desc">Spreadsheet: index, column, status, text. Good for bulk status updates or fast multi-line scan.</div>
+        </div>
+        <div class="module">
+          <div class="module-name c-orange">Export</div>
+          <div class="module-desc">generateXMLString() → exportXML() / saveCurrentXML(). PNG via canvas → save_png_data(). HTML book → downloadBook() embeds all data as JS const in cloned DOM.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── 3. Processing Pipeline ── -->
+<div class="section">
+  <h2>Processing Pipeline — per page</h2>
+  <div class="pipeline">
+    <div class="pipe-stage">
+      <div class="pipe-title c-blue">1 · Parse</div>
+      <ul class="pipe-items">
+        <li class="c-blue">parse_xml_string()</li>
+        <li>Autodetect namespace</li>
+        <li>Respect ReadingOrder</li>
+        <li>Extract TextLines</li>
+        <li>bbox, center_x, sort_y</li>
+        <li>Baseline → sort_y</li>
+      </ul>
+    </div>
+    <div class="pipe-stage">
+      <div class="pipe-title c-green">2 · Detect Splits</div>
+      <ul class="pipe-items">
+        <li class="c-green">spanning_threshold()</li>
+        <li>Separate spanning lines</li>
+        <li>Run chosen strategy</li>
+        <li>merge_nearby_splits()</li>
+        <li>Returns split x-coords</li>
+      </ul>
+    </div>
+    <div class="pipe-stage">
+      <div class="pipe-title c-orange">3 · Assign + Sort</div>
+      <ul class="pipe-items">
+        <li class="c-orange">Bucket by center_x</li>
+        <li>Sort within col by sort_y</li>
+        <li>Interleave spanning lines</li>
+        <li>Flatten to final order</li>
+        <li>Annotate column index</li>
+      </ul>
+    </div>
+    <div class="pipe-stage">
+      <div class="pipe-title c-purple">4 · API Response</div>
+      <ul class="pipe-items">
+        <li class="c-purple">lines[] + colInfo</li>
+        <li>text, bbox, points</li>
+        <li>column, sort_y, center_x</li>
+        <li>numColumns, autoDetected</li>
+        <li>splitPoints, pageWidth</li>
+      </ul>
+    </div>
+    <div class="pipe-stage">
+      <div class="pipe-title c-orange">5 · Render</div>
+      <ul class="pipe-items">
+        <li class="c-orange">Gallery thumbnail (SVG)</li>
+        <li>Column colour map</li>
+        <li>Ordered line list</li>
+        <li>Scan + overlay rects</li>
+        <li>Status badges</li>
+      </ul>
+    </div>
+    <div class="pipe-stage">
+      <div class="pipe-title c-green">6 · Save / Export</div>
+      <ul class="pipe-items">
+        <li class="c-green">generateXMLString()</li>
+        <li>save_xml() write-back</li>
+        <li>Canvas → save_png_data()</li>
+        <li>downloadBook() HTML</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── 4. Code Flow ── -->
+<div class="section">
+  <h2>Code Flow — Full User Journey</h2>
+  <div class="flow">
+
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot" style="background:#3b82f6"></div><div class="flow-connector"></div></div>
+      <div class="flow-body">
+        <div class="flow-title c-blue">1 · App starts</div>
+        <div class="flow-detail">PyWebView creates a native window, loads <code>frontend/seanc-has.html</code>, exposes <code>Api()</code> as <code>window.pywebview.api</code>. JS listens for <code>pywebviewready</code> event before enabling UI.</div>
+        <div class="flow-code">app.py  →  webview.create_window('seanc-has', html_path, js_api=api, width=1400, height=900)
+JS      →  window.addEventListener('pywebviewready', initApp)</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot" style="background:#d97706"></div><div class="flow-connector"></div></div>
+      <div class="flow-body">
+        <div class="flow-title c-orange">2 · User picks a folder</div>
+        <div class="flow-detail">"Folder" button → JS calls <code>api.open_dialog('folder', '')</code> → Python shows native OS folder picker → walks tree for .xml + images → returns array of file entries with text/base64 content inline. JS stores <code>xmlAbsPaths</code> map (stem → abs_path) for later saves.</div>
+        <div class="flow-code">JS  →  const files = await window.pywebview.api.open_dialog('folder', '')
+     // Python reads every .xml + image under the chosen folder
+     // Returns [{name, rel_path, abs_path, is_xml, text|content_b64}, ...]</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot" style="background:#16a34a"></div><div class="flow-connector"></div></div>
+      <div class="flow-body">
+        <div class="flow-title c-green">3 · JS parses XML + calls analyze()</div>
+        <div class="flow-detail">For each XML: JS calls <code>parseXML(text)</code> to extract line coords client-side for display. Then calls <code>api.analyze(xml_text, num_cols, strategy, img_b64)</code> → Python layout engine → returns <code>{lines[], colInfo, origWidth, origHeight}</code>.</div>
+        <div class="flow-code">// Python:
+lines, (w, h) = parse_xml_string(xml_text)
+sorted_lines, col_info = sort_lines_by_column(lines, num_columns=nc, strategy=strategy)
+// Returns: {lines: [{text, bbox, column, sort_y, center_x, points, region_id}], colInfo: {...}}</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot" style="background:#9333ea"></div><div class="flow-connector"></div></div>
+      <div class="flow-body">
+        <div class="flow-title c-purple">4 · Gallery renders</div>
+        <div class="flow-detail">JS stores result in <code>allPages[]</code>. Gallery shows folder cards → page thumbnails with SVG column-preview. Per-card Cols:1/2/3/4 buttons override column count and trigger re-analyze. "View All" / "View Selected" enter the viewer.</div>
+        <div class="flow-code">// In-memory only — no database, no session file
+allPages[i] = { title, xmlText, imgSrc, lines, colInfo, statuses: Map(), edits: Map() }
+// All state lost on app close unless saved to disk via save_xml()</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot" style="background:#d97706"></div><div class="flow-connector"></div></div>
+      <div class="flow-body">
+        <div class="flow-title c-orange">5 · Historian reviews in viewer</div>
+        <div class="flow-detail">Side-by-side: scan left, lines right. Column colour-coding via CSS classes (col-0/1/2). Hover line → overlay rect highlights bbox on scan. Click text → edit inline → <code>markDirty()</code> → <code>api.set_dirty(true)</code>. Click status badge → cycles Unreviewed → Verified → Corrected → Uncertain.</div>
+        <div class="flow-code">// Status cycle:
+const cycle = ['unreviewed','verified','corrected','uncertain']
+badge.dataset.status = cycle[(cycle.indexOf(current)+1) % cycle.length]
+
+// Hover highlight:
+lineEl.addEventListener('mouseenter', () => showOverlayRect(lineCoords[id]))</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot" style="background:#16a34a"></div><div class="flow-connector"></div></div>
+      <div class="flow-body">
+        <div class="flow-title c-green">6 · Save / Export</div>
+        <div class="flow-detail"><strong>Save (Cmd+S):</strong> <code>generateXMLString()</code> rebuilds PAGE XML from DOM → <code>api.save_xml(abs_path, xml)</code> overwrites original file.<br><br><strong>Export PNG:</strong> draws scan + overlays onto &lt;canvas&gt; → <code>api.save_png_data(b64, filename)</code> → native SAVE_DIALOG.<br><br><strong>HTML book:</strong> <code>downloadBook()</code> clones DOM, embeds all page data as <code>window._preloadedPages</code> JSON const → single shareable file.</div>
+        <div class="flow-code">// ⚠ KNOWN BUG in generateXMLString() — line 2209:
+return `&lt;?xml version="1.0"?&gt;\n&lt;PcGts&gt;...`
+// Missing: xmlns namespace, &lt;ReadingOrder&gt; block, &lt;Baseline&gt; elements
+// This breaks re-import into Transkribus and eScriptorium</div>
+      </div>
+    </div>
+
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot" style="background:#3b82f6"></div><div class="flow-connector" style="background:transparent"></div></div>
+      <div class="flow-body">
+        <div class="flow-title c-blue">7 · Quit</div>
+        <div class="flow-detail">If <code>isDirty</code>: native confirmation ("Save &amp; Close / Discard &amp; Close / Cancel"). JS Cmd+Q → <code>api.force_close()</code>. Python <code>on_closing</code> + <code>on_closed</code> events + <code>os._exit(0)</code> in finally block cover all macOS quit paths.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ── 5. Column Detection Strategies ── -->
+<div class="section">
+  <h2>Column Detection Strategies</h2>
+  <div class="strategies">
+    <div class="strategy">
+      <div class="strat-name c-green">histogram</div>
+      <span class="strat-badge badge-default">Default</span>
+      <div class="strat-how">Builds a pixel-coverage array from line bboxes. Finds zero-coverage runs ≥ min_gap_width as column gaps. Thresholds: gap &lt;10% of max coverage, min width = max(10px, 1% page_w), edge margin = 5%. merge_nearby_splits() collapses splits &lt;15% apart.</div>
+      <div class="strat-req">No image required · No scipy · Best for clean printed text</div>
+    </div>
+    <div class="strategy">
+      <div class="strat-name c-blue">center_x</div>
+      <span class="strat-badge badge-baseline">Regression baseline</span>
+      <div class="strat-how">Sorts line center-X values; finds gaps &gt; max(100px, 5% page_w). Filters splits where &gt;25% of lines straddle. Simple — retained as diagnostic fallback, not for production use.</div>
+      <div class="strat-req">No image required · Known to over-split tabular/financial docs</div>
+    </div>
+    <div class="strategy">
+      <div class="strat-name c-orange">projection</div>
+      <span class="strat-badge badge-recovery">Image recovery</span>
+      <div class="strat-how">Binarises scan at threshold 200, applies horizontal 1×5 dilation (bridges intra-word whitespace per Barman et al. 2021), vertical projection sum P(x), finds zero-runs ≥ 15px as gaps.</div>
+      <div class="strat-req">Requires scan image + scipy · Disabled in browser mode</div>
+    </div>
+    <div class="strategy">
+      <div class="strat-name c-purple">overlap_ratio</div>
+      <span class="strat-badge badge-pairwise">Pairwise comparator</span>
+      <div class="strat-how">ρ(a,b) = overlap / min_width. If ρ &gt;10%: same column, order by y. Else different columns, order by x. cmp_to_key → sorted(). Column labels assigned post-hoc via histogram clustering to avoid cascade failures on short lines.</div>
+      <div class="strat-req">No image required · O(n log n) · Best for inset captions / marginalia</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── 6. API Bridge ── -->
+<div class="section">
+  <h2>Python ↔ JavaScript API Bridge (app.py)</h2>
+  <div class="svg-wrap" style="padding:0">
+  <table>
+    <tr><th>Method</th><th>Args</th><th>Returns</th><th>Notes</th></tr>
+    <tr>
+      <td class="method">analyze()</td>
+      <td style="font-size:0.74rem;color:#94a3b8">xml_text, num_cols, strategy, img_b64</td>
+      <td style="font-size:0.74rem;color:#94a3b8">{lines[], colInfo, origWidth, origHeight}</td>
+      <td style="font-size:0.73rem;color:#64748b">Core layout engine call. img_b64 required only for projection.</td>
+    </tr>
+    <tr>
+      <td class="method">save_xml()</td>
+      <td style="font-size:0.74rem;color:#94a3b8">abs_path, content</td>
+      <td style="font-size:0.74rem;color:#94a3b8">{success, error?}</td>
+      <td style="font-size:0.73rem;color:#64748b">Writes content to original on-disk path. Round-trip is intact here.</td>
+    </tr>
+    <tr>
+      <td class="method">save_png_data()</td>
+      <td style="font-size:0.74rem;color:#94a3b8">png_b64, filename</td>
+      <td style="font-size:0.74rem;color:#94a3b8">{success, path} or {cancelled}</td>
+      <td style="font-size:0.73rem;color:#64748b">Canvas-rendered PNG from JS; saved via native SAVE_DIALOG.</td>
+    </tr>
+    <tr>
+      <td class="method">open_dialog()</td>
+      <td style="font-size:0.74rem;color:#94a3b8">mode ('folder'|'files'), accept</td>
+      <td style="font-size:0.74rem;color:#94a3b8">[{name, rel_path, abs_path, is_xml, text|content_b64}]</td>
+      <td style="font-size:0.73rem;color:#64748b">Returns file contents inline. Images base64-encoded. XMLs as UTF-8.</td>
+    </tr>
+    <tr>
+      <td class="method">set_dirty()</td>
+      <td style="font-size:0.74rem;color:#94a3b8">dirty: bool</td>
+      <td style="font-size:0.74rem;color:#94a3b8">void</td>
+      <td style="font-size:0.73rem;color:#64748b">Mirrors JS isDirty into Api._dirty for quit-dialog logic.</td>
+    </tr>
+    <tr>
+      <td class="method">get_strategies()</td>
+      <td style="font-size:0.74rem;color:#94a3b8">—</td>
+      <td style="font-size:0.74rem;color:#94a3b8">['histogram','center_x','projection','overlap_ratio']</td>
+      <td style="font-size:0.73rem;color:#64748b">Populates strategy dropdown from STRATEGIES registry.</td>
+    </tr>
+    <tr>
+      <td class="method">force_close()</td>
+      <td style="font-size:0.74rem;color:#94a3b8">—</td>
+      <td style="font-size:0.74rem;color:#94a3b8">void — os._exit(0)</td>
+      <td style="font-size:0.73rem;color:#64748b">Called from JS Cmd+Q shortcut. Destroys window + hard exits.</td>
+    </tr>
+  </table>
+  </div>
+</div>
+
+
+<!-- ── 7. Evaluation Metrics ── -->
+<div class="section">
+  <h2>Evaluation Metrics — src/metrics.py</h2>
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-name">ARD — Average Relative Distance</div>
+      <div class="metric-formula">ARD = (1/n) Σ |k − pos_P(g_k)|</div>
+      <div class="metric-desc">Primary layout metric (Wang et al. 2021). 0 = perfect. Naive top-bottom ≈ 8.46. LayoutReader neural = 1.31. Engine target &lt;4.0.</div>
+    </div>
+    <div class="metric">
+      <div class="metric-name">CER — Character Error Rate</div>
+      <div class="metric-formula">edit_dist(ref, hyp) / len(ref)</div>
+      <div class="metric-desc">Levenshtein via editdistance. Used as round-trip sanity check — engine preserves text, so CER should be ~0.</div>
+    </div>
+    <div class="metric">
+      <div class="metric-name">WER — Word Error Rate</div>
+      <div class="metric-formula">edit_dist(ref.split(), hyp.split()) / len(ref.split())</div>
+      <div class="metric-desc">Same as CER at word level. batch_wer() averages across samples. Companion to CER for round-trip verification.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── 8. Known Issues ── -->
+<div class="section">
+  <h2>Known Issues — Historian Testing (June 2026)</h2>
+  <div class="issues">
+    <div class="issue">
+      <span class="sev sev-crit">CRITICAL</span>
+      <div class="issue-text"><strong>generateXMLString() (line 2209) drops xmlns namespace, &lt;ReadingOrder&gt;, and &lt;Baseline&gt;.</strong> Exported XML fails validation in Transkribus and eScriptorium. Also: imageFilename loses its extension; correctionStatus custom tag is seanc-has-proprietary and not read by any standard tool. Fix: preserve original XML for save_xml; regenerate only readingOrder custom attributes in-place.</div>
+    </div>
+    <div class="issue">
+      <span class="sev sev-high">HIGH</span>
+      <div class="issue-text"><strong>"PAGE XML" on upload screen is jargon historians don't use.</strong> All three historian test personas flagged this independently. Replacement: "Transkribus XML file (.xml)" + one line: "Upload the .xml files from the 'page' folder in your Transkribus export."</div>
+    </div>
+    <div class="issue">
+      <span class="sev sev-high">HIGH</span>
+      <div class="issue-text"><strong>Strategy dropdown exposes raw algorithm names with no explanation.</strong> histogram / center_x / overlap_ratio / projection mean nothing to a historian. Recommend hiding behind "Advanced ▾" collapse, or renaming to "Automatic (recommended)" / "Wide gutters" / "Overlapping text" / "Recover missed lines (requires image)".</div>
+    </div>
+    <div class="issue">
+      <span class="sev sev-high">HIGH</span>
+      <div class="issue-text"><strong>center_x over-splits tabular/financial documents</strong> — detected 3 columns on a 2-column Wicklow Grand Jury 1819 ledger where histogram correctly found 2. Should not be a first-class visible option without a warning or plain-language description.</div>
+    </div>
+    <div class="issue">
+      <span class="sev sev-med">MEDIUM</span>
+      <div class="issue-text"><strong>No column colour legend in viewer.</strong> Column-coded left borders are the core visual language but there is no key. Add a one-liner: "Blue = Col 1 · Green = Col 2 · Red = Col 3" near the column-count buttons.</div>
+    </div>
+    <div class="issue">
+      <span class="sev sev-med">MEDIUM</span>
+      <div class="issue-text"><strong>Silent failure on wrong file type drag-drop.</strong> PDF or Word file dropped onto XML zone does nothing — no message. Add an inline error: "That file type isn't supported — please use the .xml files from your Transkribus export."</div>
+    </div>
+    <div class="issue">
+      <span class="sev sev-med">MEDIUM</span>
+      <div class="issue-text"><strong>No review progress indicator.</strong> No "X/Y lines reviewed" counter per page, no corpus-level dashboard, no gallery thumbnail badge when a page is complete. Users can't tell when they're done. Add a small count to gallery thumbnails and the viewer header.</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
