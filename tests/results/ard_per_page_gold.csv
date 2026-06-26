@@ -1,0 +1,186 @@
+cat,doc,page,strategy,cols,ard,lines,gt_cov
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-053,naive,,10.558,43,43
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-053,histogram,1,10.558,43,43
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-053,center_x,3,9.442,43,43
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-053,projection,2,10.558,43,43
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-053,overlap_ratio,1,12.140,43,43
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-325,naive,,4.462,39,39
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-325,histogram,1,4.462,39,39
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-325,center_x,3,4.462,39,39
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-325,projection,2,4.462,39,39
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-325,overlap_ratio,1,4.462,39,39
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-535,naive,,5.238,42,42
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-535,histogram,2,4.048,42,42
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-535,center_x,3,4.095,42,42
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-535,projection,2,5.238,42,42
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-535,overlap_ratio,2,6.429,42,42
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-086,naive,,9.818,44,44
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-086,histogram,2,9.364,44,44
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-086,center_x,3,8.455,44,44
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-086,projection,2,9.818,44,44
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-086,overlap_ratio,2,10.045,44,44
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-302,naive,,7.350,40,40
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-302,histogram,1,7.350,40,40
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-302,center_x,3,7.350,40,40
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-302,projection,2,7.350,40,40
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-302,overlap_ratio,1,7.350,40,40
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-456,naive,,4.293,41,41
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-456,histogram,1,4.293,41,41
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-456,center_x,2,4.293,41,41
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-456,projection,2,4.293,41,41
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-456,overlap_ratio,1,4.293,41,41
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-065,naive,,8.341,41,41
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-065,histogram,2,8.341,41,41
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-065,center_x,3,8.341,41,41
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-065,projection,2,8.341,41,41
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-065,overlap_ratio,2,8.341,41,41
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-165,naive,,8.050,40,40
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-165,histogram,1,8.050,40,40
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-165,center_x,2,7.900,40,40
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-165,projection,2,8.050,40,40
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-165,overlap_ratio,1,8.150,40,40
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-390,naive,,8.000,46,46
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-390,histogram,2,7.696,46,46
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-390,center_x,3,7.696,46,46
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-390,projection,2,8.000,46,46
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-390,overlap_ratio,2,8.957,46,46
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-137,naive,,8.133,45,45
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-137,histogram,1,8.133,45,45
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-137,center_x,3,4.089,45,45
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-137,projection,2,8.133,45,45
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-137,overlap_ratio,1,8.089,45,45
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-262,naive,,9.366,41,41
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-262,histogram,1,9.366,41,41
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-262,center_x,1,9.366,41,41
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-262,projection,2,9.366,41,41
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-262,overlap_ratio,1,10.244,41,41
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-337,naive,,4.744,43,43
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-337,histogram,1,4.744,43,43
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-337,center_x,3,4.651,43,43
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-337,projection,2,4.744,43,43
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-337,overlap_ratio,1,4.791,43,43
+more (caveats),IMC_1972_DanielOConnell_8,IMC_1972_DanielOConnell_8-028,naive,,3.471,34,34
+more (caveats),IMC_1972_DanielOConnell_8,IMC_1972_DanielOConnell_8-028,histogram,1,3.471,34,34
+more (caveats),IMC_1972_DanielOConnell_8,IMC_1972_DanielOConnell_8-028,center_x,1,3.471,34,34
+more (caveats),IMC_1972_DanielOConnell_8,IMC_1972_DanielOConnell_8-028,projection,2,3.471,34,34
+more (caveats),IMC_1972_DanielOConnell_8,IMC_1972_DanielOConnell_8-028,overlap_ratio,1,3.471,34,34
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-009,naive,,3.314,35,35
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-009,histogram,1,3.314,35,35
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-009,center_x,2,1.486,35,35
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-009,projection,3,3.314,35,35
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-009,overlap_ratio,1,3.314,35,35
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-305,naive,,6.419,43,43
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-305,histogram,1,6.419,43,43
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-305,center_x,3,3.907,43,43
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-305,projection,3,5.209,43,43
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-305,overlap_ratio,1,5.209,43,43
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-674,naive,,21.375,80,80
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-674,histogram,2,1.025,80,80
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-674,center_x,3,0.000,80,80
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-674,projection,3,21.375,80,80
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-674,overlap_ratio,2,1.025,80,80
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-012,naive,,1.818,11,11
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-012,histogram,1,1.818,11,11
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-012,center_x,2,0.000,11,11
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-012,projection,3,1.818,11,11
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-012,overlap_ratio,1,1.818,11,11
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-438,naive,,5.721,43,43
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-438,histogram,1,5.721,43,43
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-438,center_x,1,5.721,43,43
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-438,projection,3,5.721,43,43
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-438,overlap_ratio,1,5.721,43,43
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-795,naive,,8.606,33,33
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-795,histogram,2,0.000,33,33
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-795,center_x,3,0.000,33,33
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-795,projection,3,8.606,33,33
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-795,overlap_ratio,2,0.909,33,33
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-025,naive,,4.522,46,46
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-025,histogram,1,4.522,46,46
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-025,center_x,2,3.000,46,46
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-025,projection,3,4.522,46,46
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-025,overlap_ratio,1,4.522,46,46
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-438,naive,,5.455,44,44
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-438,histogram,2,3.591,44,44
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-438,center_x,2,3.591,44,44
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-438,projection,3,5.455,44,44
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-438,overlap_ratio,2,5.455,44,44
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-826,naive,,16.667,60,60
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-826,histogram,2,12.767,60,60
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-826,center_x,3,12.800,60,60
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-826,projection,1,16.667,60,60
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-826,overlap_ratio,2,17.000,60,60
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_001,naive,,0.000,145,145
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_001,histogram,1,0.000,145,145
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_001,center_x,1,0.000,145,145
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_001,projection,1,0.000,145,145
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_001,overlap_ratio,1,0.055,145,145
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_129,naive,,0.000,8,8
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_129,histogram,2,2.250,8,8
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_129,center_x,1,0.000,8,8
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_129,projection,1,0.000,8,8
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_129,overlap_ratio,2,3.000,8,8
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_256,naive,,0.000,39,39
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_256,histogram,1,0.000,39,39
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_256,center_x,1,0.000,39,39
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_256,projection,1,0.000,39,39
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_256,overlap_ratio,1,0.000,39,39
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0004_1,naive,,0.000,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0004_1,histogram,2,0.167,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0004_1,center_x,1,0.000,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0004_1,projection,1,0.000,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0004_1,overlap_ratio,2,0.167,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0006_3,naive,,0.000,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0006_3,histogram,2,0.333,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0006_3,center_x,2,0.333,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0006_3,projection,1,0.000,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0006_3,overlap_ratio,2,0.250,24,24
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0007_4,naive,,12.400,40,40
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0007_4,histogram,1,12.400,40,40
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0007_4,center_x,3,2.100,40,40
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0007_4,projection,1,12.400,40,40
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0007_4,overlap_ratio,1,1.250,40,40
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_009,naive,,5.368,38,38
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_009,histogram,1,5.368,38,38
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_009,center_x,3,3.421,38,38
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_009,projection,2,5.368,38,38
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_009,overlap_ratio,1,5.368,38,38
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_014,naive,,8.000,33,33
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_014,histogram,3,7.636,33,33
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_014,center_x,3,7.636,33,33
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_014,projection,2,8.000,33,33
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_014,overlap_ratio,3,8.000,33,33
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_019,naive,,12.216,37,37
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_019,histogram,2,10.216,37,37
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_019,center_x,3,10.216,37,37
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_019,projection,2,12.216,37,37
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_019,overlap_ratio,2,12.216,37,37
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_001,naive,,0.000,107,107
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_001,histogram,1,0.000,107,107
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_001,center_x,3,28.187,107,107
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_001,projection,1,0.000,107,107
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_001,overlap_ratio,1,29.346,107,107
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_003,naive,,0.000,83,83
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_003,histogram,1,0.000,83,83
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_003,center_x,3,23.928,83,83
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_003,projection,1,0.000,83,83
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_003,overlap_ratio,1,23.157,83,83
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_004,naive,,0.000,72,72
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_004,histogram,1,0.000,72,72
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_004,center_x,4,16.528,72,72
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_004,projection,1,0.000,72,72
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_004,overlap_ratio,1,17.750,72,72
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_001,naive,,0.143,98,98
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_001,histogram,2,23.612,98,98
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_001,center_x,3,22.837,98,98
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_001,projection,1,0.143,98,98
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_001,overlap_ratio,2,24.510,98,98
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_003,naive,,36.705,139,139
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_003,histogram,2,0.000,139,139
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_003,center_x,2,0.000,139,139
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_003,projection,1,36.705,139,139
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_003,overlap_ratio,2,0.101,139,139
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_004,naive,,26.433,97,97
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_004,histogram,2,1.959,97,97
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_004,center_x,3,2.289,97,97
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_004,projection,1,26.433,97,97
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_004,overlap_ratio,2,2.804,97,97

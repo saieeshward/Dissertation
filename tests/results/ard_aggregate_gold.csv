@@ -1,0 +1,26 @@
+cat,strategy,mean,sd,n
+more (caveats),naive,6.629,4.746,25
+more (caveats),histogram,5.252,3.412,25
+more (caveats),center_x,4.565,3.545,25
+more (caveats),projection,6.580,4.754,25
+more (caveats),overlap_ratio,5.792,3.946,25
+1-col,naive,6.331,5.088,6
+1-col,histogram,6.020,4.618,6
+1-col,center_x,3.951,3.769,6
+1-col,projection,6.331,5.088,6
+1-col,overlap_ratio,4.542,4.471,6
+3-col,naive,0.000,0.000,3
+3-col,histogram,0.000,0.000,3
+3-col,center_x,22.881,4.817,3
+3-col,projection,0.000,0.000,3
+3-col,overlap_ratio,23.417,4.738,3
+2-col,naive,21.094,15.397,3
+2-col,histogram,8.524,10.699,3
+2-col,center_x,8.375,10.268,3
+2-col,projection,21.094,15.397,3
+2-col,overlap_ratio,9.138,10.925,3
+ALL,naive,7.216,7.670,37
+ALL,histogram,5.216,4.879,37
+ALL,center_x,6.259,6.841,37
+ALL,projection,7.183,7.676,37
+ALL,overlap_ratio,7.289,7.026,37
