@@ -69,6 +69,8 @@ def main():
     ap.add_argument("--gt", choices=["transkribus", "gold"], default="transkribus")
     ap.add_argument("--gold-file", default=None,
                     help="gold JSON (default: <root>/tests/gold/gold_reading_order.json)")
+    ap.add_argument("--verified-only", action="store_true",
+                    help="with --gt gold, restrict to pages whose gold source is 'verified'")
     ap.add_argument("--output-dir", default=None,
                     help="results dir (default: <root>/tests/results)")
     args = ap.parse_args()
@@ -105,9 +107,12 @@ def main():
             continue
         if not lines:
             continue
-        gold_order = gold.get(str(rel), {}).get("order") if gold else None
+        gentry = gold.get(str(rel), {}) if gold else {}
+        gold_order = gentry.get("order")
         if args.gt == "gold" and gold_order is None:
             continue  # no reference for this page
+        if args.verified_only and gentry.get("source") != "verified":
+            continue
         gt, naive, cov, n = gt_naive(lines, gold_order)
 
         rows.append(dict(cat=cat, doc=doc, page=xml.stem, strategy="naive",
