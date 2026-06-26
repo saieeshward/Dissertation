@@ -28,6 +28,17 @@ VRTI/
 
 .claude/
 
+# local-only planning & ethics notes (never committed)
+FINDINGS.md
+REAMS.md
+REAMS/
+REAM_EESH/
+
+# caches & large media
+.pytest_cache/
+.playwright-mcp/
+*.mp4
+
 # misc
 .DS_Store
 meetingNotes.txt
