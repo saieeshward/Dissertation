@@ -172,8 +172,11 @@ def _parse_page_xml_root(root) -> tuple[list, tuple[int, int]]:
     Shared by load_transcription (file path) and parse_xml_string (raw text).
     Returns (lines_data, (width, height)).
     """
-    detected_ns = root.tag.split('}')[0].lstrip('{') if '}' in root.tag else \
-        'http://schema.primaresearch.org/PAGE/gts/pagecontent/2013-07-15'
+    # Namespaced PAGE XML (original NLI exports) → use the declared namespace.
+    # Non-namespaced PAGE XML (seanc-has's own saved output) → empty namespace,
+    # so the ns:* queries below still match. Defaulting to the PRIMA namespace
+    # here silently broke re-parsing our saved files (0 regions/lines found).
+    detected_ns = root.tag.split('}')[0].lstrip('{') if '}' in root.tag else ''
     ns = {'ns': detected_ns}
 
     page_el = root.find('.//ns:Page', ns) or root.find('Page')
