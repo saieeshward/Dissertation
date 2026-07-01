@@ -1952,16 +1952,39 @@ function sortLinesByColumn(lines, numColumns, strategy = 'histogram') {
   }
 
   const numCols = splitPoints.length + 1;
+
+  // Separate full-width spanning lines (titles/headings/footers) from column
+  // content, then re-merge them by Y — mirrors the Python engine so the browser
+  // build produces the same reading order (layout_engine.sort_lines_by_column).
+  let spanning = [], narrow = lines;
+  if (splitPoints.length) {
+    const spanThresh = spanningThreshold(lines, pageWidth);
+    spanning = lines.filter(l => l.bbox[2] >= spanThresh);
+    narrow   = lines.filter(l => l.bbox[2] <  spanThresh);
+  }
+
   const buckets = Array.from({ length: numCols }, () => []);
-  lines.forEach(l => {
+  narrow.forEach(l => {
     let col = numCols - 1;
     for (let i = 0; i < splitPoints.length; i++) { if (l.center_x < splitPoints[i]) { col = i; break; } }
     l.column = col;
     buckets[col].push(l);
   });
 
+  const narrowOrdered = [];
+  buckets.forEach(b => { b.sort((a, b) => a.sort_y - b.sort_y); narrowOrdered.push(...b); });
+
+  // Merge spanning lines back in at their vertical position.
+  spanning.forEach(l => { l.column = -1; });
+  spanning.sort((a, b) => a.sort_y - b.sort_y);
   const sortedLines = [];
-  buckets.forEach(b => { b.sort((a, b) => a.sort_y - b.sort_y); sortedLines.push(...b); });
+  let si = 0;
+  for (const item of narrowOrdered) {
+    while (si < spanning.length && spanning[si].sort_y < item.sort_y) { sortedLines.push(spanning[si]); si++; }
+    sortedLines.push(item);
+  }
+  while (si < spanning.length) { sortedLines.push(spanning[si]); si++; }
+
   return { sortedLines, colInfo: { numColumns: numCols, autoDetected, splitPoints, pageMinX: allMinX, pageWidth } };
 }
 

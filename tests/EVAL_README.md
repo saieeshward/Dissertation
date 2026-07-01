@@ -71,6 +71,18 @@ Small N → report descriptively, not as inferential statistics.
    matches the diagnosed projection-strategy issue (FINDINGS §1, P0 #2) and is a
    tooling limitation, not a layout result.
 
+### Engine parity (browser vs Python)
+
+The desktop app runs the Python engine; the deployed browser build runs a JS
+reimplementation. These were verified line-for-line on the corpus: after porting
+the spanning-line separation into the JS `sortLinesByColumn`, the two engines
+produce **identical** reading orders for `histogram` and `center_x` (37/37 pages)
+and identical ARD on every reported page for all three strategies. So the ARD
+table above describes both the evaluated engine and the tool participants use.
+(`overlap_ratio` still differs on 4 excluded auto-detected pages by ≤1.57 ARD,
+due to its non-transitive pairwise comparator being sort-order sensitive; it is
+identical on all reported pages.)
+
 ### Caveats
 
 - Column count and gutter x-positions are eye-verified; within-column line order
