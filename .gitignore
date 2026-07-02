@@ -39,6 +39,20 @@ REAM_EESH/
 .playwright-mcp/
 *.mp4
 
+# LaTeX build artifacts (generated; keep the .tex/.bib sources + figure PDFs)
+writing/**/*.aux
+writing/**/*.log
+writing/**/*.toc
+writing/**/*.out
+writing/**/*.lot
+writing/**/*.lof
+writing/**/*.bbl
+writing/**/*.blg
+writing/**/*.synctex.gz
+writing/**/*.fls
+writing/**/*.fdb_latexmk
+writing/**/main.pdf
+
 # misc
 .DS_Store
 meetingNotes.txt
