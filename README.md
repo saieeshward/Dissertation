@@ -16,9 +16,7 @@ Historical documents — newspapers, ledgers, registers — are transcribed line
 ```
 .
 ├── src/
-│   ├── layout_engine.py       core library + CLI
-│   ├── annotation_viz.py      HTML annotation interface generator
-│   └── batch_processor.py     batch runner
+│   └── layout_engine.py       core library + CLI
 ├── data/                      datasets (gitignored)
 │   ├── One-Column-Handwritten/
 │   ├── One-Column-Print/
@@ -69,40 +67,12 @@ python src/layout_engine.py \
 - `--show-boxes` — overlay colour-coded bounding boxes on the source scan
 - `--export-text` — write reordered plain text to a file
 
-### `annotation_viz.py`
+### `seanc-has` (desktop app + browser tool)
 
-Generates a self-contained HTML annotation interface embedding the scan image and transcription side-by-side.
-
-```bash
-python src/annotation_viz.py <input.json|xml> <output.html> \
-  --image-path path/to/scan.jpg \
-  [--columns N]
-
-# Example
-python src/annotation_viz.py \
-  data/Two-Column-Print_new/DGZ_1800_7045/transcript/DGZ_1800_7045_001.xml \
-  output/annotation.html \
-  --image-path data/Two-Column-Print_new/DGZ_1800_7045/images/DGZ_1800_7045_001.jpg
-```
-
-The interface supports:
-- Side-by-side and overlay editing modes
-- Per-line status badges (Unreviewed / Verified / Corrected / Uncertain)
-- Client-side column re-sorting
-- Export to PAGE XML
-
-### `batch_processor.py`
-
-Runs `layout_engine` over all JSON and XML files under a directory:
-
-```bash
-python src/batch_processor.py [--root data] [--output output]
-
-# Example — process the two-column dataset
-python src/batch_processor.py --root data/Two-Column-Print_new --output output
-```
-
-Outputs reconstructed images and plain-text reading order to `<output>/images/` and `<output>/text/`.
+The primary interface is `seanc-has` — a viewer for reviewing and correcting reading order, with
+per-line status marking, non-destructive save + version history, and PAGE XML / HTML / PNG export.
+Run the desktop app with `python app.py` (or build a standalone bundle with `build.sh`); the same
+`frontend/seanc-has.html` also runs standalone in a browser.
 
 ## Installation
 
