@@ -40,7 +40,8 @@ test, so the comparison is not circular.
 - **1-column** (6 pages: handwritten State Papers, printed Registry of Deeds) —
   here the Transkribus row order is already correct, so the reference is a single
   column ordered by Y.
-- **2-column** (3 pages: Dublin Gazette 1800) — reference verified by eye.
+- **2-column** (16 pages across **two independent titles**: Dublin Gazette 1800
+  (3) and Wicklow Grand Jury 1819 (13)) — column count + gutters verified by eye.
 - **3-column** Dublin Gazette 1771 is **excluded** (dense/tabular anomaly,
   dropped per supervisor decision). `more-examples/` use auto-detected columns
   and are excluded from the reported table (`--verified-only`).
@@ -51,33 +52,32 @@ Small N → report descriptively, not as inferential statistics.
 
 | category | naive | histogram | center_x | projection | overlap_ratio |
 |----------|------:|----------:|---------:|-----------:|--------------:|
-| 1-col (n=6) | 0.00 ± 0.00 | 0.87 ± 1.07 | 3.36 ± 4.14 | 2.12 ± 4.60 | 2.12 ± 4.55 |
-| 2-col (n=3) | 27.65 ± 6.64 | **1.15 ± 1.10** | **1.30 ± 1.14** | 15.42 ± 11.05 | 2.09 ± 1.69 |
-| ALL (n=9) | 9.22 ± 13.59 | **0.96 ± 1.09** | 2.67 ± 3.58 | 6.55 ± 9.70 | 2.11 ± 3.84 |
+| 1-col (n=6) | 0.00 ± 0.00 | **0.87 ± 1.07** | 3.36 ± 4.14 | 2.12 ± 4.60 | 2.12 ± 4.55 |
+| 2-col (n=16, 2 titles) | 22.49 ± 4.65 | **0.34 ± 0.78** | 3.34 ± 2.18 | 3.16 ± 7.63 | 4.10 ± 2.20 |
+| ALL (n=22) | 16.35 ± 10.77 | **0.48 ± 0.90** | 3.34 ± 2.85 | 2.88 ± 6.95 | 3.56 ± 3.15 |
 
 ### Findings
 
-1. **The geometric strategies meet the target on multi-column pages.** On 2-col,
-   `histogram` (1.15), `center_x` (1.30) and `overlap_ratio` (2.09) all beat the
-   < 4.0 target, while the naive baseline collapses to 27.65 — far worse than the
-   published 8.46, because this dense 2-column newspaper interleaves badly. This is
-   the headline accuracy result. (For context, neural models report low-single-digit
-   ARD on their *own* benchmarks; ARD is not comparable across corpora, so this is a
-   range comparison, not a head-to-head.)
+1. **The geometric strategies meet the target on multi-column pages — across two
+   titles.** On the 16 two-column pages (Dublin Gazette + Wicklow Grand Jury),
+   `histogram` scores **0.34**, `center_x` 3.34, `projection` 3.16 — all beat the
+   < 4.0 target, while the naive baseline sits at 22.49 (far worse than the published
+   8.46, because dense two-column print interleaves badly). Histogram *improves* when
+   the second title is added (0.34 vs 1.15 single-title), evidence it isn't tuned to
+   one document. (Neural models report low-single-digit ARD on their *own* benchmarks;
+   ARD is not comparable across corpora, so this is a range remark, not a head-to-head.)
 2. **No single strategy wins both document classes.** `histogram`/`center_x`/
    `overlap_ratio` over-segment some single-column pages (ARD 0.87 / 3.36 / 2.12),
-   whereas the coordinate-free strategies leave clean 1-col pages nearly untouched.
-   `histogram` is the best all-round (0.96 overall).
-3. **`projection` is functional but the weakest strategy on this corpus.** After
+   whereas naive leaves clean 1-col pages untouched (0.00). `histogram` is the best
+   all-round (0.48 overall).
+3. **`projection` is now functional and clears the target on 2-col (3.16).** After
    fixing its binarisation (adaptive Otsu threshold instead of a fixed `< 200`
-   cutoff, which had classified the whole toned scan as ink) it now detects a
-   column gutter where the scan contains a clean whitespace channel (e.g. Dublin
-   Gazette p003 → ~0 ARD) and abstains where the columns are tight or the scan is
-   noisy (p001/p004), scoring 15.42 on 2-col. This reflects the designed division of
-   labour — projection targets *degraded/faded* scans where line coverage is
-   incomplete, not clean printed columns where the coordinate strategies are
-   stronger. A representative evaluation of projection's intended niche (faded
-   handwritten material) is future work.
+   cutoff, which had classified the whole toned scan as ink) it detects the column
+   gutter where the scan has a clean whitespace channel (the Wicklow book-gutter, the
+   interior Gazette page → ~0). Its high SD (±7.63) reflects tight-gutter pages with
+   no clean channel — the boundary of an image-based method. Its designed niche is
+   *degraded/faded* scans with incomplete line coverage; a representative evaluation
+   of that niche is future work.
 
 ### Engine parity (browser vs Python)
 
@@ -98,5 +98,6 @@ identical on all reported pages.)
   Residual error sources: placement of centered sub-headers near the gutter and
   of narrow centered lines (e.g. page numbers) not caught by the width-based
   spanning test. Effect is at most one or two lines per page.
-- N is small and the corpus is one newspaper title for 2-col; treat as a
-  formative accuracy check, triangulated with the per-page CSVs in `tests/results/`.
+- N is still modest (22 pages), but the 2-col figures now span **two independent
+  titles** (Dublin Gazette + Wicklow Grand Jury); treat as a formative accuracy
+  check, triangulated with the per-page CSVs in `tests/results/`.

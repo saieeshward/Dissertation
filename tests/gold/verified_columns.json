@@ -1,12 +1,123 @@
 {
  "_doc": "Eye-verified column layout per page. Column count and gutter x-positions were confirmed by viewing the page scans (see EVAL_README). gutters = x-coordinates of column boundaries in image pixels; a line is assigned to column = number of gutters its center_x exceeds. Pages absent here fall back to auto-detection and are NOT part of the reported table. The 3-column Dublin Gazette 1771 is deliberately excluded (tabular/dense anomaly, dropped per supervisor decision).",
- "one-column/handwritten_StatePapers_TNA_SP_63_313/transcript/sp063-313-000_0004_1.xml": {"ncols": 1, "gutters": []},
- "one-column/handwritten_StatePapers_TNA_SP_63_313/transcript/sp063-313-000_0006_3.xml": {"ncols": 1, "gutters": []},
- "one-column/handwritten_StatePapers_TNA_SP_63_313/transcript/sp063-313-000_0007_4.xml": {"ncols": 1, "gutters": []},
- "one-column/print_RegistryOfDeeds_IMC_1954_RoD_2/transcript/IMC_1954_RoD_2_009.xml": {"ncols": 1, "gutters": []},
- "one-column/print_RegistryOfDeeds_IMC_1954_RoD_2/transcript/IMC_1954_RoD_2_014.xml": {"ncols": 1, "gutters": []},
- "one-column/print_RegistryOfDeeds_IMC_1954_RoD_2/transcript/IMC_1954_RoD_2_019.xml": {"ncols": 1, "gutters": []},
- "two-column/print_DublinGazette_1800_DGZ_7045/transcript/DGZ_1800_7045_001.xml": {"ncols": 2, "gutters": [1180]},
- "two-column/print_DublinGazette_1800_DGZ_7045/transcript/DGZ_1800_7045_003.xml": {"ncols": 2, "gutters": [1000]},
- "two-column/print_DublinGazette_1800_DGZ_7045/transcript/DGZ_1800_7045_004.xml": {"ncols": 2, "gutters": [1126]}
+ "one-column/handwritten_StatePapers_TNA_SP_63_313/transcript/sp063-313-000_0004_1.xml": {
+  "ncols": 1,
+  "gutters": []
+ },
+ "one-column/handwritten_StatePapers_TNA_SP_63_313/transcript/sp063-313-000_0006_3.xml": {
+  "ncols": 1,
+  "gutters": []
+ },
+ "one-column/handwritten_StatePapers_TNA_SP_63_313/transcript/sp063-313-000_0007_4.xml": {
+  "ncols": 1,
+  "gutters": []
+ },
+ "one-column/print_RegistryOfDeeds_IMC_1954_RoD_2/transcript/IMC_1954_RoD_2_009.xml": {
+  "ncols": 1,
+  "gutters": []
+ },
+ "one-column/print_RegistryOfDeeds_IMC_1954_RoD_2/transcript/IMC_1954_RoD_2_014.xml": {
+  "ncols": 1,
+  "gutters": []
+ },
+ "one-column/print_RegistryOfDeeds_IMC_1954_RoD_2/transcript/IMC_1954_RoD_2_019.xml": {
+  "ncols": 1,
+  "gutters": []
+ },
+ "two-column/print_DublinGazette_1800_DGZ_7045/transcript/DGZ_1800_7045_001.xml": {
+  "ncols": 2,
+  "gutters": [
+   1180
+  ]
+ },
+ "two-column/print_DublinGazette_1800_DGZ_7045/transcript/DGZ_1800_7045_003.xml": {
+  "ncols": 2,
+  "gutters": [
+   1000
+  ]
+ },
+ "two-column/print_DublinGazette_1800_DGZ_7045/transcript/DGZ_1800_7045_004.xml": {
+  "ncols": 2,
+  "gutters": [
+   1126
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556466.xml": {
+  "ncols": 2,
+  "gutters": [
+   1348
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556467.xml": {
+  "ncols": 2,
+  "gutters": [
+   1364
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556468.xml": {
+  "ncols": 2,
+  "gutters": [
+   1406
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556469.xml": {
+  "ncols": 2,
+  "gutters": [
+   1437
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556470.xml": {
+  "ncols": 2,
+  "gutters": [
+   1483
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556471.xml": {
+  "ncols": 2,
+  "gutters": [
+   1452
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556472.xml": {
+  "ncols": 2,
+  "gutters": [
+   1346
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556473.xml": {
+  "ncols": 2,
+  "gutters": [
+   1383
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556474.xml": {
+  "ncols": 2,
+  "gutters": [
+   1539
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556475.xml": {
+  "ncols": 2,
+  "gutters": [
+   1442
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556476.xml": {
+  "ncols": 2,
+  "gutters": [
+   1410
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556477.xml": {
+  "ncols": 2,
+  "gutters": [
+   1495
+  ]
+ },
+ "two-column/print_WicklowGrandJury_1819/transcript/55556478.xml": {
+  "ncols": 2,
+  "gutters": [
+   1385
+  ]
+ }
 }
