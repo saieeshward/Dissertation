@@ -61,7 +61,13 @@ def detect_splits_projection(image_path: str | Path, page_width: float,
         raise ImportError("scipy is required for the projection strategy: pip install scipy")
 
     img = np.array(_PILImage.open(image_path).convert('L'))
-    binary = (img < 200).astype(np.uint8)  # 1 = ink, 0 = paper
+
+    # Binarise ink vs paper with an adaptive (Otsu) threshold, not a hardcoded
+    # cutoff. Aged/toned historical scans have a dark paper background (grey
+    # values well below any fixed 200 cutoff), which would classify the whole
+    # page as ink and flatten the projection profile so no gutter is ever found.
+    threshold = _otsu_threshold(img)
+    binary = (img < threshold).astype(np.uint8)  # 1 = ink, 0 = paper
 
     # Horizontal dilation with a 1×5 kernel bridges intra-word gaps before
     # column gap detection, preventing short white spaces from being reported
@@ -69,24 +75,56 @@ def detect_splits_projection(image_path: str | Path, page_width: float,
     dilated = binary_dilation(binary, structure=np.ones((1, 5)))
     profile = dilated.sum(axis=0)
 
+    # A column gap is a run where ink coverage stays near zero. Use a small
+    # fraction of the peak column ink rather than exactly zero, so a stray
+    # speck or ink bleed-through in the gutter does not defeat detection
+    # (mirrors the histogram strategy's coverage-threshold approach).
+    gap_threshold = max(1, int(profile.max() * 0.05)) if profile.size else 1
+
     in_gap = False
     gap_start = 0
     splits: list[float] = []
     for x, count in enumerate(profile):
-        if count == 0 and not in_gap:
+        if count <= gap_threshold and not in_gap:
             in_gap, gap_start = True, x
-        elif count > 0 and in_gap:
+        elif count > gap_threshold and in_gap:
             if (x - gap_start) >= min_gap_px:
                 splits.append((gap_start + x) / 2)
             in_gap = False
 
+    # Drop splits in the outer margins: the whitespace before the first column
+    # and after the last reads as a low-ink run but is not a column boundary.
+    img_width = img.shape[1]
+    edge = img_width * 0.10
+    splits = [s for s in splits if edge < s < img_width - edge]
+
     # Splits are in image-pixel x; rescale into document coordinate space, which
     # can be smaller than the scan when transcription used a downscaled copy.
-    img_width = img.shape[1]
     if img_width and abs(img_width - page_width) > 1:
         splits = [s * page_width / img_width for s in splits]
 
     return _merge_nearby_splits(splits, page_width, threshold_ratio=0.10)
+
+
+def _otsu_threshold(gray) -> int:
+    """Otsu's method: the grey level that maximises inter-class variance,
+    separating ink from paper without a hardcoded cutoff."""
+    import numpy as np
+
+    hist = np.histogram(gray, bins=256, range=(0, 256))[0].astype(float)
+    total = gray.size
+    if total == 0:
+        return 128
+    levels = np.arange(256)
+    w0 = np.cumsum(hist)
+    w1 = total - w0
+    cum_mu = np.cumsum(levels * hist)
+    mu_total = cum_mu[-1]
+    with np.errstate(divide='ignore', invalid='ignore'):
+        mu0 = np.where(w0 > 0, cum_mu / w0, 0.0)
+        mu1 = np.where(w1 > 0, (mu_total - cum_mu) / w1, 0.0)
+    between = w0 * w1 * (mu0 - mu1) ** 2
+    return int(np.argmax(between))
 
 
 # ─── Strategy 4: Overlap-Ratio Sort (Pattern Recognition 2024) ───────────────

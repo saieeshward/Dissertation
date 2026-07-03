@@ -51,25 +51,33 @@ Small N → report descriptively, not as inferential statistics.
 
 | category | naive | histogram | center_x | projection | overlap_ratio |
 |----------|------:|----------:|---------:|-----------:|--------------:|
-| 1-col (n=6) | 0.00 ± 0.00 | 0.87 ± 1.07 | 3.36 ± 4.14 | 0.00 ± 0.00 | 2.12 ± 4.55 |
-| 2-col (n=3) | 27.65 ± 6.64 | **1.15 ± 1.10** | **1.30 ± 1.14** | 27.65 ± 6.64 | 2.09 ± 1.69 |
-| ALL (n=9) | 9.22 ± 13.59 | **0.96 ± 1.09** | 2.67 ± 3.58 | 9.22 ± 13.59 | 2.11 ± 3.84 |
+| 1-col (n=6) | 0.00 ± 0.00 | 0.87 ± 1.07 | 3.36 ± 4.14 | 2.12 ± 4.60 | 2.12 ± 4.55 |
+| 2-col (n=3) | 27.65 ± 6.64 | **1.15 ± 1.10** | **1.30 ± 1.14** | 15.42 ± 11.05 | 2.09 ± 1.69 |
+| ALL (n=9) | 9.22 ± 13.59 | **0.96 ± 1.09** | 2.67 ± 3.58 | 6.55 ± 9.70 | 2.11 ± 3.84 |
 
 ### Findings
 
 1. **The geometric strategies meet the target on multi-column pages.** On 2-col,
    `histogram` (1.15), `center_x` (1.30) and `overlap_ratio` (2.09) all beat the
-   < 4.0 target and rival LayoutReader (1.31), while the naive baseline collapses
-   to 27.65 — far worse than the published 8.46, because this dense 2-column
-   newspaper interleaves badly. This is the headline accuracy result.
+   < 4.0 target, while the naive baseline collapses to 27.65 — far worse than the
+   published 8.46, because this dense 2-column newspaper interleaves badly. This is
+   the headline accuracy result. (For context, neural models report low-single-digit
+   ARD on their *own* benchmarks; ARD is not comparable across corpora, so this is a
+   range comparison, not a head-to-head.)
 2. **No single strategy wins both document classes.** `histogram`/`center_x`/
    `overlap_ratio` over-segment some single-column pages (ARD 0.87 / 3.36 / 2.12),
-   whereas `projection` leaves 1-col pages untouched (0.00). `histogram` is the
-   best all-round (0.96 overall).
-3. **`projection` does not perform column splits in this run** — it scores
-   identically to naive (27.65 on 2-col), i.e. it falls back to load order. This
-   matches the diagnosed projection-strategy issue (FINDINGS §1, P0 #2) and is a
-   tooling limitation, not a layout result.
+   whereas the coordinate-free strategies leave clean 1-col pages nearly untouched.
+   `histogram` is the best all-round (0.96 overall).
+3. **`projection` is functional but the weakest strategy on this corpus.** After
+   fixing its binarisation (adaptive Otsu threshold instead of a fixed `< 200`
+   cutoff, which had classified the whole toned scan as ink) it now detects a
+   column gutter where the scan contains a clean whitespace channel (e.g. Dublin
+   Gazette p003 → ~0 ARD) and abstains where the columns are tight or the scan is
+   noisy (p001/p004), scoring 15.42 on 2-col. This reflects the designed division of
+   labour — projection targets *degraded/faded* scans where line coverage is
+   incomplete, not clean printed columns where the coordinate strategies are
+   stronger. A representative evaluation of projection's intended niche (faded
+   handwritten material) is future work.
 
 ### Engine parity (browser vs Python)
 
