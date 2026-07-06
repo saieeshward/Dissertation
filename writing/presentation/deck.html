@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>seanc-has — viva pitch</title>
+<title>seanc-has: viva pitch</title>
 <style>
 :root{
   --paper:#f4ece0; --paper2:#efe6d6; --ink:#241f17; --muted:#6b5d4a;
@@ -80,7 +80,7 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
 <section class="slide on center">
   <div class="kicker">M.Sc. Computer Science · Trinity College Dublin</div>
   <h1 style="font-size:3rem;max-width:16ch">Recovering Reading Order in Multi-Column Historical Documents</h1>
-  <p class="lead" style="margin-top:18px"><b>seanc-has</b> — geometric layout recovery + a human-in-the-loop annotation tool</p>
+  <p class="lead" style="margin-top:18px"><b>seanc-has</b>: geometric layout recovery + a human-in-the-loop annotation tool</p>
   <div class="row" style="margin-top:30px;gap:40px;justify-content:center">
     <img class="tri" src="assets/trinity.png" alt="Trinity College Dublin">
     <div style="text-align:left" class="small muted">
@@ -94,7 +94,7 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
 <!-- 2 HOOK -->
 <section class="slide">
   <div class="kicker">The problem</div>
-  <h2>A recogniser reads the words — but in the wrong order</h2>
+  <h2>A recogniser reads the words, but in the wrong order</h2>
   <p class="muted small">On a multi-column page, HTR numbers lines top-to-bottom in image coordinates, not column-by-column.</p>
   <div class="row" style="margin-top:8px;flex:1">
     <svg viewBox="0 0 380 300" style="width:44%">
@@ -144,9 +144,9 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
   <h2>Millions of pages, and the record has to be right</h2>
   <div class="row" style="flex:1;margin-top:10px">
     <div class="grow">
-      <p>The <b>Virtual Treasury of Ireland</b> is digitising the Irish documentary record — census fragments, registers, multi-column newspapers and ledgers: <b>millions of pages</b>.</p>
-      <p style="margin-top:14px" class="lead"><b>The integrity of the historical record is paramount</b> — any automated reconstruction must be verifiable by a domain expert before it enters the canonical record.</p>
-      <p style="margin-top:14px">And human correction is <em>already</em> the norm: Nockels et al.'s review of 41 Transkribus projects finds line-level human correction in nearly all of them — the tooling just doesn't support it well.</p>
+      <p>The <b>Virtual Treasury of Ireland</b> is digitising the Irish documentary record (census fragments, registers, multi-column newspapers and ledgers): <b>millions of pages</b>.</p>
+      <p style="margin-top:14px" class="lead"><b>The integrity of the historical record is paramount</b>: any automated reconstruction must be verifiable by a domain expert before it enters the canonical record.</p>
+      <p style="margin-top:14px">And human correction is <em>already</em> the norm: Nockels et al.'s review of 41 Transkribus projects finds line-level human correction in nearly all of them; the tooling just doesn't support it well.</p>
     </div>
   </div>
   <div class="footer"><span>seanc-has</span><span>Why it matters</span></div>
@@ -157,8 +157,8 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
   <div class="kicker">The gap</div>
   <h2>Existing tools fail the person who actually does the work</h2>
   <div class="grid2" style="margin-top:14px;flex:1;align-content:center">
-    <div class="card"><span class="pill m">Transkribus</span><p class="small" style="margin-top:8px">A <b>black box</b> — the layout logic isn't configurable, and you can't tell it "this page is two columns" before it runs.</p></div>
-    <div class="card"><span class="pill m">Kraken</span><p class="small" style="margin-top:8px">Trainable — but needs <b>labelled data at a scale</b> most archival projects will never have.</p></div>
+    <div class="card"><span class="pill m">Transkribus</span><p class="small" style="margin-top:8px">A <b>black box</b>: the layout logic isn't configurable, and you can't tell it "this page is two columns" before it runs.</p></div>
+    <div class="card"><span class="pill m">Kraken</span><p class="small" style="margin-top:8px">Trainable, but needs <b>labelled data at a scale</b> most archival projects will never have.</p></div>
     <div class="card"><span class="pill m">LayoutReader / neural</span><p class="small" style="margin-top:8px">State-of-the-art accuracy, but needs a <b>GPU, a large training corpus</b>, and offers <b>no point of expert intervention</b>.</p></div>
     <div class="card" style="background:#f0ece0;border-color:var(--ox)"><span class="pill">The real user</span><p class="small" style="margin-top:8px">A <b>lone historian</b> can't deploy plugins, rent GPUs, or fine-tune models. They need a tool they can actually run.</p></div>
   </div>
@@ -184,7 +184,7 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
   <div class="kicker">The idea</div>
   <h1 style="max-width:20ch">Recover the order with geometry.<br>Let the historian verify and override.</h1>
   <p class="lead" style="margin-top:22px;max-width:40ch">A deliberate trade-off: <b class="ox">accuracy&nbsp;vs&nbsp;deployability</b>.</p>
-  <p class="big" style="margin-top:10px;max-width:34ch">"Not more accurate than a neural model — <span class="ox">deployable by a historian working alone</span>."</p>
+  <p class="big" style="margin-top:10px;max-width:34ch">"Not more accurate than a neural model: <span class="ox">deployable by a historian working alone</span>."</p>
   <div class="footer"><span>seanc-has</span><span>The idea</span></div>
 </section>
 
@@ -232,7 +232,7 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
 
     <rect x="540" y="210" width="350" height="96" class="bx"/>
     <text x="715" y="233" text-anchor="middle" class="t">Browser build · zero-install</text>
-    <text x="715" y="253" text-anchor="middle" class="s">JavaScript reimplementation — geometric strategies</text>
+    <text x="715" y="253" text-anchor="middle" class="s">JavaScript reimplementation: geometric strategies</text>
     <text x="715" y="272" text-anchor="middle" class="s">runs from a single HTML file</text>
     <text x="715" y="293" text-anchor="middle" class="s" style="fill:#3f6d3a;font-weight:700">history: IndexedDB</text>
 
@@ -251,11 +251,11 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
 
     <!-- OUTPUT -->
     <rect x="330" y="422" width="320" height="46" class="bx" style="stroke:#3f6d3a"/>
-    <text x="490" y="444" text-anchor="middle" class="t">PAGE XML out — lossless round-trip</text>
+    <text x="490" y="444" text-anchor="middle" class="t">PAGE XML out: lossless round-trip</text>
     <text x="490" y="461" text-anchor="middle" class="s">re-imports to Transkribus / archive (CER-WER = 0)</text>
   </svg>
   </div>
-  <div class="card small" style="margin:10px 0 26px"><b>Two runtimes, one behaviour</b> — the browser build is a JavaScript reimplementation, verified line-for-line against the Python engine: <b>identical reading orders on 37/37 test pages</b> for the geometric strategies it offers. The projection strategy needs the scan image + scipy, so it is <b>desktop-only</b>.</div>
+  <div class="card small" style="margin:10px 0 26px"><b>Two runtimes, one behaviour</b>: the browser build is a JavaScript reimplementation, verified line-for-line against the Python engine: <b>identical reading orders on 37/37 test pages</b> for the geometric strategies it offers. The projection strategy needs the scan image + scipy, so it is <b>desktop-only</b>.</div>
   <div class="footer"><span>seanc-has</span><span>Architecture</span></div>
 </section>
 
@@ -271,22 +271,22 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
     <div class="step"><b>5 · Sort</b><br>by baseline&nbsp;Y</div><div class="arrow">→</div>
     <div class="step"><b>6 · Re-merge</b><br>span lines by Y</div>
   </div>
-  <p class="lead">The result is a column-major reading order — a headline reads first, each column top-to-bottom, a footer reads last.</p>
-  <p class="small muted" style="margin-top:8px">Core: <span style="font-family:var(--sans)">sort_lines_by_column()</span> — a pure, testable function with no image or network dependency (the default strategy needs only the XML).</p>
+  <p class="lead">The result is a column-major reading order: a headline reads first, each column top-to-bottom, a footer reads last.</p>
+  <p class="small muted" style="margin-top:8px">Core: <span style="font-family:var(--sans)">sort_lines_by_column()</span>: a pure, testable function with no image or network dependency (the default strategy needs only the XML).</p>
   <div class="footer"><span>seanc-has</span><span>How the engine works</span></div>
 </section>
 
 <!-- 9 FOUR STRATEGIES -->
 <section class="slide">
   <div class="kicker">Configurable, not one-size-fits-all</div>
-  <h2>Four strategies — each for a documented failure mode</h2>
+  <h2>Four strategies, each for a documented failure mode</h2>
   <div class="grid4" style="margin-top:16px;flex:1;align-content:center">
     <div class="card"><span class="pill">Histogram</span><p class="small" style="margin-top:8px"><b>Default.</b> Column gaps from line-coverage. No image needed; robust to noise &amp; marginalia.</p></div>
     <div class="card"><span class="pill m">Centre-X</span><p class="small" style="margin-top:8px"><b>Baseline.</b> Gaps between line centres. Simple, transparent regression target.</p></div>
     <div class="card"><span class="pill m">Projection</span><p class="small" style="margin-top:8px"><b>Faded scans.</b> Whitespace gutters from the image itself, when lines are missing.</p></div>
     <div class="card"><span class="pill m">Overlap-ratio</span><p class="small" style="margin-top:8px"><b>Marginalia.</b> Pairwise comparator for spanning lines &amp; partial overlaps.</p></div>
   </div>
-  <p class="small" style="margin-top:12px"><b>Design decision:</b> a single "best" algorithm doesn't exist for heterogeneous archives — so the choice is <b>visible and configurable to the historian</b>, who can see the page.</p>
+  <p class="small" style="margin-top:12px"><b>Design decision:</b> a single "best" algorithm doesn't exist for heterogeneous archives, so the choice is <b>visible and configurable to the historian</b>, who can see the page.</p>
   <div class="footer"><span>seanc-has</span><span>Four strategies</span></div>
 </section>
 
@@ -294,16 +294,16 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
 <section class="slide">
   <div class="kicker">The solution, working</div>
   <h2>Open a two-column page → order recovered → correct it</h2>
-  <p class="quote" style="font-size:1.02rem;margin-top:6px">Design principle — "The user will not read tooltips, will not explore menus, and will choose the path of least resistance."</p>
+  <p class="quote" style="font-size:1.02rem;margin-top:6px">Design principle: "The user will not read tooltips, will not explore menus, and will choose the path of least resistance."</p>
   <div class="row" style="flex:1;margin-top:10px">
     <video class="shot grow" src="assets/clip-solution.mp4" muted loop playsinline></video>
     <div style="width:32%">
       <ul class="small">
-        <li>Load a folder — <b>nothing is uploaded</b>, all local</li>
+        <li>Load a folder: <b>nothing is uploaded</b>, all local</li>
         <li>The engine numbers lines <b>column-major</b> automatically</li>
         <li>Wrong? The historian fixes it with the <b>column buttons</b></li>
       </ul>
-      <p class="tiny muted" style="margin-top:12px">Recorded on the deployed browser build — the same tool participants use.</p>
+      <p class="tiny muted" style="margin-top:12px">Recorded on the deployed browser build, the same tool participants use.</p>
     </div>
   </div>
   <div class="footer"><span>seanc-has</span><span>The solution, working</span></div>
@@ -318,7 +318,7 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
     <div style="width:32%">
       <ul class="small">
         <li><b>Inline edit</b> the transcription; mark each line's status</li>
-        <li>Every save is <b>snapshotted</b> — the original is never lost</li>
+        <li>Every save is <b>snapshotted</b>: the original is never lost</li>
         <li><b>et-has</b>: a git-like store (blob · commit · diff) on desktop; IndexedDB in the browser</li>
         <li><b>Restore</b> any prior version, including "Original (imported)"</li>
       </ul>
@@ -333,17 +333,17 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
   <h2>The obvious ground truth <em>was the bug</em></h2>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px">
     <div class="flow">
-      <div class="step" style="border-color:var(--ox);padding:16px 12px"><b>Stored <span style="font-family:var(--sans)">readingOrder</span></b><br>row-major recogniser output — <span style="color:var(--ox);font-weight:700">the bug itself</span></div>
+      <div class="step" style="border-color:var(--ox);padding:16px 12px"><b>Stored <span style="font-family:var(--sans)">readingOrder</span></b><br>row-major recogniser output: <span style="color:var(--ox);font-weight:700">the bug itself</span></div>
       <div class="arrow">→</div>
-      <div class="step" style="padding:16px 12px"><b>The tell</b><br>the naive baseline scores <b>ARD ≈ 1.0</b> against it — near-perfect against a broken order</div>
+      <div class="step" style="padding:16px 12px"><b>The tell</b><br>the naive baseline scores <b>ARD ≈ 1.0</b> against it: near-perfect against a broken order</div>
       <div class="arrow">→</div>
-      <div class="step" style="border-color:var(--good);padding:16px 12px"><b>Eye-verified reference</b><br>column-major, read from the page — <b>not</b> from any strategy under test</div>
+      <div class="step" style="border-color:var(--good);padding:16px 12px"><b>Eye-verified reference</b><br>column-major, read from the page, <b>not</b> from any strategy under test</div>
     </div>
     <div class="row">
       <p class="small grow">Scoring against the stored index would reward the very error the tool exists to fix. The replacement reference was built by inspecting the scans, so the comparison isn't circular.</p>
       <div class="card" style="width:34%">
         <div class="pill">Takeaway</div>
-        <p class="small" style="margin-top:8px">Getting the metric right <em>was itself</em> a contribution — and a lesson in not trusting a convenient label.</p>
+        <p class="small" style="margin-top:8px">Getting the metric right <em>was itself</em> a contribution, and a lesson in not trusting a convenient label.</p>
       </div>
     </div>
   </div>
@@ -369,7 +369,7 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
         <tr><td>Naive (HTR order)</td><td class="win">0.00</td><td class="tiny">already exact</td></tr>
         <tr><td>Histogram</td><td>0.87</td><td></td></tr>
       </table>
-      <p class="small" style="margin-top:10px">On clean single-column pages the naive order is already exact — <b>no strategy wins everywhere</b>, which is why strategy choice is exposed to the user.</p>
+      <p class="small" style="margin-top:10px">On clean single-column pages the naive order is already exact: <b>no strategy wins everywhere</b>, which is why strategy choice is exposed to the user.</p>
     </div>
     <div style="width:44%">
     <svg viewBox="0 0 300 230" style="width:100%;max-height:270px">
@@ -384,8 +384,8 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
         <rect x="214" y="183" width="30" height="22" fill="#3f6d3a"/><text x="229" y="220">proj</text><text x="229" y="178" fill="#3f6d3a" font-weight="700">3.16</text>
       </g>
     </svg>
-    <p class="small" style="margin-top:12px">Across <b>all 22 pages</b>, histogram averages <b>0.48</b> — reached with <b>no training, no GPU</b>, on <b>two independent titles</b> (Dublin Gazette + Wicklow Grand Jury).</p>
-    <p class="tiny muted" style="margin-top:8px">Lower is better. Neural models report low-single-digit ARD <em>on their own benchmarks</em> — not a head-to-head comparison.</p>
+    <p class="small" style="margin-top:12px">Across <b>all 22 pages</b>, histogram averages <b>0.48</b>, reached with <b>no training, no GPU</b>, on <b>two independent titles</b> (Dublin Gazette + Wicklow Grand Jury).</p>
+    <p class="tiny muted" style="margin-top:8px">Lower is better. Neural models report low-single-digit ARD <em>on their own benchmarks</em>, not a head-to-head comparison.</p>
     </div>
   </div>
   <div class="footer"><span>seanc-has</span><span>Results</span></div>
@@ -398,7 +398,7 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
   <div class="row" style="flex:1;margin-top:10px">
     <div class="grow">
       <ul class="small">
-        <li><b>Remote, unmoderated, anonymous questionnaire</b> — 2 tasks; <b>SUS + PSSUQ</b> + open questions; small-N reported <b>descriptively</b></li>
+        <li><b>Remote, unmoderated, anonymous questionnaire</b>: 2 tasks; <b>SUS + PSSUQ</b> + open questions; small-N reported <b>descriptively</b></li>
         <li>Data collection <b>in progress</b></li>
       </ul>
       <p class="small" style="margin-top:16px">A pre-study pilot pass surfaced two usability issues (scan zoom, export format); both were fixed and redeployed before recruitment began.</p>
@@ -410,9 +410,9 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
 <!-- 16 PROS / CONS -->
 <section class="slide">
   <div class="kicker">Honest appraisal</div>
-  <h2>What it does — and doesn't — claim</h2>
+  <h2>What it does (and doesn't) claim</h2>
   <div class="grid4" style="margin-top:12px">
-    <div class="card" style="padding:10px 12px"><span class="pill g">H1 ✓ supported</span><p class="tiny" style="margin-top:6px">histogram <b>0.34</b> — well under the 4.0 target on two-column</p></div>
+    <div class="card" style="padding:10px 12px"><span class="pill g">H1 ✓ supported</span><p class="tiny" style="margin-top:6px">histogram <b>0.34</b>, well under the 4.0 target on two-column</p></div>
     <div class="card" style="padding:10px 12px"><span class="pill g">H2 ✓ supported</span><p class="tiny" style="margin-top:6px">naive <b>0.00</b> beats geometry on one-column</p></div>
     <div class="card" style="padding:10px 12px"><span class="pill m">H3 ⏳</span><p class="tiny" style="margin-top:6px">study in progress</p></div>
     <div class="card" style="padding:10px 12px"><span class="pill m">H4 ⏳</span><p class="tiny" style="margin-top:6px">study in progress</p></div>
@@ -421,20 +421,20 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
     <div class="card" style="border-color:var(--good)">
       <div class="pill g">Strengths</div>
       <ul class="small" style="margin-top:8px">
-        <li><b>Interpretable</b> — every column decision is visible &amp; overridable</li>
-        <li><b>Zero-cost</b> — no training data, no GPU, no cloud</li>
-        <li><b>Deployable</b> — offline browser + desktop, no account</li>
-        <li><b>Safe</b> — non-destructive, full version history</li>
-        <li><b>Interoperable</b> — lossless PAGE XML round-trip</li>
+        <li><b>Interpretable</b>: every column decision is visible &amp; overridable</li>
+        <li><b>Zero-cost</b>: no training data, no GPU, no cloud</li>
+        <li><b>Deployable</b>: offline browser + desktop, no account</li>
+        <li><b>Safe</b>: non-destructive, full version history</li>
+        <li><b>Interoperable</b>: lossless PAGE XML round-trip</li>
       </ul>
     </div>
     <div class="card" style="border-color:var(--ox)">
       <div class="pill">Limitations</div>
       <ul class="small" style="margin-top:8px">
-        <li><b>Modest N</b> — 22 verified pages (2 two-column titles); formative, not a benchmark</li>
-        <li><b>Single annotator</b> for the reference — no inter-annotator agreement yet</li>
-        <li><b>Geometric-only</b> — struggles on scattered handwriting &amp; tables</li>
-        <li><b>Not more accurate</b> than neural models — that was never the claim</li>
+        <li><b>Modest N</b>: 22 verified pages (2 two-column titles); formative, not a benchmark</li>
+        <li><b>Single annotator</b> for the reference: no inter-annotator agreement yet</li>
+        <li><b>Geometric-only</b>: struggles on scattered handwriting &amp; tables</li>
+        <li><b>Not more accurate</b> than neural models: that was never the claim</li>
       </ul>
     </div>
   </div>
@@ -446,9 +446,9 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
   <div class="kicker">Contributions</div>
   <h2>Two artefacts and a method</h2>
   <div class="grid2" style="margin-top:14px;flex:1;align-content:center">
-    <div class="card"><span class="pill gold">Artefact 1</span><p class="small" style="margin-top:8px"><b>The layout engine</b> — configurable geometric reading-order recovery over PAGE XML, four interchangeable strategies, valid PAGE XML out.</p></div>
-    <div class="card"><span class="pill gold">Artefact 2</span><p class="small" style="margin-top:8px"><b>seanc-has</b> — a no-code human-in-the-loop interface (+ <b>et-has</b> version control) for verifying, correcting and exporting.</p></div>
-    <div class="card"><span class="pill">Method</span><p class="small" style="margin-top:8px"><b>Mixed-methods evaluation</b> of a reading-order tool (ARD + SUS + PSSUQ) — uncommon in the literature — plus the ground-truth-correction procedure.</p></div>
+    <div class="card"><span class="pill gold">Artefact 1</span><p class="small" style="margin-top:8px"><b>The layout engine</b>: configurable geometric reading-order recovery over PAGE XML, four interchangeable strategies, valid PAGE XML out.</p></div>
+    <div class="card"><span class="pill gold">Artefact 2</span><p class="small" style="margin-top:8px"><b>seanc-has</b>: a no-code human-in-the-loop interface (+ <b>et-has</b> version control) for verifying, correcting and exporting.</p></div>
+    <div class="card"><span class="pill">Method</span><p class="small" style="margin-top:8px"><b>Mixed-methods evaluation</b> of a reading-order tool (ARD + SUS + PSSUQ), uncommon in the literature, plus the ground-truth-correction procedure.</p></div>
     <div class="card"><span class="pill">Open</span><p class="small" style="margin-top:8px"><b>Reproducible, open-source</b> pipeline with defined I/O formats and a re-runnable evaluation harness.</p></div>
   </div>
   <div class="footer"><span>seanc-has</span><span>Contributions</span></div>
@@ -459,9 +459,9 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
   <div class="kicker">Future work</div>
   <h2>Where it goes next</h2>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
-    <div class="card"><b>1 · LLM context-aware text correction</b> <span class="tiny muted">— the original research-plan objective, scoped out in favour of a deeper interface; now the natural next step (post-order OCR-error correction, historian as arbiter).</span></div>
-    <div class="card"><b>2 · Neural reading-order as a fifth strategy</b> <span class="tiny muted">— a LayoutReader-style model added alongside the geometric four, with the historian able to inspect and override it.</span></div>
-    <div class="card"><b>3 · Wider corpus</b> <span class="tiny muted">— Irish-language handwritten material (Ó Raghallaigh et al.) and larger multi-column sets, replicated with domain specialists on real archival workflows.</span></div>
+    <div class="card"><b>1 · LLM context-aware text correction:</b> <span class="tiny muted">the original research-plan objective, scoped out in favour of a deeper interface; now the natural next step (post-order OCR-error correction, historian as arbiter).</span></div>
+    <div class="card"><b>2 · Neural reading-order as a fifth strategy:</b> <span class="tiny muted">a LayoutReader-style model added alongside the geometric four, with the historian able to inspect and override it.</span></div>
+    <div class="card"><b>3 · Wider corpus:</b> <span class="tiny muted">Irish-language handwritten material (Ó Raghallaigh et al.) and larger multi-column sets, replicated with domain specialists on real archival workflows.</span></div>
   </div>
   <div class="footer"><span>seanc-has</span><span>Future work</span></div>
 </section>
@@ -470,24 +470,24 @@ kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);bord
 <section class="slide center">
   <img class="tri" src="assets/trinity.png" style="height:52px;margin-bottom:20px" alt="Trinity">
   <h1 style="max-width:20ch">It doesn't beat neural models on accuracy.<br><span class="ox">It removes their cost.</span></h1>
-  <p class="lead" style="margin-top:20px;max-width:44ch">Low-single-digit ARD on multi-column historical pages — no training, no GPU, no cloud — in an interpretable, offline, PAGE-XML-native tool built for a working historian.</p>
+  <p class="lead" style="margin-top:20px;max-width:44ch">Low-single-digit ARD on multi-column historical pages (no training, no GPU, no cloud) in an interpretable, offline, PAGE-XML-native tool built for a working historian.</p>
   <p class="small muted" style="margin-top:24px">Thank you · live tool: <b>saieeshward.github.io/seanc-has</b> · questions welcome</p>
   <div class="footer"><span>seanc-has</span><span>Sai Eeshwar Divaakar · TCD</span></div>
 </section>
 
 <!-- BACKUP · BIBLIOGRAPHY -->
 <section class="slide">
-  <div class="kicker">Backup — references</div>
+  <div class="kicker">Backup: references</div>
   <h2>Bibliography</h2>
   <div class="two-col-list bib" style="margin-top:12px;flex:1">
-    <p><b>Reading order &amp; layout</b><br>Wang et al. 2021 — LayoutReader (EMNLP). Quirós &amp; Vidal 2024 — RO in visually-rich docs (Pattern Recognition). Xu et al. 2020 — LayoutLM. Barman et al. 2021 — historical newspapers. Binmakhashen &amp; Mahmoud 2019 — DLA survey.</p>
-    <p style="margin-top:8px"><b>HTR platforms</b><br>Mühlberger et al. 2019 — Transkribus. Kiessling 2019 — Kraken. Wick et al. 2018 — Calamari. Smith 2007 — Tesseract. Li et al. 2023 — TrOCR.</p>
-    <p style="margin-top:8px"><b>PAGE XML &amp; tooling</b><br>Pletschacher &amp; Antonacopoulos 2010 — PAGE format. KNAW 2024 — pagexml toolkit.</p>
-    <p style="margin-top:8px"><b>Usability</b><br>Brooke 1996 — SUS. Lewis 1992 — PSSUQ.</p>
-    <p style="margin-top:8px"><b>Historical &amp; Irish</b><br>Nockels et al. 2022 — Transkribus in heritage (Archival Science). Ó Raghallaigh et al. 2022 — Irish-language HTR (LREC). Davis et al. 2019 — deep learning for historical docs.</p>
-    <p style="margin-top:8px"><b>Recent geometric RO</b><br>XY-Cut++ 2025 — interpretable multi-column reading order (differentiated: no human-in-the-loop, modern docs).</p>
+    <p><b>Reading order &amp; layout</b><br>Wang et al. 2021, LayoutReader (EMNLP). Quirós &amp; Vidal 2024, RO in visually-rich docs (Pattern Recognition). Xu et al. 2020, LayoutLM. Barman et al. 2021, historical newspapers. Binmakhashen &amp; Mahmoud 2019, DLA survey.</p>
+    <p style="margin-top:8px"><b>HTR platforms</b><br>Mühlberger et al. 2019, Transkribus. Kiessling 2019, Kraken. Wick et al. 2018, Calamari. Smith 2007, Tesseract. Li et al. 2023, TrOCR.</p>
+    <p style="margin-top:8px"><b>PAGE XML &amp; tooling</b><br>Pletschacher &amp; Antonacopoulos 2010, PAGE format. KNAW 2024, pagexml toolkit.</p>
+    <p style="margin-top:8px"><b>Usability</b><br>Brooke 1996, SUS. Lewis 1992, PSSUQ.</p>
+    <p style="margin-top:8px"><b>Historical &amp; Irish</b><br>Nockels et al. 2022, Transkribus in heritage (Archival Science). Ó Raghallaigh et al. 2022, Irish-language HTR (LREC). Davis et al. 2019, deep learning for historical docs.</p>
+    <p style="margin-top:8px"><b>Recent geometric RO</b><br>XY-Cut++ 2025, interpretable multi-column reading order (differentiated: no human-in-the-loop, modern docs).</p>
   </div>
-  <div class="footer"><span>seanc-has</span><span>Backup — References</span></div>
+  <div class="footer"><span>seanc-has</span><span>Backup: References</span></div>
 </section>
 
 </div>

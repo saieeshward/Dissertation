@@ -9,14 +9,14 @@ This chapter describes how the design from Chapter~\ref{chap:design} was realise
 The implementation is organised into four logical groupings: the layout engine, the desktop application host, the frontend, and supporting tests. Each Python module has a single responsibility:
 
 \begin{itemize}
-    \item \texttt{src/layout\_engine.py} --- PAGE XML / JSON parsing, line normalisation, the top-level \texttt{sort\_lines\_by\_column} entry point, and rendering of reconstructed layouts.
-    \item \texttt{src/column\_strategies.py} --- the projection-profile and overlap-ratio strategies, plus the \texttt{STRATEGIES} registry exposed to the frontend.
-    \item \texttt{src/geometry.py} --- shared low-level primitives used by both of the above: \texttt{detect\_splits\_histogram}, \texttt{detect\_splits\_center\_x}, \texttt{spanning\_threshold}, and \texttt{merge\_nearby\_splits}.
-    \item \texttt{src/metrics.py} --- the evaluation metrics: \texttt{reading\_order\_ard}, \texttt{cer}, \texttt{wer}.
-    \item \texttt{src/annotation\_viz.py} --- a standalone HTML annotation exporter retained as a fall-back distribution format.
-    \item \texttt{src/batch\_processor.py} --- bulk processing CLI for whole-corpus runs.
-    \item \texttt{app.py} --- PyWebView host process and Python$\leftrightarrow$JS API bridge.
-    \item \texttt{frontend/seanc-has.html} --- the entire \textit{seanc-has} user interface as a single self-contained HTML document.
+    \item \texttt{src/layout\_engine.py}: PAGE XML / JSON parsing, line normalisation, the top-level \texttt{sort\_lines\_by\_column} entry point, and rendering of reconstructed layouts.
+    \item \texttt{src/column\_strategies.py}: the projection-profile and overlap-ratio strategies, plus the \texttt{STRATEGIES} registry exposed to the frontend.
+    \item \texttt{src/geometry.py}: shared low-level primitives used by both of the above: \texttt{detect\_splits\_histogram}, \texttt{detect\_splits\_center\_x}, \texttt{spanning\_threshold}, and \texttt{merge\_nearby\_splits}.
+    \item \texttt{src/metrics.py}: the evaluation metrics: \texttt{reading\_order\_ard}, \texttt{cer}, \texttt{wer}.
+    \item \texttt{src/annotation\_viz.py}: a standalone HTML annotation exporter retained as a fall-back distribution format.
+    \item \texttt{src/batch\_processor.py}: bulk processing CLI for whole-corpus runs.
+    \item \texttt{app.py}: PyWebView host process and Python$\leftrightarrow$JS API bridge.
+    \item \texttt{frontend/seanc-has.html}: the entire \textit{seanc-has} user interface as a single self-contained HTML document.
 \end{itemize}
 
 This deliberate separation lets the layout engine be exercised both interactively (through the desktop application) and non-interactively (through the batch processor). It also keeps the geometric algorithms testable in isolation; the unit-test suite in \texttt{tests/} runs against the geometry and metric modules without instantiating the GUI.
@@ -39,7 +39,7 @@ detected_ns = root.tag.split('}')[0].lstrip('{') if '}' in root.tag else \
 ns = {'ns': detected_ns}
 \end{lstlisting}
 
-Region-level reading order is resolved before line-level ordering. PAGE XML records reading order in two places: a \texttt{<ReadingOrder>} element listing region IDs, and a per-line \texttt{custom="readingOrder \{index:N;\}"} attribute. The parser respects both --- regions are ordered by the \texttt{<ReadingOrder>} element when present, and within each region lines are sorted by their custom index when at least one line has one (\texttt{layout\_engine.py:213}). This faithful reproduction is important: the engine should never silently re-order content that the source already ordered correctly.
+Region-level reading order is resolved before line-level ordering. PAGE XML records reading order in two places: a \texttt{<ReadingOrder>} element listing region IDs, and a per-line \texttt{custom="readingOrder \{index:N;\}"} attribute. The parser respects both: regions are ordered by the \texttt{<ReadingOrder>} element when present, and within each region lines are sorted by their custom index when at least one line has one (\texttt{layout\_engine.py:213}). This faithful reproduction is important: the engine should never silently re-order content that the source already ordered correctly.
 
 Line geometry is normalised through \texttt{\_make\_line} into a dictionary with keys \texttt{text}, \texttt{bbox}, \texttt{points}, \texttt{baseline\_points}, \texttt{center\_x}, and \texttt{sort\_y}. The \texttt{bbox} is a $(x, y, w, h)$ tuple derived from the polygon points via \texttt{get\_bounding\_box}; the \texttt{sort\_y} is taken from the baseline midpoint where available, falling back to the bbox centre when the source has no baseline. This single dictionary structure is used uniformly by every downstream component.
 
@@ -68,7 +68,7 @@ The threshold for ``spanning'' is itself data-driven. \texttt{spanning\_threshol
 \subsection{Output and Re-Emission}
 \label{sec:impl-output}
 
-The engine emits two artefacts: an annotated PAGE XML document with the recovered \texttt{readingOrder} written into the custom attributes, and an optional reconstructed image of the document text drawn at the original coordinates (\texttt{draw\_layout}, \texttt{layout\_engine.py:473}). The reconstructed image is primarily a debugging aid --- it lets a human compare the recovered reading order against the original scan at a glance --- but it is also useful as a thumbnail when the source scan is unavailable.
+The engine emits two artefacts: an annotated PAGE XML document with the recovered \texttt{readingOrder} written into the custom attributes, and an optional reconstructed image of the document text drawn at the original coordinates (\texttt{draw\_layout}, \texttt{layout\_engine.py:473}). The reconstructed image is primarily a debugging aid, letting a human compare the recovered reading order against the original scan at a glance, but it is also useful as a thumbnail when the source scan is unavailable.
 
 PAGE XML round-tripping is the contract that makes the system useful in real archival workflows. A Transkribus user can export a document, run it through the engine, and re-import the result without losing any other annotations. This contract is enforced by treating the parser and emitter as inverses: every region attribute, every custom field, every namespace declaration that the parser reads is preserved verbatim on the way out.
 
@@ -96,7 +96,7 @@ To prevent a single straddling line from being misinterpreted as a column gap, t
 
 The projection strategy (\texttt{column\_strategies.py:41}, \texttt{detect\_splits\_projection}) operates on the source scan image rather than on coordinate data. It binarises the image at threshold 200 (\texttt{1 = ink, 0 = paper}), dilates horizontally with a $1\times5$ kernel to bridge intra-word whitespace, sums vertically to obtain a coverage profile, and reports zero-coverage runs of at least \texttt{min\_gap\_px = 15} pixels as column gaps.
 
-This is the only strategy that can detect column structure in regions where HTR has missed lines entirely. On a degraded scan where the recogniser produced no text in the bottom third of column~B, the histogram strategy sees no lines to cluster and would happily merge column~A and column~C into a single wide column; the projection strategy still sees the white gap between the original columns and reports it correctly. The cost is a hard dependency on \texttt{scipy} for the binary dilation, and a requirement that the source scan be available --- both of which prevent it from being the default.
+This is the only strategy that can detect column structure in regions where HTR has missed lines entirely. On a degraded scan where the recogniser produced no text in the bottom third of column~B, the histogram strategy sees no lines to cluster and would happily merge column~A and column~C into a single wide column; the projection strategy still sees the white gap between the original columns and reports it correctly. The cost is a hard dependency on \texttt{scipy} for the binary dilation, and a requirement that the source scan be available, both of which prevent it from being the default.
 
 The dilation approach follows Barman et al.\ \cite{barman2021historical} \S3.1: short bursts of whitespace that genuinely belong to intra-line gaps are bridged before the gap detector runs, and only the genuinely page-spanning white channels survive.
 
@@ -155,7 +155,7 @@ The output directory structure mirrors the input but inserts \texttt{images/} an
 
 \textit{seanc-has} is the interactive face of the system: a cross-platform desktop application that surfaces the layout engine's output to a historian and lets them inspect, correct, and export the result. The application runs as a single process composed of a Python host (\texttt{app.py}) and an HTML/JavaScript frontend (\texttt{frontend/seanc-has.html}) bridged through PyWebView's \texttt{js\_api} mechanism.
 
-The choice of PyWebView over an Electron-style runtime was deliberate: PyWebView ships an entire end-user application in a handful of megabytes (compared to over 100~MB for an Electron bundle), uses the host OS's native WebView so the application looks like a native application on macOS and Windows, and --- crucially --- keeps the layout-engine Python code in-process. There is no IPC overhead and no second language to maintain.
+The choice of PyWebView over an Electron-style runtime was deliberate: PyWebView ships an entire end-user application in a handful of megabytes (compared to over 100~MB for an Electron bundle), uses the host OS's native WebView so the application looks like a native application on macOS and Windows, and, crucially, keeps the layout-engine Python code in-process. There is no IPC overhead and no second language to maintain.
 
 \subsection{The PyWebView Host}
 \label{sec:impl-pywebview-host}
@@ -163,13 +163,13 @@ The choice of PyWebView over an Electron-style runtime was deliberate: PyWebView
 \texttt{app.py} creates a single \texttt{webview.create\_window} pointing at the bundled HTML file, exposes an \texttt{Api} class as the \texttt{js\_api}, and registers two window event handlers: \texttt{on\_closing} and \texttt{on\_closed}. The \texttt{Api} class exposes the functions JavaScript can call back into Python:
 
 \begin{itemize}
-    \item \texttt{analyze(xml\_text, num\_cols, strategy, img\_b64)} --- the primary bridge. JS passes raw PAGE XML and (optionally) a base64-encoded scan; Python returns a JSON-serialisable layout result.
-    \item \texttt{save\_xml(abs\_path, content)} --- write edited XML back to its original on-disk path.
-    \item \texttt{save\_png\_data(png\_b64, filename)} --- save a canvas-rendered annotation overlay via a native file dialog.
-    \item \texttt{open\_dialog(mode, accept)} --- present a native folder- or file-picker.
-    \item \texttt{set\_dirty(dirty)} --- propagate the JS-side unsaved-edits flag into Python so the closing dialog can be skipped when there is nothing to save.
-    \item \texttt{force\_close()} --- terminate the application cleanly.
-    \item \texttt{get\_strategies()} --- enumerate the strategies registered in \texttt{column\_strategies.STRATEGIES}.
+    \item \texttt{analyze(xml\_text, num\_cols, strategy, img\_b64)}: the primary bridge. JS passes raw PAGE XML and (optionally) a base64-encoded scan; Python returns a JSON-serialisable layout result.
+    \item \texttt{save\_xml(abs\_path, content)}: write edited XML back to its original on-disk path.
+    \item \texttt{save\_png\_data(png\_b64, filename)}: save a canvas-rendered annotation overlay via a native file dialog.
+    \item \texttt{open\_dialog(mode, accept)}: present a native folder- or file-picker.
+    \item \texttt{set\_dirty(dirty)}: propagate the JS-side unsaved-edits flag into Python so the closing dialog can be skipped when there is nothing to save.
+    \item \texttt{force\_close()}: terminate the application cleanly.
+    \item \texttt{get\_strategies()}: enumerate the strategies registered in \texttt{column\_strategies.STRATEGIES}.
 \end{itemize}
 
 PyInstaller packaging is supported via the standard frozen-binary detection idiom at the top of the file: when \texttt{sys.frozen} is set, paths are resolved relative to \texttt{sys.\_MEIPASS} instead of \texttt{\_\_file\_\_}. This single check is enough to make the same source file run both from \texttt{python app.py} during development and from a packaged \texttt{.app} bundle in distribution.
@@ -186,7 +186,7 @@ The UI is organised into two top-level phases controlled by \texttt{display} tog
 
 The gallery view is the application's home screen after content has been loaded. When multiple folders have been uploaded it renders folder cards; clicking a folder card drills in to the per-page gallery for that folder. A ``$\leftarrow$ Back to folders'' button on the upload screen lets the user return to the gallery when at least one folder has already been loaded, addressing the navigation gap identified in the supervisor meeting (see Section~\ref{sec:design-ux}).
 
-Folder grouping is derived from the upload context: files uploaded together with a folder picker share a \texttt{group} attribute; single-file uploads have no group and appear as standalone cards at the folder root. This grouping is purely in-memory --- the application has no database --- but is preserved across the upload$\rightarrow$gallery$\rightarrow$viewer$\rightarrow$gallery loop so that a historian can work through a folder, return to the gallery, and pick up the next document without re-uploading.
+Folder grouping is derived from the upload context: files uploaded together with a folder picker share a \texttt{group} attribute; single-file uploads have no group and appear as standalone cards at the folder root. This grouping is purely in-memory (the application has no database) but is preserved across the upload$\rightarrow$gallery$\rightarrow$viewer$\rightarrow$gallery loop so that a historian can work through a folder, return to the gallery, and pick up the next document without re-uploading.
 
 \subsection{Side-by-Side Viewer}
 \label{sec:impl-viewer}
@@ -213,12 +213,12 @@ Edits are tracked through a single \texttt{isDirty} flag updated by \texttt{mark
 Three export paths are supported:
 
 \begin{enumerate}
-    \item \textbf{PAGE XML} --- the primary archival output. Edits are written back into the original on-disk XML when an absolute path is known (the native-dialog upload path); a browser-style download is offered as a fallback.
-    \item \textbf{PNG} --- a flat image of the scan plus overlay, suitable for inclusion in reports. Rendered through an HTML \texttt{<canvas>} element and saved through the \texttt{save\_png\_data} Python API.
-    \item \textbf{Standalone HTML book} --- the entire application bundled with the current dataset embedded as preloaded data, producing a single shareable file that runs in any browser without requiring Python.
+    \item \textbf{PAGE XML}: the primary archival output. Edits are written back into the original on-disk XML when an absolute path is known (the native-dialog upload path); a browser-style download is offered as a fallback.
+    \item \textbf{PNG}: a flat image of the scan plus overlay, suitable for inclusion in reports. Rendered through an HTML \texttt{<canvas>} element and saved through the \texttt{save\_png\_data} Python API.
+    \item \textbf{Standalone HTML book}: the entire application bundled with the current dataset embedded as preloaded data, producing a single shareable file that runs in any browser without requiring Python.
 \end{enumerate}
 
-The standalone HTML export is implemented by cloning the current DOM, stripping live dynamic content, embedding the page data as a JavaScript constant, and re-emitting the full stylesheet and script inline. The result is a single self-contained file --- it is, in effect, the application running as a static asset --- and is the format used for sharing review results with collaborators who do not have the application installed.
+The standalone HTML export is implemented by cloning the current DOM, stripping live dynamic content, embedding the page data as a JavaScript constant, and re-emitting the full stylesheet and script inline. The result is a single self-contained file (in effect, the application running as a static asset) and is the format used for sharing review results with collaborators who do not have the application installed.
 
 \subsection{Quit and Unsaved-Changes Handling}
 \label{sec:impl-quit}
