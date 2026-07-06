@@ -27,9 +27,29 @@ The four objectives of this dissertation are:
 \begin{enumerate}
     \item \textbf{Develop a configurable geometric layout engine} that parses PAGE XML transcriptions and re-orders text lines according to recovered multi-column reading order, with multiple interchangeable detection strategies suited to different document types.
     \item \textbf{Develop \textit{seanc-has}, a Human-in-the-Loop annotation interface} that enables historians to inspect, correct, and export the recovered reading order and transcribed text without requiring programming expertise, and that round-trips through PAGE XML for re-import into archival systems.
-    \item \textbf{Evaluate layout-recovery accuracy} using Average Relative Distance (ARD) \cite{wang2021layoutreader} against ground-truth annotations on a corpus of one-, two-, and three-column historical documents, with an ablation across the four detection strategies.
+    \item \textbf{Evaluate layout-recovery accuracy} using Average Relative Distance (ARD) \cite{wang2021layoutreader} against ground-truth annotations on a corpus of one- and two-column historical documents drawn from four archival sources, with an ablation across the four detection strategies.
     \item \textbf{Evaluate usability with domain specialists} using the System Usability Scale (SUS) \cite{brooke1996sus} and the Post-Study System Usability Questionnaire (PSSUQ) \cite{lewis1992pssuq} with historian participants, capturing both perceived usability after free exploration and task-specific effectiveness after a structured set of representative archival tasks.
 \end{enumerate}
+
+\section{Research Question and Hypotheses}
+\label{sec:research-question}
+
+The objectives above serve a single research question, stated here explicitly so that the evaluation in Chapter~\ref{chap:evaluation} can be read against it:
+
+\begin{quote}
+\emph{To what extent can interpretable geometric methods, surfaced to the domain expert through a Human-in-the-Loop interface, recover the reading order of multi-column historical documents with an accuracy and a usability sufficient for archival correction workflows?}
+\end{quote}
+
+The question has two halves --- one about the engine, one about the interface --- and the evaluation addresses them in turn. Four hypotheses make the question falsifiable:
+
+\begin{description}
+    \item[H1.] On multi-column pages, at least one geometric strategy achieves a mean ARD below the internal target of 4.0 derived in Chapter~\ref{chap:background} --- that is, geometric methods without training data, GPU inference, or a labelled corpus are accurate enough to be useful.
+    \item[H2.] No single strategy dominates across document classes: the strategy that best serves dense two-column print is not the strategy that best serves single-column manuscript material. If H2 holds, user-selectable strategies are a design requirement rather than a convenience.
+    \item[H3.] Historians without programming expertise can verify and correct recovered reading order using \textit{seanc-has} unaided --- measured by task completion in the usability study.
+    \item[H4.] The perceived usability of \textit{seanc-has} meets or exceeds the published SUS benchmark mean of 68 \cite{brooke1996sus}.
+\end{description}
+
+H1 and H2 are tested quantitatively in Sections~\ref{sec:eval-layout} and~\ref{sec:eval-ablation}; H3 and H4 are tested through the historian study in Section~\ref{sec:eval-user-study}. Given the deliberately small specialist sample, H3 and H4 are assessed descriptively rather than inferentially.
 
 \section{Existing Research}
 \label{sec:existing-research}

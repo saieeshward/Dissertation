@@ -79,7 +79,21 @@ The per-page results behind Table~\ref{tab:ard} expose the specific failure mode
 
 \textbf{Projection and the binarisation threshold.} The projection strategy initially scored identically to the naive baseline throughout, which diagnosis traced not to the gap-detection logic but to binarisation: a fixed ``ink if darker than 200'' cutoff classified the entire toned paper background of the historical scans as ink, flattening the projection profile so that no whitespace gutter could ever be found. Replacing the fixed cutoff with an adaptive Otsu threshold --- and relaxing the gap test from ``exactly zero ink'' to ``below a small fraction of peak ink,'' so a speck of bleed-through no longer defeats it --- makes the strategy work: on the interior two-column page, whose gutter is a clean whitespace channel, projection now recovers the boundary and scores near zero. On the remaining two-column pages the columns are set tight with no clean whitespace stripe in the image, and projection abstains (returning a single column) where the coordinate-based histogram still separates them from the line geometry. This is the expected boundary of an image-based method (Section~\ref{sec:impl-projection}): its advantage appears on degraded scans with dropped lines, not on clean print, and a representative evaluation of that niche is identified as future work in Chapter~\ref{chap:conclusion}.
 
-\todo[inline]{Insert one before/after figure: a two-column \emph{Dublin Gazette} page showing the naive (row-interleaved) numbering beside the histogram (column-major) numbering. The annotated PNGs are produced by the batch comparison script.}
+Figure~\ref{fig:ro-before-after} makes the headline result concrete on a representative two-column \emph{Dublin Gazette} page. The left panel shows the ordering a column-unaware system produces --- the naive top-down $y$-sort, in which the badge numbers alternate between the columns all the way down the page, so that lines 1, 3, 5 sit in one column and 2, 4, 6 in the other. The right panel shows the same 139 lines after correction by the histogram strategy, which auto-detects the two columns and their gutter: numbers 1--70 now run down the left column, the centred page-number line is interleaved at its vertical position by the spanning-line mechanism, and 72--139 continue down the right column. The interleaved order on the left is not a contrived worst case; it is what the transcription stream looks like to every downstream consumer before correction, and it is the input condition that produces the two-column naive ARD of 22.49 in Table~\ref{tab:ard}.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/ro-before.png}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/ro-after.png}
+    \end{minipage}
+    \caption{Reading order before and after correction on a two-column \emph{Dublin Gazette} page (1800, 139 lines). Left: naive top-down ordering --- badge numbers interleave across the two columns. Right: the histogram strategy's column-major ordering --- numbers run down the first column (blue), interleave the centred page-number line at its vertical position, then continue down the second column (green).}
+    \label{fig:ro-before-after}
+\end{figure}
 
 \section{Transcription Quality}
 \label{sec:eval-cer-wer}
@@ -92,7 +106,11 @@ To verify preservation, the transcribed text was extracted from each page's PAGE
 \label{sec:eval-user-study}
 
 \subsection{Participants and Procedure}
-\todo[inline]{Number of participants, recruitment context, session format (in-person / moderated remote / independent --- to be confirmed with Eamonn). Briefing protocol, free-exploration phase, structured task list, post-task questionnaires.}
+\label{sec:eval-participants}
+
+The study follows the remote, unmoderated design set out in Section~\ref{sec:design-eval-qual}. Each participant received a link to the deployed browser build of \textit{seanc-has} --- computationally identical to the evaluated engine, per the parity verification of Section~\ref{sec:eval-layout} --- with the test corpus preloaded, and a written task list (Appendix~\ref{app:tasks}) comprising an exploratory task on a single-column page and a correction task on a two-column page: checking the recovered reading order, correcting the column count where wrong, editing a transcription error, marking line statuses, saving, restoring through the version history, and exporting. Participants worked on their own devices, in their own time, with no researcher present and no session recording of any kind; on finishing they completed a single anonymous questionnaire (Appendix~\ref{app:questionnaires}) covering consent, background, per-task completion self-reports, SUS, PSSUQ, and five open-ended debrief questions.
+
+\todo[inline]{Fill on data close: number of participants, HTR-experience and device breakdown from the background questions, and per-task completion counts (Q: ``Were you able to do these things?'').}
 
 \subsection{SUS Results}
 \todo[inline]{Per-participant SUS scores. Mean, SD, comparison against the published SUS benchmark.}
