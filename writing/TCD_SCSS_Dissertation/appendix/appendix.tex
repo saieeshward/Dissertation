@@ -143,10 +143,10 @@ The user study is in progress at the time of writing; this appendix will hold th
 
 \todo[inline]{Per-participant raw scores for SUS and PSSUQ, anonymised. Per-task time-on-task and edit counts derived from the tool's own logs.}
 
-\chapter{Source Code}
+\chapter{System Components}
 \label{app:source}
 
-The complete source code of the system is released under the MIT licence. The system comprises the Python layout engine (\texttt{src/}); the \texttt{seanc-has} single-file annotation interface (\texttt{frontend/seanc-has.html}), which runs both inside a PyWebView desktop shell (\texttt{app.py}) and standalone in an ordinary web browser; the vendored \texttt{et-has} version store (\texttt{src/ET\_has/}); and the evaluation harness (\texttt{tests/}), consisting of the gold-standard builder (\texttt{build\_gold\_standard.py}), the evaluation runner (\texttt{run\_eval.py}), the verified column annotations (\texttt{gold/verified\_columns.json}), and the generated results (\texttt{results/}). The version described in this dissertation corresponds to commit \texttt{9d6a6f3} (6~July 2026). The repository is currently private; the code is available from the author on request.
+The system comprises the Python layout engine (\texttt{src/}); the \texttt{seanc-has} single-file annotation interface (\texttt{frontend/seanc-has.html}), which runs both inside a PyWebView desktop shell (\texttt{app.py}) and standalone in an ordinary web browser; the \texttt{et-has} version store (\texttt{src/ET\_has/}); and the evaluation harness (\texttt{tests/}), consisting of the gold-standard builder (\texttt{build\_gold\_standard.py}), the evaluation runner (\texttt{run\_eval.py}), the verified column annotations (\texttt{gold/verified\_columns.json}), and the generated results (\texttt{results/}).
 
 \begin{table}[H]
   \centering
