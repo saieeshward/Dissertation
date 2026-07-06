@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>seanc-has — viva pitch</title>
+<style>
+:root{
+  --paper:#f4ece0; --paper2:#efe6d6; --ink:#241f17; --muted:#6b5d4a;
+  --ox:#8c2f1b; --ox2:#a8412a; --gold:#b08a3e; --line:#d8cbb2; --good:#3f6d3a;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --sans:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1a140d;font-family:var(--serif);color:var(--ink)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.slide{
+  position:absolute;width:min(96vw,1280px);height:min(96vw*0.5625,720px);
+  background:var(--paper);border:1px solid #cbb;border-radius:10px;
+  box-shadow:0 18px 60px rgba(0,0,0,.5);padding:52px 64px;overflow:hidden;
+  opacity:0;pointer-events:none;transition:opacity .28s ease;
+  display:flex;flex-direction:column;
+}
+.slide.on{opacity:1;pointer-events:auto}
+.slide::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(120% 120% at 100% 0%, rgba(176,138,62,.06), transparent 55%);pointer-events:none}
+.kicker{font-family:var(--sans);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ox);font-weight:700;margin-bottom:14px}
+h1{font-size:2.6rem;line-height:1.08;font-weight:600;letter-spacing:-.01em}
+h2{font-size:1.9rem;line-height:1.12;font-weight:600;margin-bottom:8px}
+p,li{font-size:1.18rem;line-height:1.5;color:#2c261c}
+.lead{font-size:1.34rem;color:#37301f}
+.muted{color:var(--muted)}
+.ox{color:var(--ox)}
+b,strong{font-weight:700}
+em{font-style:italic;color:#4a3f2c}
+ul{margin:.4em 0 .4em 1.1em}
+li{margin:.34em 0}
+.big{font-size:2.1rem;font-weight:600;line-height:1.15}
+.center{align-items:center;justify-content:center;text-align:center}
+.row{display:flex;gap:26px;align-items:center}
+.grow{flex:1;min-width:0}
+.pill{display:inline-block;font-family:var(--sans);font-size:.72rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--ox);
+  padding:3px 9px;border-radius:20px}
+.pill.g{background:var(--good)} .pill.m{background:var(--muted)} .pill.gold{background:var(--gold);color:#231a08}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:9px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.shot{width:100%;border:1px solid var(--line);border-radius:7px;box-shadow:0 6px 18px rgba(70,50,25,.18);display:block}
+video.shot{background:#000}
+.small{font-size:.98rem} .tiny{font-size:.82rem}
+.quote{font-size:1.5rem;line-height:1.34;font-style:italic;color:#332c1d;border-left:4px solid var(--ox);padding-left:20px}
+table.ard{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:1.02rem}
+table.ard th,table.ard td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:center}
+table.ard th{color:var(--muted);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em}
+table.ard td:first-child,table.ard th:first-child{text-align:left}
+.win{color:var(--good);font-weight:700}.bad{color:var(--ox);font-weight:700}
+.footer{position:absolute;left:64px;right:64px;bottom:20px;display:flex;justify-content:space-between;
+  align-items:center;font-family:var(--sans);font-size:.74rem;color:var(--muted)}
+.hr{height:1px;background:var(--line);margin:14px 0}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--ox);z-index:50;transition:width .28s}
+#cnt{position:fixed;right:14px;bottom:12px;font-family:var(--sans);font-size:.72rem;color:#e9dcc4;z-index:50;opacity:.7}
+.tri{height:40px;opacity:.92}
+.flow{display:flex;align-items:stretch;gap:0;width:100%}
+.step{flex:1;background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:12px 8px;text-align:center;font-family:var(--sans);font-size:.82rem;line-height:1.25;position:relative;display:flex;flex-direction:column;justify-content:center}
+.step b{font-size:.9rem;color:var(--ink)}
+.arrow{display:flex;align-items:center;color:var(--gold);font-size:1.3rem;padding:0 4px}
+.two-col-list{columns:2;column-gap:34px}
+.bib{font-family:var(--sans);font-size:.82rem;line-height:1.4}
+.bib b{color:var(--ox)}
+kbd{font-family:var(--sans);background:#e6d9c2;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.8rem}
+</style>
+</head>
+<body>
+<div id="prog"></div><div id="cnt"></div>
+<div id="stage">
+
+<!-- 1 TITLE -->
+<section class="slide on center">
+  <div class="kicker">M.Sc. Computer Science · Trinity College Dublin</div>
+  <h1 style="font-size:3rem;max-width:16ch">Recovering Reading Order in Multi-Column Historical Documents</h1>
+  <p class="lead" style="margin-top:18px"><b>seanc-has</b> — geometric layout recovery + a human-in-the-loop annotation tool</p>
+  <div class="row" style="margin-top:30px;gap:40px;justify-content:center">
+    <img class="tri" src="assets/trinity.png" alt="Trinity College Dublin">
+    <div style="text-align:left" class="small muted">
+      <div><b class="ink" style="color:var(--ink)">Sai Eeshwar Divaakar</b></div>
+      <div>Supervisor: Prof. Declan O'Sullivan</div>
+      <div>School of Computer Science &amp; Statistics</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 HOOK -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>A recogniser reads the words — but in the wrong order</h2>
+  <p class="muted small">On a multi-column page, HTR numbers lines top-to-bottom in image coordinates, not column-by-column.</p>
+  <div class="row" style="margin-top:8px;flex:1">
+    <svg viewBox="0 0 380 300" style="width:44%">
+      <text x="10" y="20" font-family="var(--sans)" font-size="13" fill="#8c2f1b" font-weight="700">WHAT HTR GIVES YOU</text>
+      <!-- two columns, interleaved numbering -->
+      <g font-family="var(--sans)" font-size="13" fill="#241f17">
+        <rect x="10" y="34" width="165" height="230" fill="#efe6d6" stroke="#d8cbb2"/>
+        <rect x="205" y="34" width="165" height="230" fill="#efe6d6" stroke="#d8cbb2"/>
+        <!-- col A lines -->
+        <text x="22" y="60">① the king, whereas</text>
+        <text x="217" y="78">② our commons in</text>
+        <text x="22" y="104">③ parliament did</text>
+        <text x="217" y="122">④ solemnly resolve</text>
+        <text x="22" y="148">⑤ and thereupon</text>
+        <text x="217" y="166">⑥ the said lords</text>
+        <text x="22" y="192">⑦ ordered that</text>
+        <text x="217" y="210">⑧ the petition be</text>
+      </g>
+      <path d="M120 62 C 250 62, 90 80, 214 80" stroke="#a8412a" fill="none" stroke-width="1.6" marker-end="url(#a)"/>
+      <path d="M300 82 C 120 96, 200 104, 96 106" stroke="#a8412a" fill="none" stroke-width="1.6" marker-end="url(#a)"/>
+      <defs><marker id="a" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#a8412a"/></marker></defs>
+    </svg>
+    <div class="arrow" style="font-size:2rem">→</div>
+    <svg viewBox="0 0 380 300" style="width:44%">
+      <text x="10" y="20" font-family="var(--sans)" font-size="13" fill="#3f6d3a" font-weight="700">CORRECT READING ORDER</text>
+      <g font-family="var(--sans)" font-size="13" fill="#241f17">
+        <rect x="10" y="34" width="165" height="230" fill="#eef2e8" stroke="#c7d3bd"/>
+        <rect x="205" y="34" width="165" height="230" fill="#eef2e8" stroke="#c7d3bd"/>
+        <text x="22" y="60">① the king, whereas</text>
+        <text x="22" y="86">② parliament did</text>
+        <text x="22" y="112">③ and thereupon</text>
+        <text x="22" y="138">④ ordered that</text>
+        <text x="217" y="60">⑤ our commons in</text>
+        <text x="217" y="86">⑥ solemnly resolve</text>
+        <text x="217" y="112">⑦ the said lords</text>
+        <text x="217" y="138">⑧ the petition be</text>
+      </g>
+    </svg>
+  </div>
+  <p class="small"><b>One failure mode, silent and total:</b> genealogy search tears context apart, NLP trains on incoherent token streams, and an archive records the wrong order as canonical.</p>
+  <div class="footer"><span>seanc-has</span><span>The problem</span></div>
+</section>
+
+<!-- 3 WHY IT MATTERS -->
+<section class="slide">
+  <div class="kicker">Why it matters</div>
+  <h2>Millions of pages, and the record has to be right</h2>
+  <div class="row" style="flex:1;margin-top:10px">
+    <div class="grow">
+      <p>The <b>Virtual Treasury of Ireland</b> is digitising the Irish documentary record — census fragments, registers, multi-column newspapers and ledgers: <b>millions of pages</b>.</p>
+      <p style="margin-top:14px" class="lead"><b>The integrity of the historical record is paramount</b> — any automated reconstruction must be verifiable by a domain expert before it enters the canonical record.</p>
+      <p style="margin-top:14px">And human correction is <em>already</em> the norm: Nockels et al.'s review of 41 Transkribus projects finds line-level human correction in nearly all of them — the tooling just doesn't support it well.</p>
+    </div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Why it matters</span></div>
+</section>
+
+<!-- 4 WHY TOOLS FAIL -->
+<section class="slide">
+  <div class="kicker">The gap</div>
+  <h2>Existing tools fail the person who actually does the work</h2>
+  <div class="grid2" style="margin-top:14px;flex:1;align-content:center">
+    <div class="card"><span class="pill m">Transkribus</span><p class="small" style="margin-top:8px">A <b>black box</b> — the layout logic isn't configurable, and you can't tell it "this page is two columns" before it runs.</p></div>
+    <div class="card"><span class="pill m">Kraken</span><p class="small" style="margin-top:8px">Trainable — but needs <b>labelled data at a scale</b> most archival projects will never have.</p></div>
+    <div class="card"><span class="pill m">LayoutReader / neural</span><p class="small" style="margin-top:8px">State-of-the-art accuracy, but needs a <b>GPU, a large training corpus</b>, and offers <b>no point of expert intervention</b>.</p></div>
+    <div class="card" style="background:#f0ece0;border-color:var(--ox)"><span class="pill">The real user</span><p class="small" style="margin-top:8px">A <b>lone historian</b> can't deploy plugins, rent GPUs, or fine-tune models. They need a tool they can actually run.</p></div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>The gap</span></div>
+</section>
+
+<!-- 5 RQ + OBJECTIVES + HYPOTHESES -->
+<section class="slide">
+  <div class="kicker">Research question &amp; hypotheses</div>
+  <h2>The question, and what I set out to test</h2>
+  <p class="lead" style="margin-top:6px"><b>RQ.</b> Can interpretable geometric methods, surfaced through a human-in-the-loop interface, recover multi-column reading order with accuracy and usability sufficient for archival correction workflows?</p>
+  <div class="grid2" style="margin-top:18px;flex:1;align-content:center">
+    <div class="card"><span class="pill">H1</span><p class="small" style="margin-top:8px">At least one geometric strategy achieves <b>ARD &lt; 4.0</b> on multi-column pages.</p></div>
+    <div class="card"><span class="pill">H2</span><p class="small" style="margin-top:8px"><b>No single strategy wins</b> both document classes.</p></div>
+    <div class="card"><span class="pill">H3</span><p class="small" style="margin-top:8px">Historians <b>verify and correct unaided</b>.</p></div>
+    <div class="card"><span class="pill">H4</span><p class="small" style="margin-top:8px">Perceived usability <b>meets or exceeds the published SUS benchmark (68)</b>.</p></div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Research question &amp; hypotheses</span></div>
+</section>
+
+<!-- 6 CORE IDEA -->
+<section class="slide center">
+  <div class="kicker">The idea</div>
+  <h1 style="max-width:20ch">Recover the order with geometry.<br>Let the historian verify and override.</h1>
+  <p class="lead" style="margin-top:22px;max-width:40ch">A deliberate trade-off: <b class="ox">accuracy&nbsp;vs&nbsp;deployability</b>.</p>
+  <p class="big" style="margin-top:10px;max-width:34ch">"Not more accurate than a neural model — <span class="ox">deployable by a historian working alone</span>."</p>
+  <div class="footer"><span>seanc-has</span><span>The idea</span></div>
+</section>
+
+<!-- 7 ARCHITECTURE (merged) -->
+<section class="slide">
+  <div class="kicker">Architecture</div>
+  <h2>A drop-in post-processor for the Transkribus workflow</h2>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0">
+  <svg viewBox="0 0 980 500" style="width:100%;max-height:100%;font-family:var(--sans)">
+    <defs><marker id="ar" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b08a3e"/></marker></defs>
+    <style>
+      .bx{fill:#efe6d6;stroke:#d8cbb2;stroke-width:1.5;rx:8}
+      .t{fill:#241f17;font-size:15px;font-weight:700}
+      .s{fill:#6b5d4a;font-size:12.5px}
+      .cn{fill:#8c2f1b;stroke:#8c2f1b}
+      .pil{fill:#8c2f1b} .pilt{fill:#fff;font-size:11px;font-weight:700}
+      .lk{stroke:#b08a3e;stroke-width:2;fill:none}
+    </style>
+    <!-- INPUT -->
+    <rect x="340" y="8" width="300" height="46" class="bx"/>
+    <text x="490" y="30" text-anchor="middle" class="t">PAGE XML + scan image</text>
+    <text x="490" y="47" text-anchor="middle" class="s">Transkribus export (namespace auto-detected)</text>
+    <path class="lk" d="M490 54 L490 78" marker-end="url(#ar)"/>
+
+    <!-- ENGINE (shared) -->
+    <rect x="150" y="80" width="680" height="104" rx="8" fill="#f0ece0" stroke="#8c2f1b" stroke-width="2"/>
+    <text x="490" y="104" text-anchor="middle" class="t">Layout engine · sort_lines_by_column()  <tspan fill="#6b5d4a" font-weight="400" font-size="12px">(pure Python)</tspan></text>
+    <text x="490" y="123" text-anchor="middle" class="s">parse → detect splits → separate spanning → bucket by column → sort by Y → re-merge</text>
+    <!-- 4 strategy pills -->
+    <g>
+      <rect x="190" y="140" width="140" height="30" rx="15" class="pil"/><text x="260" y="160" text-anchor="middle" class="pilt">histogram (default)</text>
+      <rect x="345" y="140" width="110" height="30" rx="15" fill="#6b5d4a"/><text x="400" y="160" text-anchor="middle" class="pilt">centre-X</text>
+      <rect x="470" y="140" width="175" height="30" rx="15" fill="#6b5d4a"/><text x="557" y="160" text-anchor="middle" class="pilt">projection (desktop-only)</text>
+      <rect x="660" y="140" width="130" height="30" rx="15" fill="#6b5d4a"/><text x="725" y="160" text-anchor="middle" class="pilt">overlap-ratio</text>
+    </g>
+    <path class="lk" d="M330 184 L300 208" marker-end="url(#ar)"/>
+    <path class="lk" d="M650 184 L680 208" marker-end="url(#ar)"/>
+
+    <!-- TWO RUNTIMES -->
+    <rect x="90" y="210" width="350" height="96" class="bx"/>
+    <text x="265" y="233" text-anchor="middle" class="t">Desktop app · PyWebView</text>
+    <text x="265" y="253" text-anchor="middle" class="s">Python engine via the Api bridge</text>
+    <text x="265" y="272" text-anchor="middle" class="s">native file dialogs · offline</text>
+    <text x="265" y="293" text-anchor="middle" class="s" style="fill:#3f6d3a;font-weight:700">history: et-has (.sean/ git-like store)</text>
+
+    <rect x="540" y="210" width="350" height="96" class="bx"/>
+    <text x="715" y="233" text-anchor="middle" class="t">Browser build · zero-install</text>
+    <text x="715" y="253" text-anchor="middle" class="s">JavaScript reimplementation — geometric strategies</text>
+    <text x="715" y="272" text-anchor="middle" class="s">runs from a single HTML file</text>
+    <text x="715" y="293" text-anchor="middle" class="s" style="fill:#3f6d3a;font-weight:700">history: IndexedDB</text>
+
+    <!-- identical-output note between runtimes -->
+    <text x="490" y="262" text-anchor="middle" style="fill:#8c2f1b;font-size:12px;font-weight:700">verified</text>
+    <text x="490" y="277" text-anchor="middle" style="fill:#8c2f1b;font-size:12px;font-weight:700">identical</text>
+    <text x="490" y="292" text-anchor="middle" style="fill:#8c2f1b;font-size:12px;font-weight:700">orders</text>
+    <path class="lk" d="M265 306 L440 332" marker-end="url(#ar)"/>
+    <path class="lk" d="M715 306 L540 332" marker-end="url(#ar)"/>
+
+    <!-- VIEWER -->
+    <rect x="180" y="334" width="620" height="62" class="bx"/>
+    <text x="490" y="358" text-anchor="middle" class="t">seanc-has viewer</text>
+    <text x="490" y="378" text-anchor="middle" class="s">Side-by-side · Overlay · Table  |  inline edit · status marking · verify / override · restore</text>
+    <path class="lk" d="M490 396 L490 420" marker-end="url(#ar)"/>
+
+    <!-- OUTPUT -->
+    <rect x="330" y="422" width="320" height="46" class="bx" style="stroke:#3f6d3a"/>
+    <text x="490" y="444" text-anchor="middle" class="t">PAGE XML out — lossless round-trip</text>
+    <text x="490" y="461" text-anchor="middle" class="s">re-imports to Transkribus / archive (CER-WER = 0)</text>
+  </svg>
+  </div>
+  <div class="card small" style="margin:10px 0 26px"><b>Two runtimes, one behaviour</b> — the browser build is a JavaScript reimplementation, verified line-for-line against the Python engine: <b>identical reading orders on 37/37 test pages</b> for the geometric strategies it offers. The projection strategy needs the scan image + scipy, so it is <b>desktop-only</b>.</div>
+  <div class="footer"><span>seanc-has</span><span>Architecture</span></div>
+</section>
+
+<!-- 8 PIPELINE -->
+<section class="slide">
+  <div class="kicker">How the engine works</div>
+  <h2>Six geometric steps, no model, no training</h2>
+  <div class="flow" style="margin:26px 0 18px">
+    <div class="step"><b>1 · Parse</b><br>lines, coords, baseline&nbsp;Y</div><div class="arrow">→</div>
+    <div class="step"><b>2 · Detect splits</b><br>find column gutters</div><div class="arrow">→</div>
+    <div class="step"><b>3 · Spanning</b><br>pull out titles/rules</div><div class="arrow">→</div>
+    <div class="step"><b>4 · Bucket</b><br>by centre-X</div><div class="arrow">→</div>
+    <div class="step"><b>5 · Sort</b><br>by baseline&nbsp;Y</div><div class="arrow">→</div>
+    <div class="step"><b>6 · Re-merge</b><br>span lines by Y</div>
+  </div>
+  <p class="lead">The result is a column-major reading order — a headline reads first, each column top-to-bottom, a footer reads last.</p>
+  <p class="small muted" style="margin-top:8px">Core: <span style="font-family:var(--sans)">sort_lines_by_column()</span> — a pure, testable function with no image or network dependency (the default strategy needs only the XML).</p>
+  <div class="footer"><span>seanc-has</span><span>How the engine works</span></div>
+</section>
+
+<!-- 9 FOUR STRATEGIES -->
+<section class="slide">
+  <div class="kicker">Configurable, not one-size-fits-all</div>
+  <h2>Four strategies — each for a documented failure mode</h2>
+  <div class="grid4" style="margin-top:16px;flex:1;align-content:center">
+    <div class="card"><span class="pill">Histogram</span><p class="small" style="margin-top:8px"><b>Default.</b> Column gaps from line-coverage. No image needed; robust to noise &amp; marginalia.</p></div>
+    <div class="card"><span class="pill m">Centre-X</span><p class="small" style="margin-top:8px"><b>Baseline.</b> Gaps between line centres. Simple, transparent regression target.</p></div>
+    <div class="card"><span class="pill m">Projection</span><p class="small" style="margin-top:8px"><b>Faded scans.</b> Whitespace gutters from the image itself, when lines are missing.</p></div>
+    <div class="card"><span class="pill m">Overlap-ratio</span><p class="small" style="margin-top:8px"><b>Marginalia.</b> Pairwise comparator for spanning lines &amp; partial overlaps.</p></div>
+  </div>
+  <p class="small" style="margin-top:12px"><b>Design decision:</b> a single "best" algorithm doesn't exist for heterogeneous archives — so the choice is <b>visible and configurable to the historian</b>, who can see the page.</p>
+  <div class="footer"><span>seanc-has</span><span>Four strategies</span></div>
+</section>
+
+<!-- 10 SOLUTION IN ACTION -->
+<section class="slide">
+  <div class="kicker">The solution, working</div>
+  <h2>Open a two-column page → order recovered → correct it</h2>
+  <p class="quote" style="font-size:1.02rem;margin-top:6px">Design principle — "The user will not read tooltips, will not explore menus, and will choose the path of least resistance."</p>
+  <div class="row" style="flex:1;margin-top:10px">
+    <video class="shot grow" src="assets/clip-solution.mp4" muted loop playsinline></video>
+    <div style="width:32%">
+      <ul class="small">
+        <li>Load a folder — <b>nothing is uploaded</b>, all local</li>
+        <li>The engine numbers lines <b>column-major</b> automatically</li>
+        <li>Wrong? The historian fixes it with the <b>column buttons</b></li>
+      </ul>
+      <p class="tiny muted" style="margin-top:12px">Recorded on the deployed browser build — the same tool participants use.</p>
+    </div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>The solution, working</span></div>
+</section>
+
+<!-- 12 EDIT + SAFETY -->
+<section class="slide">
+  <div class="kicker">Correct, safely</div>
+  <h2>Edit the text · save without destroying the original</h2>
+  <div class="row" style="flex:1;margin-top:10px">
+    <video class="shot grow" src="assets/clip-edit-history.mp4" muted loop playsinline></video>
+    <div style="width:32%">
+      <ul class="small">
+        <li><b>Inline edit</b> the transcription; mark each line's status</li>
+        <li>Every save is <b>snapshotted</b> — the original is never lost</li>
+        <li><b>et-has</b>: a git-like store (blob · commit · diff) on desktop; IndexedDB in the browser</li>
+        <li><b>Restore</b> any prior version, including "Original (imported)"</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Correct, safely</span></div>
+</section>
+
+<!-- 13 GROUND TRUTH TWIST -->
+<section class="slide">
+  <div class="kicker">Evaluation · a methodological twist</div>
+  <h2>The obvious ground truth <em>was the bug</em></h2>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px">
+    <div class="flow">
+      <div class="step" style="border-color:var(--ox);padding:16px 12px"><b>Stored <span style="font-family:var(--sans)">readingOrder</span></b><br>row-major recogniser output — <span style="color:var(--ox);font-weight:700">the bug itself</span></div>
+      <div class="arrow">→</div>
+      <div class="step" style="padding:16px 12px"><b>The tell</b><br>the naive baseline scores <b>ARD ≈ 1.0</b> against it — near-perfect against a broken order</div>
+      <div class="arrow">→</div>
+      <div class="step" style="border-color:var(--good);padding:16px 12px"><b>Eye-verified reference</b><br>column-major, read from the page — <b>not</b> from any strategy under test</div>
+    </div>
+    <div class="row">
+      <p class="small grow">Scoring against the stored index would reward the very error the tool exists to fix. The replacement reference was built by inspecting the scans, so the comparison isn't circular.</p>
+      <div class="card" style="width:34%">
+        <div class="pill">Takeaway</div>
+        <p class="small" style="margin-top:8px">Getting the metric right <em>was itself</em> a contribution — and a lesson in not trusting a convenient label.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Evaluation</span></div>
+</section>
+
+<!-- 14 RESULTS -->
+<section class="slide">
+  <div class="kicker">Evaluation · results</div>
+  <h2>On multi-column pages, geometry meets the target</h2>
+  <div class="row" style="flex:1;margin-top:10px;gap:30px;align-items:flex-start">
+    <div style="width:52%">
+      <table class="ard">
+        <tr><th>2-column · n=16 · 2 titles</th><th>ARD</th><th></th></tr>
+        <tr><td>Naive (HTR order)</td><td class="bad">22.49</td><td class="tiny muted">collapses</td></tr>
+        <tr><td><b>Histogram</b></td><td class="win">0.34</td><td class="tiny">✓ &lt; 4.0</td></tr>
+        <tr><td>Centre-X</td><td class="win">3.34</td><td class="tiny">✓ &lt; 4.0</td></tr>
+        <tr><td>Projection</td><td class="win">3.16</td><td class="tiny">✓ &lt; 4.0</td></tr>
+        <tr><td>Overlap-ratio</td><td>4.10</td><td class="tiny" style="color:var(--ox);font-weight:700">misses 4.0</td></tr>
+      </table>
+      <table class="ard" style="margin-top:14px">
+        <tr><th>1-column · n=6</th><th>ARD</th><th></th></tr>
+        <tr><td>Naive (HTR order)</td><td class="win">0.00</td><td class="tiny">already exact</td></tr>
+        <tr><td>Histogram</td><td>0.87</td><td></td></tr>
+      </table>
+      <p class="small" style="margin-top:10px">On clean single-column pages the naive order is already exact — <b>no strategy wins everywhere</b>, which is why strategy choice is exposed to the user.</p>
+    </div>
+    <div style="width:44%">
+    <svg viewBox="0 0 300 230" style="width:100%;max-height:270px">
+      <line x1="40" y1="205" x2="292" y2="205" stroke="#241f17" stroke-width="1"/>
+      <!-- target line at 4.0 (scale ~7px/unit, baseline y=205) -->
+      <line x1="40" y1="177" x2="292" y2="177" stroke="#3f6d3a" stroke-dasharray="4 3" stroke-width="1.2"/>
+      <text x="292" y="174" text-anchor="end" font-family="var(--sans)" font-size="9" fill="#3f6d3a">target 4.0</text>
+      <g font-family="var(--sans)" font-size="10" fill="#241f17" text-anchor="middle">
+        <rect x="52" y="8" width="30" height="197" fill="#a8412a"/><text x="67" y="220">naive</text><text x="67" y="20" fill="#fff" font-weight="700">22.5</text>
+        <rect x="106" y="203" width="30" height="2" fill="#3f6d3a"/><text x="121" y="220">hist</text><text x="121" y="198" fill="#3f6d3a" font-weight="700">0.34</text>
+        <rect x="160" y="182" width="30" height="23" fill="#3f6d3a"/><text x="175" y="220">ctr-X</text><text x="175" y="177" fill="#3f6d3a" font-weight="700">3.34</text>
+        <rect x="214" y="183" width="30" height="22" fill="#3f6d3a"/><text x="229" y="220">proj</text><text x="229" y="178" fill="#3f6d3a" font-weight="700">3.16</text>
+      </g>
+    </svg>
+    <p class="small" style="margin-top:12px">Across <b>all 22 pages</b>, histogram averages <b>0.48</b> — reached with <b>no training, no GPU</b>, on <b>two independent titles</b> (Dublin Gazette + Wicklow Grand Jury).</p>
+    <p class="tiny muted" style="margin-top:8px">Lower is better. Neural models report low-single-digit ARD <em>on their own benchmarks</em> — not a head-to-head comparison.</p>
+    </div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Results</span></div>
+</section>
+
+<!-- 15 USABILITY -->
+<section class="slide">
+  <div class="kicker">Evaluation · usability</div>
+  <h2>A formative expert evaluation, with historians</h2>
+  <div class="row" style="flex:1;margin-top:10px">
+    <div class="grow">
+      <ul class="small">
+        <li><b>Remote, unmoderated, anonymous questionnaire</b> — 2 tasks; <b>SUS + PSSUQ</b> + open questions; small-N reported <b>descriptively</b></li>
+        <li>Data collection <b>in progress</b></li>
+      </ul>
+      <p class="quote small" style="margin-top:16px">"Quite a snazzy … impressive piece of work. In my opinion it is <b>better than Transkribus editing tools</b> if you address [zoom &amp; export]."</p>
+      <p class="tiny muted" style="margin-top:6px">— pre-study feedback — Dr Eamonn Kenny, advisor. Both issues were fixed and redeployed within a day.</p>
+    </div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Usability</span></div>
+</section>
+
+<!-- 16 PROS / CONS -->
+<section class="slide">
+  <div class="kicker">Honest appraisal</div>
+  <h2>What it does — and doesn't — claim</h2>
+  <div class="grid4" style="margin-top:12px">
+    <div class="card" style="padding:10px 12px"><span class="pill g">H1 ✓ supported</span><p class="tiny" style="margin-top:6px">histogram <b>0.34</b> — well under the 4.0 target on two-column</p></div>
+    <div class="card" style="padding:10px 12px"><span class="pill g">H2 ✓ supported</span><p class="tiny" style="margin-top:6px">naive <b>0.00</b> beats geometry on one-column</p></div>
+    <div class="card" style="padding:10px 12px"><span class="pill m">H3 ⏳</span><p class="tiny" style="margin-top:6px">study in progress</p></div>
+    <div class="card" style="padding:10px 12px"><span class="pill m">H4 ⏳</span><p class="tiny" style="margin-top:6px">study in progress</p></div>
+  </div>
+  <div class="grid2" style="margin-top:14px;flex:1">
+    <div class="card" style="border-color:var(--good)">
+      <div class="pill g">Strengths</div>
+      <ul class="small" style="margin-top:8px">
+        <li><b>Interpretable</b> — every column decision is visible &amp; overridable</li>
+        <li><b>Zero-cost</b> — no training data, no GPU, no cloud</li>
+        <li><b>Deployable</b> — offline browser + desktop, no account</li>
+        <li><b>Safe</b> — non-destructive, full version history</li>
+        <li><b>Interoperable</b> — lossless PAGE XML round-trip</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:var(--ox)">
+      <div class="pill">Limitations</div>
+      <ul class="small" style="margin-top:8px">
+        <li><b>Modest N</b> — 22 verified pages (2 two-column titles); formative, not a benchmark</li>
+        <li><b>Single annotator</b> for the reference — no inter-annotator agreement yet</li>
+        <li><b>Geometric-only</b> — struggles on scattered handwriting &amp; tables</li>
+        <li><b>Not more accurate</b> than neural models — that was never the claim</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Honest appraisal</span></div>
+</section>
+
+<!-- 17 CONTRIBUTIONS -->
+<section class="slide">
+  <div class="kicker">Contributions</div>
+  <h2>Two artefacts and a method</h2>
+  <div class="grid2" style="margin-top:14px;flex:1;align-content:center">
+    <div class="card"><span class="pill gold">Artefact 1</span><p class="small" style="margin-top:8px"><b>The layout engine</b> — configurable geometric reading-order recovery over PAGE XML, four interchangeable strategies, valid PAGE XML out.</p></div>
+    <div class="card"><span class="pill gold">Artefact 2</span><p class="small" style="margin-top:8px"><b>seanc-has</b> — a no-code human-in-the-loop interface (+ <b>et-has</b> version control) for verifying, correcting and exporting.</p></div>
+    <div class="card"><span class="pill">Method</span><p class="small" style="margin-top:8px"><b>Mixed-methods evaluation</b> of a reading-order tool (ARD + SUS + PSSUQ) — uncommon in the literature — plus the ground-truth-correction procedure.</p></div>
+    <div class="card"><span class="pill">Open</span><p class="small" style="margin-top:8px"><b>Reproducible, open-source</b> pipeline with defined I/O formats and a re-runnable evaluation harness.</p></div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Contributions</span></div>
+</section>
+
+<!-- 18 FUTURE WORK -->
+<section class="slide">
+  <div class="kicker">Future work</div>
+  <h2>Where it goes next</h2>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+    <div class="card"><b>1 · LLM context-aware text correction</b> <span class="tiny muted">— the original research-plan objective, scoped out in favour of a deeper interface; now the natural next step (post-order OCR-error correction, historian as arbiter).</span></div>
+    <div class="card"><b>2 · Neural reading-order as a fifth strategy</b> <span class="tiny muted">— a LayoutReader-style model added alongside the geometric four, with the historian able to inspect and override it.</span></div>
+    <div class="card"><b>3 · Wider corpus</b> <span class="tiny muted">— Irish-language handwritten material (Ó Raghallaigh et al.) and larger multi-column sets, replicated with domain specialists on real archival workflows.</span></div>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Future work</span></div>
+</section>
+
+<!-- CLOSE -->
+<section class="slide center">
+  <img class="tri" src="assets/trinity.png" style="height:52px;margin-bottom:20px" alt="Trinity">
+  <h1 style="max-width:20ch">It doesn't beat neural models on accuracy.<br><span class="ox">It removes their cost.</span></h1>
+  <p class="lead" style="margin-top:20px;max-width:44ch">Low-single-digit ARD on multi-column historical pages — no training, no GPU, no cloud — in an interpretable, offline, PAGE-XML-native tool built for a working historian.</p>
+  <p class="small muted" style="margin-top:24px">Thank you · live tool: <b>saieeshward.github.io/seanc-has</b> · questions welcome</p>
+  <div class="footer"><span>seanc-has</span><span>Sai Eeshwar Divaakar · TCD</span></div>
+</section>
+
+<!-- BACKUP · BIBLIOGRAPHY -->
+<section class="slide">
+  <div class="kicker">Backup — references</div>
+  <h2>Bibliography</h2>
+  <div class="two-col-list bib" style="margin-top:12px;flex:1">
+    <p><b>Reading order &amp; layout</b><br>Wang et al. 2021 — LayoutReader (EMNLP). Quirós &amp; Vidal 2024 — RO in visually-rich docs (Pattern Recognition). Xu et al. 2020 — LayoutLM. Barman et al. 2021 — historical newspapers. Binmakhashen &amp; Mahmoud 2019 — DLA survey.</p>
+    <p style="margin-top:8px"><b>HTR platforms</b><br>Mühlberger et al. 2019 — Transkribus. Kiessling 2019 — Kraken. Wick et al. 2018 — Calamari. Smith 2007 — Tesseract. Li et al. 2023 — TrOCR.</p>
+    <p style="margin-top:8px"><b>PAGE XML &amp; tooling</b><br>Pletschacher &amp; Antonacopoulos 2010 — PAGE format. KNAW 2024 — pagexml toolkit.</p>
+    <p style="margin-top:8px"><b>Usability</b><br>Brooke 1996 — SUS. Lewis 1992 — PSSUQ.</p>
+    <p style="margin-top:8px"><b>Historical &amp; Irish</b><br>Nockels et al. 2022 — Transkribus in heritage (Archival Science). Ó Raghallaigh et al. 2022 — Irish-language HTR (LREC). Davis et al. 2019 — deep learning for historical docs.</p>
+    <p style="margin-top:8px"><b>Recent geometric RO</b><br>XY-Cut++ 2025 — interpretable multi-column reading order (differentiated: no human-in-the-loop, modern docs).</p>
+  </div>
+  <div class="footer"><span>seanc-has</span><span>Backup — References</span></div>
+</section>
+
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  document.getElementById('prog').style.width=((i+1)/slides.length*100)+'%';
+  document.getElementById('cnt').textContent=(i+1)+' / '+slides.length;
+  document.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}});
+  const av=slides[i].querySelector('video');if(av){try{av.currentTime=0;av.play()}catch(e){}}}
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){show(i+1);e.preventDefault()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(i-1)}
+  else if(e.key==='Home'){show(0)}else if(e.key==='End'){show(slides.length-1)}
+  else if(e.key==='f'){document.documentElement.requestFullscreen?.()}});
+addEventListener('click',e=>{if(e.target.closest('a,video,button'))return;
+  show(i+(e.clientX>innerWidth*0.5?1:-1))});
+show(0);
+</script>
+</body>
+</html>
