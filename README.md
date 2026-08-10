@@ -15,14 +15,24 @@ Historical documents — newspapers, ledgers, registers — are transcribed line
 
 ```
 .
+├── app.py                     PyWebView desktop entry point
 ├── src/
 │   └── layout_engine.py       core library + CLI
+├── frontend/
+│   └── seanc-has.html         single-file annotation interface
+├── tests/                     evaluation harness + unit tests
 ├── data/                      datasets (gitignored)
 │   ├── One-Column-Handwritten/
 │   ├── One-Column-Print/
 │   ├── Two-Column-Print_new/
 │   └── Three-Column-Print/
-└── output/                    generated images and text (gitignored)
+├── output/                    generated images and text (gitignored)
+├── seanc-has.spec             PyInstaller build spec (macOS / Windows / Linux)
+├── installer/                 Windows Inno Setup script
+├── tools/                     icon-generation helper
+├── install.sh / install.ps1   one-command installers — see Download, below
+├── docs/INSTALL.md            end-user install guide
+└── .github/workflows/         CI: builds and releases all three platforms
 ```
 
 Each dataset folder follows this layout:
@@ -74,13 +84,41 @@ per-line status marking, non-destructive save + version history, and PAGE XML / 
 Run the desktop app with `python app.py` (or build a standalone bundle with `build.sh`); the same
 `frontend/seanc-has.html` also runs standalone in a browser.
 
-## Installation
+## Download — one click
+
+**👉 [Download the latest release](https://github.com/saieeshward/Disseration/releases/latest)** — pick the file for your OS and run it. No Python, no dependencies, nothing else to install.
+
+| OS | File to grab | What happens |
+|---|---|---|
+| macOS (Apple Silicon) | `seanc-has-*-macos-arm64.dmg` | Open the DMG, drag to Applications |
+| macOS (Intel) | `seanc-has-*-macos-x86_64.dmg` | Open the DMG, drag to Applications |
+| Windows 10 / 11 | `seanc-has-*-windows-x64-setup.exe` | Double-click, click through the installer |
+| Linux (x86_64) | `seanc-has-*-linux-x86_64.AppImage` | Mark as executable, double-click |
+
+Your OS will show a one-time security warning on first launch, since this is an unsigned research prototype rather than a commercial release — that's expected, and the exact click-path past it (for every OS) is in [`docs/INSTALL.md`](docs/INSTALL.md).
+
+### Prefer the terminal?
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/saieeshward/Disseration/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/saieeshward/Disseration/main/install.ps1 | iex
+```
+
+Both find the latest release automatically and install it — no need to open the Releases page at all.
+
+## Running from source
 
 ```bash
 pip install -r requirements.txt
+python app.py
 ```
 
-Requires Python 3.9+.
+Requires Python 3.9+. See `build.sh` / `seanc-has.spec` to produce a local package instead of using a prebuilt release.
 
 ## License
 

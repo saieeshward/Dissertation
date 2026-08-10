@@ -16,6 +16,7 @@ test-samples/
 
 # images & xml (dataset/source artefacts)
 *.png
+!frontend/assets/seanc-has-256.png
 *.jpg
 *.jpeg
 *.tif
@@ -60,3 +61,13 @@ prompts_to_do.md
 test_output.html
 vrti_mvp_outputs.json
 /*.xml
+
+# Dissertation writing — untracked going forward (2026-08-11); already-pushed
+# history on origin/main still contains it until history is rewritten.
+writing/
+
+# Working notes / internal-only docs — never tracked
+/Introduction.rtf
+/TableOfContents.rtf
+docs/PACKAGING.md
+viva-demo-documents/

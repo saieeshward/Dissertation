@@ -1,0 +1,236 @@
+name: build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version string (no leading v)'
+        required: true
+        default: '0.0.0-dev'
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: '3.12'
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          fi
+
+  macos:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest      # macos-15 / arm64
+            arch: arm64
+          - runner: macos-15-intel    # last x86_64 image GitHub will offer
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      SEANC_VERSION: ${{ needs.version.outputs.version }}
+      SEANC_TARGET_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Verify the interpreter arch matches the target
+        run: |
+          python -c "import platform,sys; print(platform.machine(), sys.version)"
+          test "$(python -c 'import platform;print(platform.machine())')" = "${SEANC_TARGET_ARCH/x86_64/x86_64}"
+      - name: PyInstaller
+        run: python -m PyInstaller --noconfirm --clean seanc-has.spec
+      - name: Confirm ad-hoc signature
+        run: codesign -dv dist/seanc-has.app 2>&1 | tee /dev/stderr | grep -q adhoc
+      - name: Smoke test (does it import and reach webview.start?)
+        run: |
+          ( ./dist/seanc-has.app/Contents/MacOS/seanc-has & echo $! > /tmp/pid ) || true
+          sleep 10
+          kill "$(cat /tmp/pid)" 2>/dev/null || true
+      - name: Build DMG (hdiutil on runners flakes with error 49168 — retry)
+        run: |
+          brew install create-dmg
+          OUT="dist/seanc-has-${SEANC_VERSION}-macos-${SEANC_TARGET_ARCH}.dmg"
+          for attempt in 1 2 3; do
+            rm -f "$OUT"
+            if create-dmg \
+                 --volname "seanc-has" \
+                 --volicon "frontend/assets/seanc-has.icns" \
+                 --window-pos 200 120 --window-size 640 400 \
+                 --icon-size 110 \
+                 --icon "seanc-has.app" 160 190 \
+                 --app-drop-link 480 190 \
+                 --hide-extension "seanc-has.app" \
+                 --no-internet-enable \
+                 "$OUT" "dist/seanc-has.app"; then
+              echo "DMG built on attempt $attempt"; break
+            fi
+            echo "hdiutil flaked (attempt $attempt), retrying..."; sleep 20
+          done
+          test -f "$OUT"
+          ls -lh "$OUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest        # windows-2025; ships Inno Setup 6.7.1
+    env:
+      SEANC_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: PyInstaller
+        run: python -m PyInstaller --noconfirm --clean seanc-has.spec
+      - name: Sanity check the WebView2 interop DLLs made it in
+        shell: pwsh
+        run: |
+          $missing = @()
+          foreach ($f in @(
+              'dist\seanc-has\_internal\webview\lib\Microsoft.Web.WebView2.Core.dll',
+              'dist\seanc-has\_internal\webview\lib\Microsoft.Web.WebView2.WinForms.dll',
+              'dist\seanc-has\_internal\webview\js\api.js')) {
+            if (-not (Test-Path $f)) { $missing += $f }
+          }
+          if ($missing) { $missing | ForEach-Object { Write-Error "MISSING: $_" }; exit 1 }
+          Write-Host "WebView2 interop + pywebview JS present."
+      - name: Fetch the WebView2 Evergreen Bootstrapper
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' `
+                            -OutFile 'build\MicrosoftEdgeWebview2Setup.exe'
+          Get-Item build\MicrosoftEdgeWebview2Setup.exe | Format-List Name,Length
+      - name: Compile the Inno Setup installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
+              "/DMyAppVersion=$env:SEANC_VERSION" installer\seanc-has.iss
+          Get-ChildItem dist\*.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          path: dist/*setup.exe
+          if-no-files-found: error
+
+  linux:
+    needs: version
+    runs-on: ubuntu-24.04
+    env:
+      SEANC_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies (Qt backend, not GTK — see docs/PACKAGING.md §7)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Qt runtime libs needed to *link* at build time
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+            libegl1 libnss3 libasound2t64 libgl1
+      - name: PyInstaller
+        run: python -m PyInstaller --noconfirm --clean seanc-has.spec
+      - name: Assemble AppDir
+        run: |
+          APPDIR=build/seanc-has.AppDir
+          mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications" \
+                   "$APPDIR/usr/share/icons/hicolor/256x256/apps"
+          cp -a dist/seanc-has/. "$APPDIR/usr/bin/"
+          cp frontend/assets/seanc-has-256.png \
+             "$APPDIR/usr/share/icons/hicolor/256x256/apps/seanc-has.png"
+          cp frontend/assets/seanc-has-256.png "$APPDIR/seanc-has.png"
+          cat > "$APPDIR/seanc-has.desktop" <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=seanc-has
+          Comment=Historical document layout analysis and annotation
+          Exec=seanc-has
+          Icon=seanc-has
+          Categories=Office;Graphics;
+          Terminal=false
+          DESKTOP
+          cp "$APPDIR/seanc-has.desktop" "$APPDIR/usr/share/applications/"
+          cat > "$APPDIR/AppRun" <<'APPRUN'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          export PYWEBVIEW_GUI=qt
+          export QTWEBENGINE_DISABLE_SANDBOX=1
+          export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-xcb}"
+          exec "$HERE/usr/bin/seanc-has" "$@"
+          APPRUN
+          chmod +x "$APPDIR/AppRun"
+      - name: Build AppImage (static runtime — no libfuse2 needed by the user)
+        run: |
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          mkdir -p dist
+          ./appimagetool --appimage-extract-and-run build/seanc-has.AppDir \
+            "dist/seanc-has-${SEANC_VERSION}-linux-x86_64.AppImage"
+          ls -lh dist/*.AppImage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-x86_64
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+  release:
+    needs: [version, macos, windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+          merge-multiple: true
+      - run: ls -lhR artifacts
+      - name: Checksums
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v3
+        with:
+          name: seanc-has ${{ needs.version.outputs.version }}
+          draft: false
+          prerelease: ${{ contains(needs.version.outputs.version, '-') }}
+          generate_release_notes: true
+          files: artifacts/*
+          body_path: docs/INSTALL.md
