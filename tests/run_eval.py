@@ -41,7 +41,13 @@ CATEGORY = {
 
 
 def gt_naive(lines, gold_order=None):
-    """Return (gt_ids, naive_ids, gt_coverage, n)."""
+    """Return (gt_ids, naive_ids, gt_coverage, n).
+
+    Two reference-free orderings are produced for every page: the naive
+    top-to-bottom y-sort (the layout-blind floor), and classical recursive
+    XY-cut (an external published comparator; see baseline_xycut.py, including
+    the caveat that the reference shares XY-cut's ordering model).
+    """
     n = len(lines)
     for i, l in enumerate(lines):
         l["_id"] = i
@@ -80,6 +86,8 @@ def main():
     from src.layout_engine import load_transcription, sort_lines_by_column, find_image
     from src.metrics import reading_order_ard
     from src.column_strategies import STRATEGIES
+    from tests.baseline_xycut import xycut_order
+    from tests.roundtrip import check_page
 
     corpus = Path(args.corpus) if args.corpus else root / "REAM_EESH" / "test-documents"
     out_dir = Path(args.output_dir) if args.output_dir else root / "tests" / "results"
@@ -93,15 +101,16 @@ def main():
             return
         gold = json.loads(gf.read_text())
 
-    strategies = ["naive"] + list(STRATEGIES)
+    strategies = ["naive", "xycut"] + list(STRATEGIES)
     rows = []
+    rt_rows = []
     for xml in sorted(corpus.rglob("transcript/*.xml")):
         rel = xml.relative_to(corpus)
         cat = CATEGORY.get(rel.parts[0], rel.parts[0])
         doc = rel.parts[1] if len(rel.parts) > 2 else rel.parts[0]
         img = find_image(xml)
         try:
-            lines, _ = load_transcription(str(xml), str(img) if img else None)
+            lines, page_size = load_transcription(str(xml), str(img) if img else None)
         except Exception as exc:
             print(f"  SKIP {xml.name}: {exc}")
             continue
@@ -117,8 +126,17 @@ def main():
 
         rows.append(dict(cat=cat, doc=doc, page=xml.stem, strategy="naive",
                          cols="", ard=reading_order_ard(gt, naive), lines=n, gt_cov=cov))
+        try:
+            xy = xycut_order(copy.deepcopy(lines))
+            xy_ard = reading_order_ard(gt, xy)
+        except Exception as exc:
+            xy_ard = float("nan")
+            print(f"  ERR {xml.name} [xycut]: {exc}")
+        rows.append(dict(cat=cat, doc=doc, page=xml.stem, strategy="xycut",
+                         cols="", ard=xy_ard, lines=n, gt_cov=cov))
         for strat in STRATEGIES:
             ld = copy.deepcopy(lines)
+            sld = None
             try:
                 sld, info = sort_lines_by_column(ld, strategy=strat,
                                                  image_path=str(img) if img else None)
@@ -129,6 +147,20 @@ def main():
                 print(f"  ERR {xml.name} [{strat}]: {exc}")
             rows.append(dict(cat=cat, doc=doc, page=xml.stem, strategy=strat,
                              cols=cols, ard=ard, lines=n, gt_cov=cov))
+            # Content-preservation check on the default strategy only: the
+            # round-trip is a property of the parser/emitter pair, not of which
+            # order the lines were put in before serialisation.
+            if strat == "histogram":
+                try:
+                    if sld is None:
+                        raise RuntimeError("strategy failed; nothing to serialise")
+                    rt = check_page(lines, sld, page_size)
+                except Exception as exc:
+                    rt = dict(n_src=n, n_out=0, lines_preserved=False,
+                              byte_identical=False, cer=float("nan"),
+                              wer=float("nan"))
+                    print(f"  ERR {xml.name} [roundtrip]: {exc}")
+                rt_rows.append(dict(cat=cat, doc=doc, page=xml.stem, **rt))
 
     suffix = args.gt
     per_page = out_dir / f"ard_per_page_{suffix}.csv"
@@ -168,7 +200,32 @@ def main():
             print("-" * len(head))
         print(line)
     print("=" * 80)
-    print("Reference: naive heuristic ~8.46, LayoutReader 1.31, target < 4.0 (Wang et al. 2021)")
+    print("Reference: naive heuristic 8.46, LayoutReader 1.75 (Wang et al. 2021,")
+    print("ReadingBank; not directly comparable across corpora), target < 4.0.")
+    print("xycut = classical recursive XY-cut, external comparator (baseline_xycut.py).")
+
+    if rt_rows:
+        ok = [r for r in rt_rows if r["lines_preserved"] and r["byte_identical"]]
+        bad = [r for r in rt_rows if r not in ok]
+        cers = [r["cer"] for r in rt_rows if r["cer"] == r["cer"]]
+        wers = [r["wer"] for r in rt_rows if r["wer"] == r["wer"]]
+        print("\n" + "=" * 80)
+        print("PAGE XML round-trip content preservation (parse -> sort -> emit -> re-parse)")
+        print("=" * 80)
+        print(f"  pages checked        : {len(rt_rows)}")
+        print(f"  lines preserved      : {len(ok)}/{len(rt_rows)} pages byte-identical")
+        print(f"  CER (mean over pages): {statistics.mean(cers) if cers else float('nan'):.6f}")
+        print(f"  WER (mean over pages): {statistics.mean(wers) if wers else float('nan'):.6f}")
+        for r in bad:
+            print(f"  FAIL {r['doc']}/{r['page']}: "
+                  f"n {r['n_src']}->{r['n_out']} cer={r['cer']:.4f} wer={r['wer']:.4f}")
+        rt_csv = out_dir / f"roundtrip_{suffix}.csv"
+        with open(rt_csv, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rt_rows[0].keys()))
+            w.writeheader()
+            for r in rt_rows:
+                w.writerow(r)
+        print(f"\n  wrote {rt_csv}")
 
     agg_csv = out_dir / f"ard_aggregate_{suffix}.csv"
     with open(agg_csv, "w", newline="") as f:

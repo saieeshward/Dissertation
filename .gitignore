@@ -71,3 +71,15 @@ writing/
 /TableOfContents.rtf
 docs/PACKAGING.md
 viva-demo-documents/
+
+# subagent/orchestration scratch artifacts — never tracked
+.feynman/
+.pi-subagents/
+
+# editor config — never tracked
+.vscode/
+
+# markdown notes — never tracked, except README.md
+*.md
+!README.md
+!**/README.md

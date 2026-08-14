@@ -1,0 +1,21 @@
+cat,doc,page,n_src,n_out,lines_preserved,byte_identical,cer,wer
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-053,43,43,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-325,39,39,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-535,42,42,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-086,44,44,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-302,40,40,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-456,41,41,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-065,41,41,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-165,40,40,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-390,46,46,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-137,45,45,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-262,41,41,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-337,43,43,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_8,IMC_1972_DanielOConnell_8-028,34,34,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-009,35,35,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-305,43,43,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-674,80,80,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-438,43,43,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-795,33,33,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-025,46,46,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-438,44,44,True,True,0.0,0.0

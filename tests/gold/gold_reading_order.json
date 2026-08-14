@@ -1168,10 +1168,12 @@
   ]
  },
  "more-examples/NLI_Keane_A_1_vtls000929078/transcript/vtls000929078_001.xml": {
-  "k": 1,
+  "k": 2,
   "n": 145,
   "source": "auto",
-  "gutters": [],
+  "gutters": [
+   276
+  ],
   "order": [
    0,
    1,
@@ -1321,26 +1323,31 @@
   ]
  },
  "more-examples/NLI_Keane_A_1_vtls000929078/transcript/vtls000929078_129.xml": {
-  "k": 1,
+  "k": 3,
   "n": 8,
   "source": "auto",
-  "gutters": [],
+  "gutters": [
+   198,
+   416
+  ],
   "order": [
-   0,
    1,
+   0,
    2,
    3,
    4,
-   5,
    6,
-   7
+   7,
+   5
   ]
  },
  "more-examples/NLI_Keane_A_1_vtls000929078/transcript/vtls000929078_256.xml": {
-  "k": 1,
+  "k": 2,
   "n": 39,
   "source": "auto",
-  "gutters": [],
+  "gutters": [
+   944
+  ],
   "order": [
    0,
    1,

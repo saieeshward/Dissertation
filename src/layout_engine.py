@@ -250,11 +250,12 @@ def load_transcription(input_path, image_path=None):
     """
     input_path = Path(input_path)
     lines_data = []
+    xml_canvas = None
 
     if input_path.suffix.lower() == '.xml':
         tree = ET.parse(input_path)
         root = tree.getroot()
-        lines_data, (orig_w, orig_h) = _parse_page_xml_root(root)
+        lines_data, xml_canvas = _parse_page_xml_root(root)
 
     else:
         with open(input_path, 'r', encoding='utf-8') as f:
@@ -276,7 +277,16 @@ def load_transcription(input_path, image_path=None):
 
     resolved_image = find_image(input_path, image_path)
 
-    if resolved_image:
+    # The coordinate space is the XML's <Page imageWidth/imageHeight>, NOT the
+    # scan's pixel size — transcription may have been done on a downscaled copy
+    # (e.g. NLI Keane: coords live in a ~1104-wide space while the scan is
+    # ~6063px). Adopting the scan's dimensions rescales every width-relative
+    # threshold against the wrong reference and collapses the boxes into the
+    # top-left corner. Mirrors the browser build (seanc-has.html).
+    if xml_canvas and all(xml_canvas):
+        canvas_size = xml_canvas
+        logger.info("Canvas size from XML coordinate space: %s", canvas_size)
+    elif resolved_image:
         try:
             with Image.open(resolved_image) as img:
                 canvas_size = img.size

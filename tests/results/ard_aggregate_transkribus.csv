@@ -1,26 +1,31 @@
 cat,strategy,mean,sd,n
 more (caveats),naive,1.333,4.167,25
+more (caveats),xycut,1.033,3.968,25
 more (caveats),histogram,0.644,0.951,25
 more (caveats),center_x,1.231,1.329,25
-more (caveats),projection,1.254,4.172,25
+more (caveats),projection,0.293,0.482,25
 more (caveats),overlap_ratio,0.664,0.963,25
 1-col,naive,0.272,0.468,6
+1-col,xycut,0.231,0.479,6
 1-col,histogram,1.057,1.026,6
 1-col,center_x,3.372,4.176,6
-1-col,projection,0.272,0.468,6
+1-col,projection,2.131,4.616,6
 1-col,overlap_ratio,2.094,4.609,6
 3-col,naive,0.000,0.000,3
+3-col,xycut,0.096,0.136,3
 3-col,histogram,0.000,0.000,3
 3-col,center_x,22.881,4.817,3
 3-col,projection,0.000,0.000,3
 3-col,overlap_ratio,23.417,4.738,3
-2-col,naive,0.652,0.922,3
-2-col,histogram,27.605,5.064,3
-2-col,center_x,27.608,5.153,3
-2-col,projection,0.652,0.922,3
-2-col,overlap_ratio,27.932,4.820,3
-ALL,naive,0.997,3.476,37
-ALL,histogram,2.845,7.551,37
-ALL,center_x,5.472,9.232,37
-ALL,projection,0.945,3.476,37
-ALL,overlap_ratio,4.952,9.591,37
+2-col,naive,9.597,7.339,16
+2-col,xycut,16.590,9.971,16
+2-col,histogram,21.651,7.330,16
+2-col,center_x,21.660,7.040,16
+2-col,projection,18.621,10.114,16
+2-col,overlap_ratio,21.330,6.865,16
+ALL,naive,3.770,6.488,50
+ALL,xycut,5.859,9.696,50
+ALL,histogram,7.377,10.663,50
+ALL,center_x,9.324,10.814,50
+ALL,projection,6.361,10.320,50
+ALL,overlap_ratio,8.814,11.000,50

@@ -1,0 +1,30 @@
+{
+  "_doc": "HELD-OUT column layout spec, kept separate from verified_columns.json so that the reported table in the dissertation is unaffected. Same format and same meaning: ncols = column count, gutters = x-coordinates of column boundaries in image pixels. These pages come from the 'more-examples' pool and were NOT used to fix any strategy threshold, which is what makes them a held-out set: every parameter in the engine was frozen before this file existed.",
+  "_provenance": "Column count and gutter position determined by viewing each page scan alongside the parsed line geometry, by the same procedure as verified_columns.json. Any page whose layout could not be settled by inspection, or whose XML does not correspond to its scan, is excluded below with the reason recorded in _excluded.",
+  "_excluded": {
+    "NLI_Keane_A_1_vtls000929078/*": "PAGE XML coordinate space does not match the scan (XML declares e.g. 1116x1343 against a 6026x7246 scan): coordinates were captured against a down-scaled copy, so no gutter measured in XML space can be checked against the image. Excluded for the same reason the dissertation excludes the Keane material from the reported set.",
+    "IMC_1998_DrennanMcTier_3/transcript/IMC_1998_DrennanMcTier_3-826.xml": "Book cover and jacket blurb over a facsimile background, not a text page: has no reading order in the sense under test.",
+    "IMC_1998_DrennanMcTier_2/transcript/IMC_1998_DrennanMcTier_2-012.xml": "Near-blank page (11 lines, a short closing note plus initials); too little content to constitute a layout test either way."
+  },
+
+  "more-examples/IMC_1972_DanielOConnell_2/transcript/IMC_1972_DanielOConnell_2-053.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_2/transcript/IMC_1972_DanielOConnell_2-325.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_2/transcript/IMC_1972_DanielOConnell_2-535.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_4/transcript/IMC_1972_DanielOConnell_4-086.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_4/transcript/IMC_1972_DanielOConnell_4-302.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_4/transcript/IMC_1972_DanielOConnell_4-456.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_6/transcript/IMC_1972_DanielOConnell_6-065.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_6/transcript/IMC_1972_DanielOConnell_6-165.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_6/transcript/IMC_1972_DanielOConnell_6-390.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_7/transcript/IMC_1972_DanielOConnell_7-137.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_7/transcript/IMC_1972_DanielOConnell_7-262.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_7/transcript/IMC_1972_DanielOConnell_7-337.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1972_DanielOConnell_8/transcript/IMC_1972_DanielOConnell_8-028.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1998_DrennanMcTier_1/transcript/IMC_1998_DrennanMcTier_1-009.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1998_DrennanMcTier_1/transcript/IMC_1998_DrennanMcTier_1-305.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1998_DrennanMcTier_1/transcript/IMC_1998_DrennanMcTier_1-674.xml": {"ncols": 2, "gutters": [801]},
+  "more-examples/IMC_1998_DrennanMcTier_2/transcript/IMC_1998_DrennanMcTier_2-438.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1998_DrennanMcTier_2/transcript/IMC_1998_DrennanMcTier_2-795.xml": {"ncols": 2, "gutters": [678]},
+  "more-examples/IMC_1998_DrennanMcTier_3/transcript/IMC_1998_DrennanMcTier_3-025.xml": {"ncols": 1, "gutters": []},
+  "more-examples/IMC_1998_DrennanMcTier_3/transcript/IMC_1998_DrennanMcTier_3-438.xml": {"ncols": 1, "gutters": []}
+}

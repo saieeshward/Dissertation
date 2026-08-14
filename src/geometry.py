@@ -12,7 +12,9 @@ def spanning_threshold(lines_data: list, page_width: float) -> float:
     """Data-driven threshold separating column-width from page-spanning lines.
 
     Searches the width distribution for the largest gap whose midpoint sits
-    in the upper half (> 20% of page width). Falls back to 60% of page width.
+    between 20% and 90% of page width, and which is itself wider than 10% of
+    page width. Needs at least 6 lines to search at all. Falls back to 60% of
+    page width whenever any of those guards rejects the search.
     """
     widths = sorted(item['bbox'][2] for item in lines_data if item['bbox'][2] > 0)
     if len(widths) < 6:

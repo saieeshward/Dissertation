@@ -1,0 +1,51 @@
+cat,doc,page,n_src,n_out,lines_preserved,byte_identical,cer,wer
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-053,43,43,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-325,39,39,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_2,IMC_1972_DanielOConnell_2-535,42,42,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-086,44,44,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-302,40,40,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_4,IMC_1972_DanielOConnell_4-456,41,41,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-065,41,41,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-165,40,40,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_6,IMC_1972_DanielOConnell_6-390,46,46,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-137,45,45,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-262,41,41,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_7,IMC_1972_DanielOConnell_7-337,43,43,True,True,0.0,0.0
+more (caveats),IMC_1972_DanielOConnell_8,IMC_1972_DanielOConnell_8-028,34,34,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-009,35,35,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-305,43,43,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_1,IMC_1998_DrennanMcTier_1-674,80,80,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-012,11,11,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-438,43,43,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_2,IMC_1998_DrennanMcTier_2-795,33,33,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-025,46,46,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-438,44,44,True,True,0.0,0.0
+more (caveats),IMC_1998_DrennanMcTier_3,IMC_1998_DrennanMcTier_3-826,60,60,True,True,0.0,0.0
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_001,145,145,True,True,0.0,0.0
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_129,8,8,True,True,0.0,0.0
+more (caveats),NLI_Keane_A_1_vtls000929078,vtls000929078_256,39,39,True,True,0.0,0.0
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0004_1,24,24,True,True,0.0,0.0
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0006_3,24,24,True,True,0.0,0.0
+1-col,handwritten_StatePapers_TNA_SP_63_313,sp063-313-000_0007_4,40,40,True,True,0.0,0.0
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_009,38,38,True,True,0.0,0.0
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_014,33,33,True,True,0.0,0.0
+1-col,print_RegistryOfDeeds_IMC_1954_RoD_2,IMC_1954_RoD_2_019,37,37,True,True,0.0,0.0
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_001,107,107,True,True,0.0,0.0
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_003,83,83,True,True,0.0,0.0
+3-col,print_DublinGazette_1771_DGZ_2333,DGZ_1771_2333_004,72,72,True,True,0.0,0.0
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_001,98,98,True,True,0.0,0.0
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_003,139,139,True,True,0.0,0.0
+2-col,print_DublinGazette_1800_DGZ_7045,DGZ_1800_7045_004,97,97,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556466,89,89,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556467,94,94,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556468,93,93,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556469,97,97,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556470,84,84,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556471,78,78,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556472,75,75,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556473,81,81,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556474,79,79,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556475,81,81,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556476,66,66,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556477,80,80,True,True,0.0,0.0
+2-col,print_WicklowGrandJury_1819,55556478,72,72,True,True,0.0,0.0
