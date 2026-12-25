@@ -86,7 +86,7 @@ Run the desktop app with `python app.py` (or build a standalone bundle with `bui
 
 ## Download — one click
 
-**👉 [Download the latest release](https://github.com/saieeshward/Disseration/releases/latest)** — pick the file for your OS and run it. No Python, no dependencies, nothing else to install.
+**👉 [Download the latest release](https://github.com/saieeshward/Dissertation/releases/latest)** — pick the file for your OS and run it. No Python, no dependencies, nothing else to install.
 
 | OS | File to grab | What happens |
 |---|---|---|
@@ -101,12 +101,12 @@ Your OS will show a one-time security warning on first launch, since this is an 
 
 **macOS / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saieeshward/Disseration/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saieeshward/Dissertation/main/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-irm https://raw.githubusercontent.com/saieeshward/Disseration/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/saieeshward/Dissertation/main/install.ps1 | iex
 ```
 
 Both find the latest release automatically and install it — no need to open the Releases page at all.

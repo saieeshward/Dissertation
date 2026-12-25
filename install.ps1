@@ -1,7 +1,7 @@
 # seanc-has installer for Windows.
-#   irm https://raw.githubusercontent.com/saieeshward/Disseration/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/saieeshward/Dissertation/main/install.ps1 | iex
 $ErrorActionPreference = "Stop"
-$Repo = "saieeshward/Disseration"
+$Repo = "saieeshward/Dissertation"
 $Api  = "https://api.github.com/repos/$Repo/releases/latest"
 
 Write-Host "==> Looking up the latest seanc-has release..." -ForegroundColor Cyan
