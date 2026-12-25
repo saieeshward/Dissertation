@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # seanc-has installer — downloads and installs the latest release for macOS or Linux.
-#   curl -fsSL https://raw.githubusercontent.com/saieeshward/Disseration/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/saieeshward/Dissertation/main/install.sh | bash
 set -euo pipefail
 
-REPO="saieeshward/Disseration"
+REPO="saieeshward/Dissertation"
 API="https://api.github.com/repos/${REPO}/releases/latest"
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$1"; }

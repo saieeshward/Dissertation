@@ -39,7 +39,7 @@ Then open the app again.
 **Or, skip the manual steps entirely:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saieeshward/Disseration/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saieeshward/Dissertation/main/install.sh | bash
 ```
 
 ---
@@ -61,7 +61,7 @@ Download `seanc-has-<version>-windows-x64-setup.exe`.
 **Or, from PowerShell:**
 
 ```powershell
-irm https://raw.githubusercontent.com/saieeshward/Disseration/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/saieeshward/Dissertation/main/install.ps1 | iex
 ```
 
 ---
@@ -90,7 +90,7 @@ If that reports a FUSE error, use:
 **Or, skip the manual steps entirely:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/saieeshward/Disseration/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/saieeshward/Dissertation/main/install.sh | bash
 ```
 
 ---
